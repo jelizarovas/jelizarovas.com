@@ -3,11 +3,20 @@
   "version": "1.0.0",
   "private": true,
   "description": "Career Acceleration, Knowledge Vault, ATS Engine & Interview Training System",
+  "type": "module",
   "scripts": {
     "dev": "npm --prefix apps/resume run dev:host",
-    "dev:local": "npm --prefix apps/resume run dev",
-    "build": "npm --prefix apps/resume run build",
-    "preview": "npm --prefix apps/resume run preview"
+    "dev:resume": "npm --prefix apps/resume run dev:host",
+    "dashboard": "node apps/career-dashboard/run.js",
+    "dashboard:dev": "npm --prefix apps/career-dashboard run dev",
+    "sync:career": "node core/sync/sync-career-data.js",
+    "validate": "node core/validation/validate.js",
+    "build": "npm run sync:career && npm --prefix apps/resume run build && npm --prefix apps/career-dashboard run build",
+    "preview": "npm --prefix apps/resume run preview",
+    "rebuild:pipeline": "node core/pipeline/rebuild-index.js",
+    "intake:email": "node core/intake/fetch-emails.js",
+    "intake:company": "node core/intake/fetch-company-jobs.js",
+    "tailor": "node core/ats/tailor-engine.js"
   },
   "workspaces": [
     "apps/*"

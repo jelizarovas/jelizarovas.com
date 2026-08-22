@@ -1,27 +1,46 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
-/node_modules
+node_modules/
+**/node_modules/
 /.pnp
 .pnp.js
 
-# testing
+# testing & coverage
 /coverage
 
-# production
+# production builds
 /build
+/dist
+apps/*/dist
+apps/*/build
 
-# misc
-.DS_Store
+# generated pdfs & temporary artifacts
+applications/**/materials/
+**/temp_resume_render.html
+*.tmp
+
+# environment & secrets
+.env
+.env.*
+!.env.example
 .env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*.local
 
+# logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+*.log
 
-functions/node_modules
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
 
-/dist
+# local database & cache (SQLite read-model cache)
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+.cache/
+scratch/
