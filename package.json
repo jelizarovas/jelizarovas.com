@@ -1,26 +1,15 @@
 {
-  "name": "resume",
-  "homepage": "https://jelizarovas.github.io/resume/",
-  "version": "0.5.0",
+  "name": "career-os",
+  "version": "1.0.0",
   "private": true,
-  "dependencies": {
-    "@tailwindcss/vite": "^4.1.17",
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0",
-    "react-icons": "^4.3.1",
-    "tailwindcss": "^4.1.17",
-    "web-vitals": "^2.1.4"
-  },
+  "description": "Career Acceleration, Knowledge Vault, ATS Engine & Interview Training System",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "dev": "npm --prefix apps/resume run dev:host",
+    "dev:local": "npm --prefix apps/resume run dev",
+    "build": "npm --prefix apps/resume run build",
+    "preview": "npm --prefix apps/resume run preview"
   },
-  "devDependencies": {
-    "@vitejs/plugin-react-swc": "^4.2.2",
-    "gh-pages": "^6.3.0",
-    "vite": "^7.2.6"
-  }
+  "workspaces": [
+    "apps/*"
+  ]
 }
