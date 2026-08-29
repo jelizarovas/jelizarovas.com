@@ -11,8 +11,9 @@ Welcome to the Career OS workspace. This file routes tasks to the correct subsys
 | `pipeline/` | Pipeline read model | Application lifecycle tracking, follow-up cadence, and PIPELINE.md export |
 | `training/` | Knowledge vault | Interview question bank, answering frameworks, and mock session notes |
 | `core/` | Factory | Domain logic, opportunity scoring, ATS tailoring, and validation suite |
+| `apps/portfolio/` | Consumer app | Public portfolio and hire-me surface for `jelizarovas.com` |
 | `apps/resume/` | Consumer app | Web presentation résumé application |
-| `apps/career-dashboard/` | Consumer app | Private local Career Dashboard application (127.0.0.1) |
+| `apps/career-dashboard/` | Consumer app | Private dashboard; local backend by default, Firebase adapter for hosting |
 | `.agents/skills/` | Reference | Installed project-level skills and verification procedures |
 
 ## Routing table
@@ -23,7 +24,8 @@ Welcome to the Career OS workspace. This file routes tasks to the correct subsys
 - **Prepare for an interview or review question frameworks:** Open `training/CONTEXT.md`.
 - **Run system validation or build applications:** Read `core/validation/validate.js` or run `npm run validate`.
 - **Start the local dashboard:** Run `npm run dashboard` (launches backend on :5175 and frontend UI on :5174).
-- **Start the public résumé application:** Run `npm run dev`.
+- **Start the public portfolio:** Run `npm run dev`.
+- **Start the public résumé application:** Run `npm run dev:resume`.
 
 ## Invariants
 

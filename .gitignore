@@ -44,3 +44,12 @@ Thumbs.db
 *.sqlite-shm
 .cache/
 scratch/
+
+# Firebase CLI caches and local generated output
+.firebase/
+/output/
+/tmp/
+
+# Generated Python bytecode
+__pycache__/
+*.py[cod]
