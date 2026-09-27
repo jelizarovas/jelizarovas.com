@@ -1,3 +1,4 @@
+import {bindContactFocus} from './contact-focus';
 // Physical QWERTY positions projected onto the compact isometric keyboard.
 // Only bounded offsets leave this adapter; typed text is never recorded.
 const rows=[['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace'],['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight'],['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Enter'],['KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash']];
@@ -11,6 +12,7 @@ export function contactKeyTarget(code){
 }
 export function bindContactKeyboard(form,player){
   if(!form)return()=>{};
+  const releaseFocus=bindContactFocus(form,form.closest('.contact-page')?.querySelector('.portfolio-character-runtime'),player);
   const held=new Map(),keyReleases=new Map(),current={keyLeftX:0,keyLeftY:0,keyRightX:0,keyRightY:0,keySoloX:0,keySoloY:0};
   let target={...current},raf=0,releaseTimer=0,disposed=false,pulseSide=0,previous=0;
   const field=event=>event.target?.matches('input:not([tabindex="-1"]),textarea');
@@ -30,7 +32,7 @@ export function bindContactKeyboard(form,player){
     if(!raf)raf=requestAnimationFrame(frame);
   }
   function focus(event){if(field(event))player.dispatch('field-focus');}
-  function blur(){player.dispatch('field-blur');release();}
+  function blur(){release();}
   function release(){clearTimeout(releaseTimer);for(const timer of keyReleases.values())clearTimeout(timer);keyReleases.clear();held.clear();update();}
   function down(event){
     if(!field(event)||event.isComposing||event.ctrlKey||event.metaKey||event.altKey)return;
@@ -46,9 +48,9 @@ export function bindContactKeyboard(form,player){
     const value=event.inputType?.startsWith('delete')?contactKeyTarget('Backspace'):{side:(pulseSide++%2)?'right':'left',x:0,y:-.55};
     held.set('virtual',value);update();clearTimeout(releaseTimer);releaseTimer=setTimeout(()=>{held.delete('virtual');update();},140);
   }
-  const hidden=()=>{if(document.hidden){player.dispatch('field-blur');release();cancelAnimationFrame(raf);raf=0;Object.keys(current).forEach(key=>current[key]=0);write();}};
-  form.addEventListener('keydown',down);form.addEventListener('input',input);form.addEventListener('focusin',focus);form.addEventListener('focusout',blur);form.addEventListener('submit',release);form.addEventListener('invalid',release,true);
+  const hidden=()=>{if(document.hidden){release();cancelAnimationFrame(raf);raf=0;Object.keys(current).forEach(key=>current[key]=0);write();}};
+  form.addEventListener('keydown',down);form.addEventListener('input',input);form.addEventListener('focusout',blur);form.addEventListener('submit',release);form.addEventListener('invalid',release,true);
   window.addEventListener('keyup',up);window.addEventListener('blur',blur);document.addEventListener('visibilitychange',hidden);
   if(form.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))player.dispatch('field-focus');
-  return()=>{disposed=true;for(const timer of keyReleases.values())clearTimeout(timer);cancelAnimationFrame(raf);clearTimeout(releaseTimer);form.removeEventListener('keydown',down);form.removeEventListener('input',input);form.removeEventListener('focusin',focus);form.removeEventListener('focusout',blur);form.removeEventListener('submit',release);form.removeEventListener('invalid',release,true);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',hidden);};
+  return()=>{releaseFocus();disposed=true;for(const timer of keyReleases.values())clearTimeout(timer);cancelAnimationFrame(raf);clearTimeout(releaseTimer);form.removeEventListener('keydown',down);form.removeEventListener('input',input);form.removeEventListener('focusout',blur);form.removeEventListener('submit',release);form.removeEventListener('invalid',release,true);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',hidden);};
 }
