@@ -53,8 +53,12 @@ Keep the palm behind the Stories cover and only the grip fingers above it. The H
 
 Keep keyboard hand selection, held-key release, independent focus attention, one-hand typing while carrying the plane, and pointer gusts connected to the public runtime. Field contents stay in the form. Contact success and failure come from the real request result; browser checks intercept that request.
 
-The pinned dependency is vendor/posecraft-runtime-0.1.0-alpha.2.tgz. Commit that exact archive, its package-lock entry, the exported scene JSON and their consumer adapters together so a fresh checkout can reproduce the deployed site. This is an npm-installable local package; it does not claim registry publication. Older local alpha archives are not required by this build.
+The pinned dependency is vendor/posecraft-runtime-0.1.0-alpha.3.tgz. Commit that exact archive, its package-lock entry, the exported scene JSON and their consumer adapters together so a fresh checkout can reproduce the deployed site. This is an npm-installable local package; it does not claim registry publication. Older local alpha archives are not required by this build.
 
 For a scene-only correction, export in Posecraft, copy the changed JSON, build and inspect the actual portfolio at mobile width in both themes. Verify the live hashed bundle after deployment. Engine changes also require rebuilding and packing the runtime, updating the archive and lockfile, and running the package consumer check. Record the Posecraft source commit and website commit when handing off a release. A successful deployment does not save local source changes to GitHub.
 
 Source checkpoint for this integration: [Posecraft 2abdc74](https://github.com/jelizarovas/posecraft/commit/2abdc748ff324195a018b83a5ee1d120fdf44065). This records the shared engine, Studio, scene factories, fixes and regression guidance behind the committed exports.
+
+Runtime alpha.3 shades the displayed morph contour, fixing dark collapsed-rest finger lighting. The Home and Contact scene exports also shorten and round the wave fingers and preserve hanging sleeve width when tucked. Both day/night poses and complete retraction were reviewed; shared SVG/Canvas occlusion checks pass.
+
+Alpha.3 correction source: [Posecraft cb528f7](https://github.com/jelizarovas/posecraft/commit/cb528f7ed32545d64f8bbb3c88a4eb14329b9eee).
