@@ -1,0 +1,8 @@
+.route-page{display:flex;flex:1;flex-direction:column;min-width:0;min-height:100%;background:#fff;}
+.site-scroll{overflow-x:hidden;}
+.route-outgoing{position:fixed;overflow:hidden;pointer-events:none;z-index:20;background:#fff;will-change:transform;}
+.site-shell>header,.site-shell>.mobile-nav{position:relative;z-index:30;flex-shrink:0;}
+@media(prefers-reduced-motion:reduce){.route-page{transform:none!important;}.route-outgoing{display:none;}}
+/* Paint changing SVG artwork independently of the page's text and images. */
+.route-outgoing .wwwzard-runtime,.route-outgoing .portfolio-character-runtime,
+.route-page[data-route-moving] .wwwzard-runtime,.route-page[data-route-moving] .portfolio-character-runtime{contain:layout paint;will-change:transform;}

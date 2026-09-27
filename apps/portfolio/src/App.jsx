@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, Outlet } from '@tanstack/react-router';
 import { GrGithub, GrLinkedin } from 'react-icons/gr';
 import {
+  HiOutlineMoon,
+  HiOutlineSun,
   HiArrowLeft,
   HiArrowRight,
   HiChevronDown,
@@ -32,6 +34,13 @@ import {
   HiOutlineViewGrid
 } from 'react-icons/hi';
 import portfolio from './api/portfolio.json';
+import {getTheme, subscribeTheme, toggleTheme} from './theme';
+import ContactScene from './ContactScene';
+import CharacterArt from './characters/CharacterArt';
+import WwwzardIllustration from './characters/WwwzardIllustration';
+import { contactActivity, contactCompletion } from './characters/usage';
+import './contact-studio.css';
+import RouteMotion from './motion/RouteMotion';
 import {
   STORY_CATEGORIES,
   STORY_DATE_RANGES,
@@ -46,14 +55,21 @@ const emptyContact = { name: '', contactInfo: '', company: '', subject: '', mess
 
 function BrandHeader() {
   const { profile } = portfolio;
+  const theme = useSyncExternalStore(subscribeTheme, getTheme, () => 'light');
   return <>
     <header className="bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500 text-white">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 md:h-auto md:py-4 lg:px-8">
+      <div className="brand-bar">
         <Link to="/" className="leading-none">
-          <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-white/75">Portfolio</span>
+          <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-white/75">Portfolio of</span>
           <span className="mt-1 block text-sm font-black uppercase tracking-wide md:text-xl">Arnas Jelizarovas</span>
         </Link>
-        <div className="flex items-center gap-1.5">
+        <nav className="desktop-nav" aria-label="Primary navigation">
+          <Link to="/projects" activeProps={{ className: 'is-active' }}><HiOutlineViewGrid />Projects</Link>
+          <Link to="/stories" activeProps={{ className: 'is-active' }}><HiOutlineBookOpen />Stories</Link>
+          <Link to="/contact" activeProps={{ className: 'is-active' }}><HiOutlineMail />Contact</Link>
+        </nav>
+        <div className="brand-socials flex items-center gap-1.5">
+          <button type="button" className="header-social theme-toggle" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={theme === 'dark'} title={theme === 'dark' ? 'Switch to daylight' : 'Switch to moonlight'}>{theme === 'dark' ? <HiOutlineSun aria-hidden="true" /> : <HiOutlineMoon aria-hidden="true" />}</button>
           <a className="header-social" href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`} aria-label={`Call ${profile.phone}`} title={`Call ${profile.phone}`}><HiOutlinePhone /></a>
           <a className="header-social" href={`sms:${profile.phone.replace(/[^+\d]/g, '')}`} aria-label={`Text ${profile.phone}`} title={`Text ${profile.phone}`}><HiOutlineChatAlt2 /></a>
           <Link className="header-social" to="/contact" aria-label={`Email ${profile.email}`} title={profile.email}><HiMail /></Link>
@@ -62,17 +78,7 @@ function BrandHeader() {
         </div>
       </div>
     </header>
-    <nav className="hidden border-b border-slate-200 bg-white md:block">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-2 text-xs font-bold lg:px-8">
-        <Link to="/" className="tracking-tight">JELIZAROVAS.COM</Link>
-        <div className="flex gap-5"><Link to="/projects" activeProps={{ className: 'text-violet-700' }}>Projects</Link><Link to="/stories" activeProps={{ className: 'text-violet-700' }}>Stories</Link><Link to="/contact" activeProps={{ className: 'text-violet-700' }}>Contact</Link></div>
-      </div>
-    </nav>
   </>;
-}
-
-function SiteFooter() {
-  return <footer className="hidden w-full border-t border-slate-200 md:block"><div className="mx-auto flex max-w-6xl flex-col justify-between gap-1 px-5 py-3 text-xs sm:flex-row lg:px-8"><p>Built by Arnas Jelizarovas in Burien, Washington.</p><Link className="font-bold text-violet-700" to="/contact">Get in touch</Link></div></footer>;
 }
 
 function MobileNav() {
@@ -86,34 +92,16 @@ function MobileNav() {
 }
 
 export function PortfolioLayout() {
-  return <div className="site-shell flex h-svh flex-col overflow-hidden bg-white text-slate-950"><div className="site-scroll flex min-h-0 flex-1 flex-col overflow-y-auto"><BrandHeader /><Outlet /><SiteFooter /></div><MobileNav /></div>;
+  return <div className="site-shell flex h-svh flex-col overflow-hidden bg-white text-slate-950"><RouteMotion /><BrandHeader /><div className="site-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" data-scroll-restoration-id="portfolio"><div className="route-page" data-page-motion=""><Outlet /></div></div><MobileNav /></div>;
 }
-
-const magicDiamonds = [
-  { className: 'diamond-one', delay: '0s' },
-  { className: 'diamond-two', delay: '0.55s' },
-  { className: 'diamond-three', delay: '1.1s' },
-  { className: 'diamond-four', delay: '1.65s' }
-];
 
 function WWWzard({ compact = false }) {
-  return <div className={`wwwzard-stage${compact ? ' wwwzard-stage-compact' : ''}`} role="img" aria-label="Isometric wwwzard typing at a computer while diamond-shaped ideas float and pop">
-    <div className="wwwzard-typing-sprite" aria-hidden="true" />
-    {magicDiamonds.map(diamond => <span key={diamond.className} className={`magic-diamond ${diamond.className}`} style={{ '--diamond-delay': diamond.delay }} aria-hidden="true" />)}
-  </div>;
+  return <WwwzardIllustration compact={compact} />;
 }
 
-const sectionWWWzardSources = {
-  projects: { motion: '/images/wwwzard-projects-action-v7.webp', still: '/images/wwwzard-projects-header-v7.png' },
-  stories: { motion: '/images/wwwzard-stories-action-v7.webp', still: '/images/wwwzard-stories-header-v7.png' },
-  contact: { motion: '/images/wwwzard-contact-action-v7.webp', still: '/images/wwwzard-contact-header-v7.png' }
-};
-
 function SectionWWWzard({ section }) {
-  const source = sectionWWWzardSources[section];
   return <div className={`section-wwwzard section-wwwzard-${section}`} role="img" aria-label={`${section} wwwzard illustration`}>
-    <img className="section-wwwzard-motion" src={source.motion} alt="" aria-hidden="true" />
-    <img className="section-wwwzard-still" src={source.still} alt="" aria-hidden="true" />
+    <CharacterArt scene={section} />
   </div>;
 }
 
@@ -327,21 +315,42 @@ export function StoryPage({ story }) {
   </main>;
 }
 
-function ContactForm() {
+function ContactForm({ onActivity, onComplete, restart }) {
   const [form, setForm] = useState(emptyContact);
   const [state, setState] = useState({ saving: false, error: '', sent: false });
+  const [typing, setTyping] = useState(false);
+  const typingTimer = useRef();
+  useEffect(() => () => clearTimeout(typingTimer.current), []);
+  useEffect(() => {
+    onActivity(contactActivity(state.saving ? 'sending' : state.error ? 'error' : state.sent ? 'sent' : 'idle', typing, contactCompletion(form)));
+  }, [state, typing, form, onActivity]);
+  useEffect(() => {
+    if (!restart) return;
+    clearTimeout(typingTimer.current); setTyping(false);
+    setForm({ ...restart.values }); setState({ saving: false, error: '', sent: false });
+  }, [restart]);
+  const stopTyping = () => { clearTimeout(typingTimer.current); setTyping(false); };
+  const noteInput = event => {
+    if (event.target.tabIndex === -1) return;
+    clearTimeout(typingTimer.current);
+    setTyping(true);
+    setState(current => current.saving ? current : { saving: false, error: '', sent: false });
+    typingTimer.current = setTimeout(() => setTyping(false), 450);
+  };
   const update = key => event => setForm({ ...form, [key]: event.target.value });
   const submit = async event => {
-    event.preventDefault(); setState({ saving: true, error: '', sent: false });
+    event.preventDefault(); if (state.saving) return;
+    const submitted = { ...form };
+    stopTyping(); setState({ saving: true, error: '', sent: false });
     try {
       const [{ httpsCallable }, { getFirebaseServices }] = await Promise.all([import('firebase/functions'), import('../../../core/firebase/client')]);
       const { functions } = getFirebaseServices({ useEmulators: import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true' });
-      await httpsCallable(functions, 'submitPortfolioContact')(form);
-      setForm(emptyContact); setState({ saving: false, error: '', sent: true });
+      await httpsCallable(functions, 'submitPortfolioContact')(submitted);
+      setState({ saving: false, error: '', sent: true }); onComplete(submitted);
     } catch (error) { setState({ saving: false, error: error.message || 'Your message could not be sent.', sent: false }); }
   };
   const inputClass = 'contact-field w-full bg-transparent pr-3 text-sm outline-none';
-  return <form onSubmit={submit} className="contact-form">
+  return <form onSubmit={submit} onInvalid={()=>setState(current=>current.saving?current:{saving:false,error:"Please complete the required fields.",sent:false})} onInput={noteInput} onBlur={stopTyping} className="contact-form">
     <label><span className="form-label">Your name</span><span className="contact-control"><HiOutlineUser aria-hidden="true" /><input required autoComplete="name" value={form.name} onChange={update('name')} className={inputClass} placeholder="Your name" /></span></label>
     <label><span className="form-label">Contact info</span><span className="contact-control"><HiOutlineAtSymbol aria-hidden="true" /><input required autoComplete="email" value={form.contactInfo} onChange={update('contactInfo')} className={inputClass} placeholder="Email or phone" /></span></label>
     <label><span className="form-label">Company</span><span className="contact-control"><HiOutlineOfficeBuilding aria-hidden="true" /><input autoComplete="organization" value={form.company} onChange={update('company')} className={inputClass} placeholder="Company name" /></span></label>
@@ -349,15 +358,60 @@ function ContactForm() {
     <label className="contact-message-wrap"><span className="form-label">Message</span><span className="contact-control contact-control-message"><HiOutlinePencilAlt aria-hidden="true" /><textarea required maxLength="3000" value={form.message} onChange={update('message')} className="contact-message w-full bg-transparent pr-3 pt-2 text-sm leading-5 outline-none" placeholder="Write your message" /></span></label>
     <input aria-hidden="true" tabIndex="-1" autoComplete="off" value={form.website} onChange={update('website')} className="hidden" />
     {state.error && <p role="alert" className="border border-red-200 bg-red-50 p-2 text-xs text-red-800">{state.error}</p>}
-    {state.sent && <p role="status" className="border border-emerald-200 bg-emerald-50 p-2 text-xs text-emerald-900">Message sent. I will get back to you using the contact info above.</p>}
-    <button disabled={state.saving} className="contact-submit h-10 px-5 text-sm font-black text-white disabled:opacity-60">{state.saving ? 'Sending…' : <><span>Send message</span><HiOutlinePaperAirplane aria-hidden="true" /></>}</button>
+    {restart?.reviewing && <p className="contact-edit-note">Your previous message was sent. Changes will be sent as a new message.</p>}
+    <button disabled={state.saving} className="contact-submit h-10 px-5 text-sm font-black text-white disabled:opacity-60">{state.saving ? 'Sending…' : <><span>{restart?.reviewing ? 'Send updated message' : 'Send message'}</span><HiOutlinePaperAirplane aria-hidden="true" /></>}</button>
   </form>;
 }
 
 export function ContactPage() {
-  return <main className="compact-page contact-page mx-auto w-full max-w-6xl flex-1">
-    <PageIntro section="contact" title="Contact"><p>Send me a note.</p></PageIntro>
-    <ContactForm />
+  const [activity, setActivity] = useState('ready');
+  const [complete, setComplete] = useState(false);
+  const [submitted, setSubmitted] = useState(null);
+  const [restart, setRestart] = useState(null);
+  const page = useRef(null), bubble = useRef(null), previous = useRef(null), movement = useRef(null);
+  const rememberLayout = () => {
+    previous.current = page.current?.querySelector('.contact-scene')?.getBoundingClientRect();
+    movement.current?.cancel();
+  };
+  const finish = values => {
+    rememberLayout(); setSubmitted({ ...values }); setComplete(true);
+  };
+  const compose = reviewing => {
+    rememberLayout();
+    page.current?.dispatchEvent(new Event('posecraft:compose'));
+    setRestart({ values: reviewing ? { ...submitted } : { ...emptyContact }, reviewing });
+    setComplete(false);
+  };
+  useLayoutEffect(() => {
+    const element = page.current?.querySelector('.contact-scene'), before = previous.current;
+    previous.current = null;
+    if (element && before && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const after = element.getBoundingClientRect();
+      movement.current = element.animate([
+        { transformOrigin: '0 0', transform: `translate(${before.x-after.x}px,${before.y-after.y}px) scale(${before.width/after.width},${before.height/after.height})` },
+        { transformOrigin: '0 0', transform: 'none' },
+      ], { duration: 650, easing: 'cubic-bezier(.22,.8,.25,1)' });
+    }
+    if (before) {
+      const target = complete ? bubble.current : page.current?.querySelector('input[autocomplete="name"]');
+      target?.focus({ preventScroll: true });
+      page.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    return () => movement.current?.cancel();
+  }, [complete]);
+  return <main ref={page} className={`contact-page contact-studio${complete ? ' is-complete' : ''}`}>
+    <section className="contact-room" aria-label={complete ? 'Message sent' : 'Contact'}>
+      <div className="contact-introduction" hidden={complete}><h1 id="contact-title">Contact</h1><p>A role, an idea, or just hello.</p></div>
+      <div ref={bubble} className="contact-speech" hidden={!complete} tabIndex={-1} role="status">Thanks, I'll review and reach out.</div>
+      <ContactScene activity={activity} />
+      <div className="contact-completion-actions" hidden={!complete}>
+        <button type="button" onClick={() => compose(false)}>Send another one</button>
+        <button type="button" onClick={() => compose(true)}>Review and edit sent one</button>
+      </div>
+    </section>
+    <section className="contact-desk" aria-label="Send a message" inert={complete} aria-hidden={complete || undefined}>
+      <ContactForm onActivity={setActivity} onComplete={finish} restart={restart} />
+    </section>
   </main>;
 }
 

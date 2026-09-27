@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { createRootRoute, createRoute, createRouter, notFound, redirect, useNavigate } from '@tanstack/react-router';
 import portfolio from './api/portfolio.json';
 import { ContactPage, HomePage, NotFoundPage, PortfolioLayout, ProjectCaseStudyPage, ProjectsPage, ResumeRequestPage, StoriesPage, StoryPage } from './App';
 import { normalizeStorySearch } from '../../../core/domain/story-catalog';
+const AnimationLab = React.lazy(() => import('./wwwzard/AnimationLab'));
 
 const projectBySlug = new Map(portfolio.projects.map(project => [project.slug, project]));
 const storyBySlug = new Map(portfolio.stories.map(story => [story.slug, story]));
@@ -77,7 +78,13 @@ const resumeRequestRoute = createRoute({
   component: ResumeRequestPage
 });
 
-const routeTree = rootRoute.addChildren([homeRoute, projectsRoute, projectRoute, storiesRoute, storyRoute, formerBlogRoute, contactRoute, resumeRequestRoute]);
+const animationLabRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/lab/wwwzard',
+  component: () => <Suspense fallback={<p className="p-6">Loading motion lab...</p>}><AnimationLab /></Suspense>
+});
+
+const routeTree = rootRoute.addChildren([homeRoute, projectsRoute, projectRoute, storiesRoute, storyRoute, formerBlogRoute, contactRoute, resumeRequestRoute, animationLabRoute]);
 
 export const portfolioRouter = createRouter({
   routeTree,
