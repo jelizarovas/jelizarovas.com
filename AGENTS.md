@@ -18,7 +18,8 @@ Welcome to the Career OS workspace. This file routes tasks to the correct subsys
 
 ## Routing table
 
-- **Add or edit career claims, skills, or stories:** Open `brain/CONTEXT.md` and edit `brain/data/*.json`.
+- **Edit current portfolio content:** Use Ukis Career's reviewed public snapshot. Read `docs/UKIS_PORTFOLIO.md`. Fetch at build time; do not add browser content reads.
+- **Maintain historical local career materials:** Open `brain/CONTEXT.md`. Retain `brain/data/*.json` as evidence for existing local records.
 - **Import a job or review tailored materials:** Open `applications/CONTEXT.md` and read `applications/<job-id>/`.
 - **Update application stage or schedule follow-up:** Open `pipeline/CONTEXT.md` and run `core/pipeline/`.
 - **Prepare for an interview or review question frameworks:** Open `training/CONTEXT.md`.
@@ -29,7 +30,7 @@ Welcome to the Career OS workspace. This file routes tasks to the correct subsys
 
 ## Invariants
 
-1. `brain/data/*.json` is the sole canonical source of truth for career claims.
+1. Ukis owns current Career records and reviewed public website content. `brain/data/*.json` remains the evidence source for historical local materials.
 2. Every résumé claim must reference a verified achievement ID in `brain/data/achievements.json`.
 3. Generating materials does not move a job to Applied. Only explicit confirmation moves it to Applied.
 4. SQLite is a generated read cache. Deterministically rebuild it with `node core/pipeline/rebuild-index.js`.

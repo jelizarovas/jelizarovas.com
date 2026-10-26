@@ -1,6 +1,6 @@
 # Career OS
 
-This workspace maintains the portfolio, private résumé delivery, and canonical career knowledge. Career management now lives at [Ukis Career](https://ukis.app/career).
+This workspace maintains the portfolio presentation and existing private résumé links. Career management and public content publishing belong to [Ukis Career](https://ukis.app/career). See [static portfolio publishing](docs/UKIS_PORTFOLIO.md) for the coordinated cutover.
 
 | Application | Local command | Production route |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ The portfolio and résumé are separate Vite applications assembled into one pub
 
 ## Workspace map
 
-- `brain/`: canonical career facts, evidence, projects, and stories.
+- `brain/`: retained career facts and evidence for historical local tools. New portfolio builds use Ukis's reviewed snapshot.
 - `applications/`: job dossiers, posting snapshots, and tailored artifacts.
 - `pipeline/`: generated application read model and follow-up state.
 - `core/`: scoring, tailoring, lifecycle, PDF, synchronization, and Firebase migration logic.
@@ -24,7 +24,7 @@ The portfolio and résumé are separate Vite applications assembled into one pub
 
 ```bash
 npm install
-npm run sync:career
+npm run test:ukis
 npm run validate
 ```
 
@@ -44,7 +44,7 @@ See [docs/FIREBASE_TRANSITION.md](docs/FIREBASE_TRANSITION.md) before configurin
 
 ## Safety invariants
 
-- `brain/data/*.json` is the source of truth for career claims.
+- Historical local materials reference `brain/data/*.json`. Public website content comes from a reviewed Ukis snapshot.
 - Generating application materials never marks a job Applied.
 - Private Career OS data never enters a public Hosting build.
 - A URL PIN is exchanged by a server function; it is never compared with a value embedded in browser code.

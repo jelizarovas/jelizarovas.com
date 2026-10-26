@@ -28,7 +28,7 @@ const projectsRoute = createRoute({
 const storiesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/stories',
-  validateSearch: normalizeStorySearch,
+  validateSearch: search => normalizeStorySearch(search, portfolio.storyCategories),
   component: StoriesRoute
 });
 

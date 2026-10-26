@@ -9,9 +9,11 @@
     "dev:portfolio": "npm --prefix apps/portfolio run dev",
     "dev:resume": "npm --prefix apps/resume run dev:host",
     "sync:career": "node core/sync/sync-career-data.js",
+    "sync:portfolio": "node core/ukis/sync-portfolio.js",
+    "test:ukis": "node --test core/ukis/*.test.js",
     "validate": "node core/validation/validate.js",
-    "build": "npm run sync:career && npm --prefix apps/portfolio run build && npm --prefix apps/resume run build",
-    "build:firebase": "npm run sync:career && npm --prefix apps/portfolio run build && npm --prefix apps/resume run build && node core/firebase/assemble-public-hosting.js",
+    "build": "npm run sync:portfolio && npm --prefix apps/portfolio run build && npm --prefix apps/resume run build",
+    "build:firebase": "npm run build && node core/firebase/assemble-public-hosting.js",
     "preview": "npm --prefix apps/resume run preview",
     "rebuild:pipeline": "node core/pipeline/rebuild-index.js",
     "intake:email": "node core/intake/fetch-emails.js",
@@ -24,6 +26,7 @@
     "apps/*"
   ],
   "devDependencies": {
-    "firebase-tools": "^15.28.1"
+    "firebase-tools": "^15.28.1",
+    "sanitize-html": "^2.18.1"
   }
 }

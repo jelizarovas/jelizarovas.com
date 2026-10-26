@@ -1,0 +1,28 @@
+import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { callCareer } from './call.js';
+import { normalizeSite } from './portfolio-snapshot.js';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+export async function syncPortfolio({ handle, functionsBase, output = path.join(root, 'apps/portfolio/src/api/portfolio.json'), fetchImpl } = {}) {
+  if (!/^[a-z0-9][a-z0-9-]{2,59}$/.test(handle || '')) throw new Error('Set UKIS_CAREER_HANDLE to your saved public Career handle.');
+  if (!functionsBase) throw new Error('Set UKIS_CAREER_FUNCTIONS_BASE to the Ukis callable endpoint base.');
+  const response = await callCareer(functionsBase, 'careerPublicHandle', { handle }, { fetchImpl });
+  if (response.handle !== handle) throw new Error('Ukis returned a different public handle.');
+  const snapshot = normalizeSite(response.portfolio?.site);
+  snapshot.delivery = { handle, functionsBase };
+  const temporary = `${output}.tmp`;
+  await fs.mkdir(path.dirname(output), { recursive: true });
+  await fs.writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
+  await fs.rename(temporary, output);
+  console.log(`Bundled ${snapshot.projects.length} projects and ${snapshot.stories.length} stories from Ukis.`);
+  return snapshot;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  // Only the build reads configuration; no credentials are put into client env vars.
+  const envFile = path.join(root, '.env.local');
+  if (process.loadEnvFile) { try { process.loadEnvFile(envFile); } catch (error) { if (error.code !== 'ENOENT') throw error; } }
+  await syncPortfolio({ handle: process.env.UKIS_CAREER_HANDLE, functionsBase: process.env.UKIS_CAREER_FUNCTIONS_BASE });
+}

@@ -23,11 +23,11 @@ export const STORY_DATE_RANGES = Object.freeze([
   { id: 'last-year', label: 'Last year' }
 ]);
 
-const categoryIds = new Set(STORY_CATEGORIES.map(category => category.id));
 const sortIds = new Set(STORY_SORTS.map(sort => sort.id));
 const rangeIds = new Set(STORY_DATE_RANGES.map(range => range.id));
 
-export function normalizeStorySearch(search = {}) {
+export function normalizeStorySearch(search = {}, categories = STORY_CATEGORIES) {
+  const categoryIds = new Set(categories.map(category => category.id));
   return {
     category: categoryIds.has(search.category) ? search.category : 'all',
     sort: sortIds.has(search.sort) ? search.sort : 'newest',
@@ -96,8 +96,8 @@ export function getStoryDateRange(range, now = new Date()) {
   return [start.getTime(), end.getTime()];
 }
 
-export function filterAndSortStories(stories, search = {}, now = new Date()) {
-  const normalized = normalizeStorySearch(search);
+export function filterAndSortStories(stories, search = {}, now = new Date(), categories = STORY_CATEGORIES) {
+  const normalized = normalizeStorySearch(search, categories);
   const bounds = getStoryDateRange(normalized.range, now);
   return stories
     .filter(story => normalized.category === 'all' || story.category === normalized.category)

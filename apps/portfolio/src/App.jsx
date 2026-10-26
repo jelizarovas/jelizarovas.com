@@ -34,6 +34,7 @@ import {
   HiOutlineViewGrid
 } from 'react-icons/hi';
 import portfolio from './api/portfolio.json';
+import { submitCareerRequest } from './career.js';
 import {getTheme, subscribeTheme, toggleTheme} from './theme';
 import ContactScene from './ContactScene';
 import CharacterArt from './characters/CharacterArt';
@@ -42,13 +43,14 @@ import { contactActivity, contactCompletion } from './characters/usage';
 import './contact-studio.css';
 import RouteMotion from './motion/RouteMotion';
 import {
-  STORY_CATEGORIES,
   STORY_DATE_RANGES,
   STORY_SORTS,
   filterAndSortStories,
   normalizeStorySearch,
   visibleStoryPage
 } from '../../../core/domain/story-catalog';
+
+const STORY_CATEGORIES = portfolio.storyCategories;
 
 const emptyRequest = { name: '', email: '', company: '', role: '', reason: '', website: '' };
 const emptyContact = { name: '', contactInfo: '', company: '', subject: '', message: '', website: '' };
@@ -61,7 +63,7 @@ function BrandHeader() {
       <div className="brand-bar">
         <Link to="/" className="leading-none">
           <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-white/75">Portfolio of</span>
-          <span className="mt-1 block text-sm font-black uppercase tracking-wide md:text-xl">Arnas Jelizarovas</span>
+          <span className="mt-1 block text-sm font-black uppercase tracking-wide md:text-xl">{profile.displayName}</span>
         </Link>
         <nav className="desktop-nav" aria-label="Primary navigation">
           <Link to="/projects" activeProps={{ className: 'is-active' }}><HiOutlineViewGrid />Projects</Link>
@@ -158,8 +160,8 @@ export function HomePage() {
       <div className="mobile-hero-full">
         <WWWzard compact />
         <div>
-          <h1>I build the tools I wish existed at work.</h1>
-          <p>I got into software because I was tired of watching good people fight bad systems. Most of what I build starts with a job I have done myself.</p>
+          <h1>{portfolio.profile.homeHeadline}</h1>
+          <p>{portfolio.profile.homeIntroduction}</p>
         </div>
         <div className="mobile-hero-actions"><Link to="/projects">See my projects <HiArrowRight /></Link><Link to="/stories">Read the stories <HiArrowRight /></Link></div>
       </div>
@@ -169,8 +171,8 @@ export function HomePage() {
         <WWWzard />
       </div>
       <div>
-        <h1 className="max-w-2xl text-5xl font-black leading-[0.98] tracking-tight lg:text-6xl">I build the tools I wish existed at work.</h1>
-        <p className="mt-6 max-w-xl text-lg leading-8 text-slate-700">I got into software because I was tired of watching good people fight bad systems. Most of what I build starts with a job I have done myself.</p>
+        <h1 className="max-w-2xl text-5xl font-black leading-[0.98] tracking-tight lg:text-6xl">{portfolio.profile.homeHeadline}</h1>
+        <p className="mt-6 max-w-xl text-lg leading-8 text-slate-700">{portfolio.profile.homeIntroduction}</p>
         <div className="mt-8 flex flex-wrap gap-3"><Link to="/projects" className="inline-flex h-12 items-center gap-2 bg-slate-950 px-5 text-sm font-black text-white hover:bg-violet-700">See my projects <HiArrowRight /></Link><Link to="/stories" className="inline-flex h-12 items-center gap-2 border border-slate-300 px-5 text-sm font-black hover:border-violet-500 hover:text-violet-700">Read the stories <HiArrowRight /></Link></div>
       </div>
     </section>
@@ -215,10 +217,8 @@ function ResumeRequestForm() {
   const submit = async event => {
     event.preventDefault(); setState({ saving: true, error: '', requestId: '' });
     try {
-      const [{ httpsCallable }, { getFirebaseServices }] = await Promise.all([import('firebase/functions'), import('../../../core/firebase/client')]);
-      const { functions } = getFirebaseServices({ useEmulators: import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true' });
-      const result = await httpsCallable(functions, 'requestResumeAccess')(form);
-      setState({ saving: false, error: '', requestId: result.data.requestId }); setForm(emptyRequest);
+      const result = await submitCareerRequest('resume', form);
+      setState({ saving: false, error: '', requestId: result.requestId }); setForm(emptyRequest);
     } catch (error) { setState({ saving: false, error: error.message || 'Your request could not be submitted.', requestId: '' }); }
   };
   const field = (key, label, props = {}) => <label><span className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">{label}</span><input {...props} value={form[key]} onChange={event => setForm({ ...form, [key]: event.target.value })} className="h-11 w-full border border-slate-300 bg-white px-3 text-sm outline-none focus:border-violet-500" /></label>;
@@ -267,10 +267,10 @@ function StoryFilters({ search, onChange, resultCount }) {
 }
 
 export function StoriesPage({ search: incomingSearch, onSearchChange }) {
-  const search = normalizeStorySearch(incomingSearch);
+  const search = normalizeStorySearch(incomingSearch, STORY_CATEGORIES);
   const [page, setPage] = useState(1);
   const sentinel = useRef(null);
-  const filteredStories = useMemo(() => filterAndSortStories(portfolio.stories, search), [search.category, search.range, search.sort]);
+  const filteredStories = useMemo(() => filterAndSortStories(portfolio.stories, search, new Date(), STORY_CATEGORIES), [search.category, search.range, search.sort]);
   const visibleStories = visibleStoryPage(filteredStories, page, 6);
   const hasMore = visibleStories.length < filteredStories.length;
 
@@ -343,9 +343,7 @@ function ContactForm({ onActivity, onComplete, restart }) {
     const submitted = { ...form };
     stopTyping(); setState({ saving: true, error: '', sent: false });
     try {
-      const [{ httpsCallable }, { getFirebaseServices }] = await Promise.all([import('firebase/functions'), import('../../../core/firebase/client')]);
-      const { functions } = getFirebaseServices({ useEmulators: import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true' });
-      await httpsCallable(functions, 'submitPortfolioContact')(submitted);
+      await submitCareerRequest('contact', submitted);
       setState({ saving: false, error: '', sent: true }); onComplete(submitted);
     } catch (error) { setState({ saving: false, error: error.message || 'Your message could not be sent.', sent: false }); }
   };
