@@ -13,7 +13,7 @@
     "sync:career": "node core/sync/sync-career-data.js",
     "validate": "node core/validation/validate.js",
     "build": "npm run sync:career && npm --prefix apps/portfolio run build && npm --prefix apps/resume run build && npm --prefix apps/career-dashboard run build",
-    "build:firebase": "npm run sync:career && npm --prefix apps/portfolio run build && npm --prefix apps/resume run build && npm --prefix apps/career-dashboard run build:firebase && node core/firebase/assemble-public-hosting.js",
+    "build:firebase": "npm run sync:career && npm --prefix apps/portfolio run build && npm --prefix apps/resume run build && node core/firebase/assemble-public-hosting.js",
     "preview": "npm --prefix apps/resume run preview",
     "rebuild:pipeline": "node core/pipeline/rebuild-index.js",
     "intake:email": "node core/intake/fetch-emails.js",
