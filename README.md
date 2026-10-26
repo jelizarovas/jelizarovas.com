@@ -1,14 +1,13 @@
 # Career OS
 
-Career OS is a private career intelligence workspace with three web applications and one canonical career knowledge source.
+This workspace maintains the portfolio, private résumé delivery, and canonical career knowledge. Career management now lives at [Ukis Career](https://ukis.app/career).
 
 | Application | Local command | Production route |
 | --- | --- | --- |
 | Portfolio | `npm run dev` | `https://jelizarovas.com/` |
 | Résumé | `npm run dev:resume` | `https://jelizarovas.com/resume/:resumeId` |
-| Career dashboard | `npm run dashboard` | `https://career.jelizarovas.com/` |
 
-The portfolio and résumé are separate Vite applications assembled into one public Firebase Hosting artifact. The Career dashboard is deployed to the separate `jelizarovascom-career` Hosting site.
+The portfolio and résumé are separate Vite applications assembled into one public Firebase Hosting artifact. The former dashboard Hosting site redirects all paths to `https://ukis.app/career`.
 
 ## Workspace map
 
@@ -18,7 +17,7 @@ The portfolio and résumé are separate Vite applications assembled into one pub
 - `core/`: scoring, tailoring, lifecycle, PDF, synchronization, and Firebase migration logic.
 - `apps/portfolio/`: public portfolio and hire-me surface.
 - `apps/resume/`: public and protected résumé routes.
-- `apps/career-dashboard/`: private local/Firebase Career OS interface.
+- `hosting/career-retired/`: fallback page for the retired dashboard redirect.
 - `functions/`: admin publication and protected résumé redemption endpoints.
 
 ## Development
@@ -29,7 +28,7 @@ npm run sync:career
 npm run validate
 ```
 
-Run `npm run dashboard` for the local filesystem/SQLite workflow. It binds both services to `127.0.0.1`.
+The retired dashboard app, local server, and its verification skill were removed. Their source remains recoverable from Git history. Canonical records, local career tools, and shared Firebase services are retained.
 
 ## Firebase preparation
 
@@ -39,7 +38,7 @@ Build all Firebase artifacts:
 npm run build:firebase
 ```
 
-This creates `dist/firebase-public` with the portfolio at `/` and the résumé app at `/resume/**`. The Career dashboard build uses Firebase Auth and Firestore.
+This creates `dist/firebase-public` with the portfolio at `/` and the résumé app at `/resume/**`. The retirement redirect requires no frontend build.
 
 See [docs/FIREBASE_TRANSITION.md](docs/FIREBASE_TRANSITION.md) before configuring Auth, importing data, setting the admin claim, or deploying.
 
