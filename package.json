@@ -11,6 +11,8 @@
     "sync:career": "node core/sync/sync-career-data.js",
     "sync:portfolio": "node core/ukis/sync-portfolio.js",
     "test:ukis": "node --test core/ukis/*.test.js",
+    "test:hosting": "node --test core/firebase/assemble-public-hosting.test.js core/deploy/*.test.js",
+    "package:website": "node core/deploy/package-source.js",
     "validate": "node core/validation/validate.js",
     "build": "npm run sync:portfolio && npm --prefix apps/portfolio run build && npm --prefix apps/resume run build",
     "build:firebase": "npm run build && node core/firebase/assemble-public-hosting.js",
