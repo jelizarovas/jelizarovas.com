@@ -1,8 +1,13 @@
 {
-  "name": "career-os",
+  "name": "jelizarovas.com",
   "version": "1.0.0",
   "private": true,
-  "description": "Career Acceleration, Knowledge Vault, ATS Engine & Interview Training System",
+  "description": "Personal portfolio and private résumé site for Arnas Jelizarovas (jelizarovas.com)",
+  "homepage": "https://jelizarovas.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jelizarovas/jelizarovas.com.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "npm --prefix apps/portfolio run dev",

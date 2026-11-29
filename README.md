@@ -1,6 +1,8 @@
-# Career OS
+# jelizarovas.com
 
-This workspace maintains the portfolio presentation and existing private résumé links. Career management and public content publishing belong to [Ukis Career](https://ukis.app/career). See [static portfolio publishing](docs/UKIS_PORTFOLIO.md) for the coordinated cutover.
+Personal portfolio and private résumé site for Arnas Jelizarovas — live at **[jelizarovas.com](https://jelizarovas.com)**.
+
+This repository maintains the portfolio frontend, artwork, Firebase Hosting assembly, and existing private résumé links. Ongoing career management and public portfolio content publishing live in [Ukis Career](https://ukis.app/career) (see [static portfolio publishing](docs/UKIS_PORTFOLIO.md)).
 
 | Application | Local command | Production route |
 | --- | --- | --- |
