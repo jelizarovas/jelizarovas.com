@@ -24,5 +24,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // Only the build reads configuration; no credentials are put into client env vars.
   const envFile = path.join(root, '.env.local');
   if (process.loadEnvFile) { try { process.loadEnvFile(envFile); } catch (error) { if (error.code !== 'ENOENT') throw error; } }
-  await syncPortfolio({ handle: process.env.UKIS_CAREER_HANDLE, functionsBase: process.env.UKIS_CAREER_FUNCTIONS_BASE });
+  const handle = process.env.UKIS_CAREER_HANDLE || 'arnas-jelizarovas';
+  const functionsBase = process.env.UKIS_CAREER_FUNCTIONS_BASE || 'https://us-central1-ukisapp.cloudfunctions.net';
+  try {
+    await syncPortfolio({ handle, functionsBase });
+  } catch (error) {
+    // `--optional` (used by `npm run dev`) keeps working offline with the last snapshot.
+    if (!process.argv.includes('--optional')) throw error;
+    console.warn(`Ukis sync skipped (${error.message}); using the existing snapshot.`);
+  }
 }

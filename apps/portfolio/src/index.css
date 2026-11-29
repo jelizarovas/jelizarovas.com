@@ -1014,7 +1014,7 @@ body, .site-shell { background-color: var(--page); color: var(--ink); }
 .site-shell, .route-page, .route-outgoing, .mobile-nav, .contact-room, .contact-studio, .contact-control,
 .compact-project-card, .compact-story-card, .story-filter-shell, .project-count-bar,
 .contact-speech, .contact-completion-actions button, .story-recent-panel {
-  transition: background-color 1.6s ease, color .5s ease, border-color .5s ease;
+  transition: background-color 1.6s ease, border-color .5s ease;
 }
 .theme-toggle { cursor: pointer; flex-shrink: 0; }
 .theme-toggle:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

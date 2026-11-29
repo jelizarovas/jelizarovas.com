@@ -10,7 +10,7 @@
   },
   "type": "module",
   "scripts": {
-    "dev": "npm --prefix apps/portfolio run dev",
+    "dev": "node core/ukis/sync-portfolio.js --optional && npm --prefix apps/portfolio run dev",
     "preview": "npm --prefix apps/portfolio run preview",
     "sync:portfolio": "node core/ukis/sync-portfolio.js",
     "test:ukis": "node --test core/ukis/*.test.js",
