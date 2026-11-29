@@ -5,6 +5,11 @@ import { callCareer } from './call.js';
 import { normalizeSite } from './portfolio-snapshot.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+async function writeAtomic(file, value) {
+  const temporary = `${file}.tmp`;
+  await fs.writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`);
+  await fs.rename(temporary, file);
+}
 export async function syncPortfolio({ handle, functionsBase, output = path.join(root, 'apps/portfolio/src/api/portfolio.json'), fetchImpl } = {}) {
   if (!/^[a-z0-9][a-z0-9-]{2,59}$/.test(handle || '')) throw new Error('Set UKIS_CAREER_HANDLE to your saved public Career handle.');
   if (!functionsBase) throw new Error('Set UKIS_CAREER_FUNCTIONS_BASE to the Ukis callable endpoint base.');
@@ -12,10 +17,13 @@ export async function syncPortfolio({ handle, functionsBase, output = path.join(
   if (response.handle !== handle) throw new Error('Ukis returned a different public handle.');
   const snapshot = normalizeSite(response.portfolio?.site);
   snapshot.delivery = { handle, functionsBase };
-  const temporary = `${output}.tmp`;
+  // The repository is public: the tracked snapshot never holds the phone number.
+  // It goes to a gitignored sidecar that the app merges in at build time.
+  const contact = { phone: snapshot.profile.phone || '' };
+  snapshot.profile.phone = '';
   await fs.mkdir(path.dirname(output), { recursive: true });
-  await fs.writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
-  await fs.rename(temporary, output);
+  await writeAtomic(output, snapshot);
+  await writeAtomic(path.join(path.dirname(output), 'contact.local.json'), contact);
   console.log(`Bundled ${snapshot.projects.length} projects and ${snapshot.stories.length} stories from Ukis.`);
   return snapshot;
 }

@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import { createRootRoute, createRoute, createRouter, notFound, redirect, useNavigate } from '@tanstack/react-router';
-import portfolio from './api/portfolio.json';
+import portfolio from './api/site';
 import { ContactPage, HomePage, NotFoundPage, PortfolioLayout, ProjectCaseStudyPage, ProjectsPage, ResumeRequestPage, StoriesPage, StoryPage } from './App';
 import { normalizeStorySearch } from '../../../core/domain/story-catalog';
 const AnimationLab = React.lazy(() => import('./wwwzard/AnimationLab'));

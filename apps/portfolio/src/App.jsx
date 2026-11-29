@@ -33,7 +33,7 @@ import {
   HiOutlineUser,
   HiOutlineViewGrid
 } from 'react-icons/hi';
-import portfolio from './api/portfolio.json';
+import portfolio from './api/site';
 import { submitCareerRequest } from './career.js';
 import {getTheme, subscribeTheme, toggleTheme} from './theme';
 import ContactScene from './ContactScene';
@@ -72,8 +72,8 @@ function BrandHeader() {
         </nav>
         <div className="brand-socials flex items-center gap-1.5">
           <button type="button" className="header-social theme-toggle" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={theme === 'dark'} title={theme === 'dark' ? 'Switch to daylight' : 'Switch to moonlight'}>{theme === 'dark' ? <HiOutlineSun aria-hidden="true" /> : <HiOutlineMoon aria-hidden="true" />}</button>
-          <a className="header-social" href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`} aria-label={`Call ${profile.phone}`} title={`Call ${profile.phone}`}><HiOutlinePhone /></a>
-          <a className="header-social" href={`sms:${profile.phone.replace(/[^+\d]/g, '')}`} aria-label={`Text ${profile.phone}`} title={`Text ${profile.phone}`}><HiOutlineChatAlt2 /></a>
+          {profile.phone && <a className="header-social" href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`} aria-label={`Call ${profile.phone}`} title={`Call ${profile.phone}`}><HiOutlinePhone /></a>}
+          {profile.phone && <a className="header-social" href={`sms:${profile.phone.replace(/[^+\d]/g, '')}`} aria-label={`Text ${profile.phone}`} title={`Text ${profile.phone}`}><HiOutlineChatAlt2 /></a>}
           <Link className="header-social" to="/contact" aria-label={`Email ${profile.email}`} title={profile.email}><HiMail /></Link>
           <a className="header-social" href={profile.github} target="_blank" rel="noreferrer" aria-label="Arnas Jelizarovas on GitHub" title="GitHub"><GrGithub /></a>
           <a className="header-social" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="Arnas Jelizarovas on LinkedIn" title="LinkedIn"><GrLinkedin /></a>

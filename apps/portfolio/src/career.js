@@ -1,4 +1,4 @@
-import portfolio from './api/portfolio.json';
+import portfolio from './api/site';
 import { callCareer } from '../../../core/ukis/call.js';
 
 export async function submitCareerRequest(kind, fields) {

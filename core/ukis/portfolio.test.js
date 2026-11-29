@@ -51,6 +51,8 @@ test('HTTP build import writes reviewed snapshot; revoked publication preserves 
   await syncPortfolio(options);
   const saved = await fs.readFile(options.output, 'utf8');
   assert.equal(JSON.parse(saved).stories.length, source.stories.length);
+  assert.equal(JSON.parse(saved).profile.phone, '');
+  assert.equal(JSON.parse(await fs.readFile(path.join(folder, 'contact.local.json'), 'utf8')).phone, source.profile?.phone || '');
   assert.deepEqual(calls[0], { path: '/careerPublicHandle', body: { data: { handle: 'fixture' } } });
   published = false;
   await assert.rejects(syncPortfolio(options), /published version 1/);

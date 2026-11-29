@@ -3,17 +3,2843 @@
     "displayName": "Arnas Jelizarovas",
     "email": "arnas@jelizarovas.com",
     "phone": "",
-    "location": "Greater Seattle Area",
-    "summary": "Full-stack software engineer and systems builder.",
+    "location": "Burien, WA (Greater Seattle Area)",
+    "summary": "Full-Stack Software Engineer and Builder with a Physics BSc foundation, specializing in React, TypeScript, Node.js, and cloud systems with deep cross-functional business execution.",
     "homeHeadline": "I build the tools I wish existed at work.",
-    "homeIntroduction": "Run `npm run sync:portfolio` to load the reviewed Ukis Career snapshot.",
+    "homeIntroduction": "I got into software because I was tired of watching good people fight bad systems. Most of what I build starts with a job I have done myself.",
     "github": "https://github.com/jelizarovas",
     "linkedin": "https://www.linkedin.com/in/arnas-jelizarovas"
   },
-  "storyCategories": [],
-  "projects": [],
-  "stories": [],
-  "proof": [],
+  "storyCategories": [
+    {
+      "id": "features",
+      "label": "Features",
+      "description": "Deep dives into systems and capabilities I built."
+    },
+    {
+      "id": "ideas",
+      "label": "Ideas",
+      "description": "Concepts, RFCs, and architecture experiments."
+    },
+    {
+      "id": "solutions",
+      "label": "Solutions",
+      "description": "Case studies with a problem, a decision, and a result."
+    },
+    {
+      "id": "fixes",
+      "label": "Fixes",
+      "description": "Hard bugs, root-cause investigations, and outage repairs."
+    },
+    {
+      "id": "tooling",
+      "label": "Tooling",
+      "description": "Scripts, extensions, CLIs, and internal automation."
+    },
+    {
+      "id": "insights",
+      "label": "Insights",
+      "description": "Engineering judgment, domain modeling, and lessons from the work."
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_lotpro",
+      "slug": "lotpro",
+      "name": "LotPro",
+      "tagline": "Reconditioning and lot tracking for dealerships",
+      "shortDescription": "Keeps cars, vendors, and reconditioning work in one place.",
+      "role": "Founder and builder",
+      "status": "Live product",
+      "visualKey": "lotpro",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "https://lotpro.app/",
+      "repo": null,
+      "techStack": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Firebase Firestore",
+        "Cloud Functions",
+        "Node.js"
+      ],
+      "caseStudy": {
+        "summary": "LotPro shows dealership staff and outside vendors what each car needs, where it is, and who has the next step.",
+        "problem": "At a dealership, a car can move between sales, service, detail, photography, and outside vendors before it is ready. Those handoffs often live in texts, paper tags, and somebody's spreadsheet. Finding a car or getting a straight answer can take longer than the work itself.",
+        "solution": "I built LotPro so everyone works from the same vehicle record. Staff can find the car, assign work, check its status, and see what is holding it up without chasing three people for an update.",
+        "highlights": [
+          "Tracks the car, its open work, the vendor, and the invoice together",
+          "Gives each dealership and vendor its own private workspace",
+          "Includes a mobile companion for people walking the lot"
+        ],
+        "architecture": [
+          "React and TypeScript web applications",
+          "Firebase Authentication, Firestore, Cloud Functions, and Hosting",
+          "Node.js services and an Android companion application"
+        ]
+      },
+      "proof": {
+        "title": "LotPro Automotive Dealership Reconditioning SaaS",
+        "description": "I built the product, the web app, and the mobile workflow used to keep dealership reconditioning work in sync.",
+        "metric": {
+          "type": "volume",
+          "value": "Multi-tenant production app",
+          "nature": "exact",
+          "context": "Live multi-tenant architecture with web and mobile companion"
+        }
+      }
+    },
+    {
+      "id": "proj_venpro",
+      "slug": "venpro",
+      "name": "VenPro",
+      "tagline": "Dispatch and invoicing for automotive field vendors",
+      "shortDescription": "Runs dispatch, job tracking, and invoices from a phone.",
+      "role": "Founder and builder",
+      "status": "Working product",
+      "visualKey": "venpro",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "https://venpro.app/",
+      "repo": null,
+      "techStack": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Firebase",
+        "Cloud Functions"
+      ],
+      "caseStudy": {
+        "summary": "VenPro lets automotive vendors run the day from their phones, then turn completed jobs into invoices without retyping the work.",
+        "problem": "Field vendors spend the day moving between dealerships. Requests arrive by text or phone, job details get written down twice, and invoicing waits until everyone is back at a computer. Small gaps turn into missed work and late bills.",
+        "solution": "I built VenPro around the way a field crew actually works. The office dispatches a job, the technician updates it from a phone, and the finished work is already there when it is time to invoice.",
+        "highlights": [
+          "Moves a job from dispatch to invoice without entering it twice",
+          "Works on a phone for technicians who rarely sit at a desk",
+          "Keeps dealership requests and vendor work tied together"
+        ],
+        "architecture": [
+          "React, Vite, TypeScript, and Tailwind CSS",
+          "Firebase Authentication, Firestore, Cloud Functions, and Hosting",
+          "PDF automation for completed-work invoicing"
+        ]
+      },
+      "proof": {
+        "title": "VenPro Vendor Operations & Invoicing Platform",
+        "description": "I built a working dispatch and billing tool for automotive vendors who spend most of the day in the field.",
+        "metric": {
+          "type": "volume",
+          "value": "Full-stack platform",
+          "nature": "exact",
+          "context": "Integrated dispatch, job tracking, and PDF invoicing"
+        }
+      }
+    },
+    {
+      "id": "proj_swivel",
+      "slug": "swivel",
+      "name": "Swivel",
+      "tagline": "Display rotation without the Windows settings detour",
+      "shortDescription": "A small Windows utility and interactive demo for rotating a supported display from a control beside its fingerprint reader.",
+      "role": "Builder",
+      "status": "Public prototype",
+      "visualKey": "desktop",
+      "createdAt": "2026-08-11",
+      "updatedAt": "2026-08-14",
+      "language": "C#",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "https://jelizarovas.github.io/swivel/",
+      "repo": "https://github.com/jelizarovas/swivel",
+      "techStack": [
+        "C#",
+        "Windows",
+        "HTML",
+        "CSS"
+      ],
+      "caseStudy": {
+        "summary": "A small Windows utility and interactive demo for rotating a supported display from a control beside its fingerprint reader.",
+        "problem": "The physical display can rotate while Windows keeps the old orientation, forcing a trip through Display Settings.",
+        "solution": "Swivel keeps physical turning and desktop orientation separate, then gives the user a direct rotation control.",
+        "highlights": [
+          "Windows desktop utility",
+          "Responsive interactive demo",
+          "Tray control and portrait rendering"
+        ],
+        "architecture": [
+          "C#",
+          "Windows",
+          "HTML",
+          "CSS"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_career_os",
+      "slug": "career-os",
+      "name": "Career OS",
+      "tagline": "A private job-search operating system",
+      "shortDescription": "A local-first workspace for career evidence, job research, tailored materials, pipeline tracking, and private résumé delivery.",
+      "role": "Builder",
+      "status": "Active private product",
+      "visualKey": "career",
+      "createdAt": "2022-05-16",
+      "updatedAt": "2026-08-23",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "https://career.jelizarovas.com/",
+      "repo": null,
+      "techStack": [
+        "React",
+        "Node.js",
+        "Firebase",
+        "TanStack Router",
+        "PDFKit"
+      ],
+      "caseStudy": {
+        "summary": "A local-first workspace for career evidence, job research, tailored materials, pipeline tracking, and private résumé delivery.",
+        "problem": "Job research, tailored documents, follow-ups, and interview notes become disconnected files that are hard to recover during a call.",
+        "solution": "Career OS keeps one canonical evidence base and projects it into the portfolio, résumé, dashboard, and application dossiers.",
+        "highlights": [
+          "Canonical career data",
+          "ATS tailoring and PDF generation",
+          "Private résumé links and application references"
+        ],
+        "architecture": [
+          "React",
+          "Node.js",
+          "Firebase",
+          "TanStack Router",
+          "PDFKit"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_lotpro_companion",
+      "slug": "lotpro-companion",
+      "name": "LotPro Companion",
+      "tagline": "LotPro tools inside the CRM page",
+      "shortDescription": "A Chrome extension that brings phone, workspace, inventory, and follow-up tools into supported dealership CRM screens.",
+      "role": "Builder",
+      "status": "Active private product",
+      "visualKey": "browser",
+      "createdAt": "2026-08-18",
+      "updatedAt": "2026-08-22",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "Chrome Extensions",
+        "React",
+        "JavaScript",
+        "CRM adapters"
+      ],
+      "caseStudy": {
+        "summary": "A Chrome extension that brings phone, workspace, inventory, and follow-up tools into supported dealership CRM screens.",
+        "problem": "Sales work stalls when staff must keep switching between the CRM, inventory tools, templates, and phone controls.",
+        "solution": "The companion reads the active lead and vehicle context, then opens the right LotPro tools in a side panel or movable window.",
+        "highlights": [
+          "DriveCentric and AutoHub adapters",
+          "Active-lead context binding",
+          "Dockable tool windows and template previews"
+        ],
+        "architecture": [
+          "Chrome Extensions",
+          "React",
+          "JavaScript",
+          "CRM adapters"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_lp_phone",
+      "slug": "lp-phone",
+      "name": "LP Phone",
+      "tagline": "A real cellular dialer controlled from LotPro",
+      "shortDescription": "An Android companion dialer that pairs with LotPro so the browser can place and control calls while the phone keeps the cellular connection.",
+      "role": "Builder",
+      "status": "Active private product",
+      "visualKey": "mobile",
+      "createdAt": "2026-08-07",
+      "updatedAt": "2026-08-22",
+      "language": "Kotlin",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "Android",
+        "Kotlin",
+        "Firebase",
+        "HTTPS APIs"
+      ],
+      "caseStudy": {
+        "summary": "An Android companion dialer that pairs with LotPro so the browser can place and control calls while the phone keeps the cellular connection.",
+        "problem": "A browser-based dealership workflow still needs a real phone for carrier calls, voicemail, and lock-screen call controls.",
+        "solution": "LP Phone uses explicit pairing and an Android dialer surface while LotPro handles the desktop workflow.",
+        "highlights": [
+          "HTTPS pairing tickets",
+          "Voicemail playback and transcripts",
+          "Default-dialer and full-screen call UI"
+        ],
+        "architecture": [
+          "Android",
+          "Kotlin",
+          "Firebase",
+          "HTTPS APIs"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_internet_dept",
+      "slug": "internet-dept",
+      "name": "Internet Department Workspace",
+      "tagline": "Follow-up rules and tools kept beside the work",
+      "shortDescription": "A private operating workspace for dealership follow-up rules, CRM procedures, agent skills, and safe handling of customer context.",
+      "role": "Builder",
+      "status": "Active private workspace",
+      "visualKey": "operations",
+      "createdAt": "2026-05-19",
+      "updatedAt": "2026-08-15",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "Markdown",
+        "JavaScript",
+        "Browser automation",
+        "Agent skills"
+      ],
+      "caseStudy": {
+        "summary": "A private operating workspace for dealership follow-up rules, CRM procedures, agent skills, and safe handling of customer context.",
+        "problem": "Follow-up quality drops when rules, working notes, and browser procedures live in separate places.",
+        "solution": "The workspace keeps the operating rules and runnable agent procedures together while explicitly scrubbing personal information.",
+        "highlights": [
+          "Procedure-driven CRM work",
+          "PII scrubbing rules",
+          "Reusable follow-up skills"
+        ],
+        "architecture": [
+          "Markdown",
+          "JavaScript",
+          "Browser automation",
+          "Agent skills"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_venpro_join",
+      "slug": "venpro-join",
+      "name": "VenPro Join",
+      "tagline": "The public front door for VenPro",
+      "shortDescription": "A separate public sales and signup site that hands account creation to VenPro without collecting person data itself.",
+      "role": "Builder",
+      "status": "Live private-source site",
+      "visualKey": "web",
+      "createdAt": "2026-08-15",
+      "updatedAt": "2026-08-15",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "https://join.venpro.app/",
+      "repo": null,
+      "techStack": [
+        "React",
+        "Vite",
+        "Tailwind CSS",
+        "Firebase Hosting"
+      ],
+      "caseStudy": {
+        "summary": "A separate public sales and signup site that hands account creation to VenPro without collecting person data itself.",
+        "problem": "The product needs a public explanation and signup path without widening the application security boundary.",
+        "solution": "A small isolated Hosting site explains the product, then hands signup to the authenticated VenPro application.",
+        "highlights": [
+          "Separate Firebase Hosting site",
+          "No person-data persistence",
+          "Direct signup handoff"
+        ],
+        "architecture": [
+          "React",
+          "Vite",
+          "Tailwind CSS",
+          "Firebase Hosting"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_flying_couch_moving_admin",
+      "slug": "flying-couch-moving-admin",
+      "name": "Flying Couch Moving Admin",
+      "tagline": "Moving estimates and office workflow",
+      "shortDescription": "An early full-stack administration application for moving estimates, address lookup, and office work.",
+      "role": "Builder",
+      "status": "Public archive",
+      "visualKey": "moving",
+      "createdAt": "2019-06-04",
+      "updatedAt": "2026-06-12",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": "https://github.com/jelizarovas/Flying-Couch-Moving-Admin",
+      "techStack": [
+        "React",
+        "Node.js",
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "An early full-stack administration application for moving estimates, address lookup, and office work.",
+        "problem": "Moving estimates combine customer details, addresses, inventory, and pricing that are awkward to manage on paper.",
+        "solution": "The application introduced dedicated estimate and administration routes around the company workflow.",
+        "highlights": [
+          "Estimate intake",
+          "Address autocomplete",
+          "Separate client and server"
+        ],
+        "architecture": [
+          "React",
+          "Node.js",
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_ukis",
+      "slug": "ukis",
+      "name": "Ūkis",
+      "tagline": "Administration tools for a working operation",
+      "shortDescription": "A React and Firebase administration application with calendar, notification, settings, and bulk-edit workflows.",
+      "role": "Builder",
+      "status": "Private product",
+      "visualKey": "operations",
+      "createdAt": "2026-06-05",
+      "updatedAt": "2026-06-07",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "React",
+        "Vite",
+        "Firebase"
+      ],
+      "caseStudy": {
+        "summary": "A React and Firebase administration application with calendar, notification, settings, and bulk-edit workflows.",
+        "problem": "Operational administration becomes slow when schedules, notifications, settings, and bulk changes do not share a workspace.",
+        "solution": "Ūkis puts the recurring administration tools into one compact application.",
+        "highlights": [
+          "Calendar and timezone repairs",
+          "Notifications widget",
+          "Bulk editing and settings"
+        ],
+        "architecture": [
+          "React",
+          "Vite",
+          "Firebase"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_call_transcriber",
+      "slug": "call-transcriber",
+      "name": "Local Call Transcriber",
+      "tagline": "Private call transcription on the local machine",
+      "shortDescription": "A local React and Node application for live transcription, speaker diarization, and vocabulary management without cloud accounts.",
+      "role": "Builder",
+      "status": "Private prototype",
+      "visualKey": "audio",
+      "createdAt": "2026-05-27",
+      "updatedAt": "2026-06-04",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "React",
+        "Node.js",
+        "Whisper.cpp",
+        "FFmpeg"
+      ],
+      "caseStudy": {
+        "summary": "A local React and Node application for live transcription, speaker diarization, and vocabulary management without cloud accounts.",
+        "problem": "Call notes are useful, but sending recordings to another service creates privacy and retention concerns.",
+        "solution": "The application runs transcription locally, stores transcripts in the browser, and lets the user teach the recognizer domain vocabulary.",
+        "highlights": [
+          "Live transcription",
+          "Speaker diarization path",
+          "Vocabulary manager"
+        ],
+        "architecture": [
+          "React",
+          "Node.js",
+          "Whisper.cpp",
+          "FFmpeg"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_keysplease",
+      "slug": "keysplease",
+      "name": "KeysPlease",
+      "tagline": "A service-request and lead workflow",
+      "shortDescription": "A React and Firebase application with a public flow, administration tools, permissions, and push notifications.",
+      "role": "Builder",
+      "status": "Private product",
+      "visualKey": "service",
+      "createdAt": "2026-05-13",
+      "updatedAt": "2026-05-18",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "React 19",
+        "Vite",
+        "Tailwind CSS",
+        "Firebase"
+      ],
+      "caseStudy": {
+        "summary": "A React and Firebase application with a public flow, administration tools, permissions, and push notifications.",
+        "problem": "A request that begins on a public page still needs a clean handoff into an internal lead and notification workflow.",
+        "solution": "KeysPlease connects the public request path to an authenticated administration surface and notification process.",
+        "highlights": [
+          "Draft-to-lead flow",
+          "Admin permissions",
+          "Push notifications and URL parsing"
+        ],
+        "architecture": [
+          "React 19",
+          "Vite",
+          "Tailwind CSS",
+          "Firebase"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_surface_laptop_setup",
+      "slug": "surface-laptop-setup",
+      "name": "Surface Laptop Setup",
+      "tagline": "A repeatable Windows development setup",
+      "shortDescription": "A small private repository for rebuilding a Windows development environment, including the move to NVM for Windows.",
+      "role": "Builder",
+      "status": "Private tooling",
+      "visualKey": "tooling",
+      "createdAt": "2026-04-26",
+      "updatedAt": "2026-04-26",
+      "language": "PowerShell",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "Windows",
+        "Node.js",
+        "NVM"
+      ],
+      "caseStudy": {
+        "summary": "A small private repository for rebuilding a Windows development environment, including the move to NVM for Windows.",
+        "problem": "Recreating a development machine from memory wastes time and produces a slightly different setup each time.",
+        "solution": "The repository turns setup decisions into a repeatable checklist and configuration record.",
+        "highlights": [
+          "Windows environment notes",
+          "NVM for Windows migration"
+        ],
+        "architecture": [
+          "Windows",
+          "Node.js",
+          "NVM"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_lotpro_legacy",
+      "slug": "lotpro-legacy",
+      "name": "LotPro Legacy",
+      "tagline": "The earlier dealership platform codebase",
+      "shortDescription": "The predecessor to the current LotPro platform, including quotes, product adjustments, vehicle cards, dark mode, and isolated PDF generation.",
+      "role": "Builder",
+      "status": "Private archive",
+      "visualKey": "archive",
+      "createdAt": "2026-03-07",
+      "updatedAt": "2026-04-22",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "React",
+        "Firebase",
+        "Puppeteer",
+        "Cloud Functions"
+      ],
+      "caseStudy": {
+        "summary": "The predecessor to the current LotPro platform, including quotes, product adjustments, vehicle cards, dark mode, and isolated PDF generation.",
+        "problem": "The original dealership tool accumulated product and document workflows before the newer modular architecture existed.",
+        "solution": "This repository records the working product path that later informed the current LotPro boundary and module design.",
+        "highlights": [
+          "Quote and product workflows",
+          "Vehicle cards and dark mode",
+          "Isolated PDF function codebase"
+        ],
+        "architecture": [
+          "React",
+          "Firebase",
+          "Puppeteer",
+          "Cloud Functions"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_coles_handyman",
+      "slug": "coles-handyman",
+      "name": "Cole's Handyman",
+      "tagline": "A responsive contractor website",
+      "shortDescription": "A React site for a handyman business with services, contact, and emergency-response information.",
+      "role": "Builder",
+      "status": "Public client site",
+      "visualKey": "service",
+      "createdAt": "2022-02-01",
+      "updatedAt": "2025-12-05",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "https://coleshandyman.com/",
+      "repo": "https://github.com/jelizarovas/coleshandyman.com",
+      "techStack": [
+        "React",
+        "Tailwind CSS",
+        "EmailJS",
+        "SendGrid"
+      ],
+      "caseStudy": {
+        "summary": "A React site for a handyman business with services, contact, and emergency-response information.",
+        "problem": "A service business needs customers to understand what it handles and make contact quickly from a phone.",
+        "solution": "The site puts services and contact actions into a responsive, direct public experience.",
+        "highlights": [
+          "Responsive hero and navigation",
+          "Service sections",
+          "Email delivery integration"
+        ],
+        "architecture": [
+          "React",
+          "Tailwind CSS",
+          "EmailJS",
+          "SendGrid"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_nw_auto_supreme",
+      "slug": "nw-auto-supreme",
+      "name": "NW Auto Supreme",
+      "tagline": "A compact automotive web presence",
+      "shortDescription": "A small HTML repository for the NW Auto Supreme web presence.",
+      "role": "Builder",
+      "status": "Public early-stage project",
+      "visualKey": "auto",
+      "createdAt": "2025-10-24",
+      "updatedAt": "2025-10-24",
+      "language": "HTML",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": "https://github.com/jelizarovas/nwautosupreme",
+      "techStack": [
+        "HTML",
+        "CSS"
+      ],
+      "caseStudy": {
+        "summary": "A small HTML repository for the NW Auto Supreme web presence.",
+        "problem": "The repository began as a minimal public-facing automotive site.",
+        "solution": "The current snapshot establishes the core page files and a base for later inventory or contact work.",
+        "highlights": [
+          "Static HTML foundation"
+        ],
+        "architecture": [
+          "HTML",
+          "CSS"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_bulk_recalls",
+      "slug": "bulk-recalls",
+      "name": "Bulk Recalls",
+      "tagline": "Run a VIN recall list without repetitive entry",
+      "shortDescription": "A resizable Chrome extension panel that steps through VINs on the SaferCar lookup page and keeps progress locally.",
+      "role": "Builder",
+      "status": "Public tool",
+      "visualKey": "auto",
+      "createdAt": "2025-03-28",
+      "updatedAt": "2025-04-02",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": "https://github.com/jelizarovas/bulk-recalls",
+      "techStack": [
+        "React",
+        "Vite",
+        "Tailwind CSS",
+        "Chrome Extensions"
+      ],
+      "caseStudy": {
+        "summary": "A resizable Chrome extension panel that steps through VINs on the SaferCar lookup page and keeps progress locally.",
+        "problem": "Checking recalls one VIN at a time turns a routine inventory check into repetitive copy, paste, wait, and record work.",
+        "solution": "The extension keeps the VIN list beside the lookup page, enters each VIN, parses the result, and advances through selected items.",
+        "highlights": [
+          "Looping and multi-select",
+          "VIN entry and result parsing",
+          "Local progress persistence"
+        ],
+        "architecture": [
+          "React",
+          "Vite",
+          "Tailwind CSS",
+          "Chrome Extensions"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_kids_games",
+      "slug": "kids-games",
+      "name": "Kids Games Touch Helper",
+      "tagline": "Make browser games less fragile for toddlers",
+      "shortDescription": "A touch helper that prevents accidental zooms, right-clicks, and exits while a young child plays educational browser games.",
+      "role": "Builder",
+      "status": "Public personal project",
+      "visualKey": "family",
+      "createdAt": "2024-03-03",
+      "updatedAt": "2024-03-03",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "https://jelizarovas.github.io/kids-games/",
+      "repo": "https://github.com/jelizarovas/kids-games",
+      "techStack": [
+        "JavaScript",
+        "HTML",
+        "CSS"
+      ],
+      "caseStudy": {
+        "summary": "A touch helper that prevents accidental zooms, right-clicks, and exits while a young child plays educational browser games.",
+        "problem": "Toddler input is imprecise, and browser gestures can eject a child from the game faster than they can recover.",
+        "solution": "The helper creates a more forgiving touch surface around existing educational games.",
+        "highlights": [
+          "Blocks accidental gestures",
+          "Built for PBS Kids games",
+          "Touch-first personal project"
+        ],
+        "architecture": [
+          "JavaScript",
+          "HTML",
+          "CSS"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_honda_accessory",
+      "slug": "honda-accessory",
+      "name": "Honda Accessory",
+      "tagline": "Accessory combinations by trim and color",
+      "shortDescription": "A browser tool for choosing a Honda trim, exterior color, and accessory configuration from editable product data.",
+      "role": "Builder",
+      "status": "Public tool",
+      "visualKey": "auto",
+      "createdAt": "2023-08-19",
+      "updatedAt": "2024-02-12",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "https://jelizarovas.github.io/HondaAccessory/",
+      "repo": "https://github.com/jelizarovas/HondaAccessory",
+      "techStack": [
+        "React",
+        "JavaScript",
+        "JSON"
+      ],
+      "caseStudy": {
+        "summary": "A browser tool for choosing a Honda trim, exterior color, and accessory configuration from editable product data.",
+        "problem": "Accessory pricing and fitment are hard to explain when the answer depends on trim and color combinations.",
+        "solution": "The application encodes the combinations into a direct selection flow with an editable data source.",
+        "highlights": [
+          "Trim and color selection",
+          "Editable JSON product data",
+          "Deep-linked configurations"
+        ],
+        "architecture": [
+          "React",
+          "JavaScript",
+          "JSON"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_rao",
+      "slug": "rao",
+      "name": "RAO",
+      "tagline": "An inventory-scanning assistant prototype",
+      "shortDescription": "A browser prototype that explored scanning inventory and working with the Keyper asset API.",
+      "role": "Builder",
+      "status": "Public prototype",
+      "visualKey": "auto",
+      "createdAt": "2023-05-04",
+      "updatedAt": "2024-01-02",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": "https://github.com/jelizarovas/rao",
+      "techStack": [
+        "React",
+        "JavaScript",
+        "REST APIs"
+      ],
+      "caseStudy": {
+        "summary": "A browser prototype that explored scanning inventory and working with the Keyper asset API.",
+        "problem": "Physical key and inventory workflows need a faster bridge between an asset in front of the user and its record.",
+        "solution": "The prototype tested inventory scanning, settings, and API-backed asset lookup.",
+        "highlights": [
+          "Inventory scanning",
+          "Keyper API research",
+          "QR scanner experiment"
+        ],
+        "architecture": [
+          "React",
+          "JavaScript",
+          "REST APIs"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_legacy_portfolio",
+      "slug": "legacy-portfolio",
+      "name": "Legacy Portfolio",
+      "tagline": "The earlier version of jelizarovas.com",
+      "shortDescription": "The previous portfolio site and the first home of the isometric wizard, project menu, and project links.",
+      "role": "Builder",
+      "status": "Public archive",
+      "visualKey": "portfolio",
+      "createdAt": "2019-12-18",
+      "updatedAt": "2023-11-05",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "https://jelizarovas.github.io/portfolio/",
+      "repo": "https://github.com/jelizarovas/portfolio",
+      "techStack": [
+        "React",
+        "JavaScript",
+        "CSS"
+      ],
+      "caseStudy": {
+        "summary": "The previous portfolio site and the first home of the isometric wizard, project menu, and project links.",
+        "problem": "Early project work needed a single public home that felt personal instead of reading like a résumé dump.",
+        "solution": "The portfolio paired a compact project menu with the isometric wizard that still anchors the current site.",
+        "highlights": [
+          "Project routes and menu",
+          "Original wizard identity",
+          "GitHub Pages deployment"
+        ],
+        "architecture": [
+          "React",
+          "JavaScript",
+          "CSS"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_drivecentric_extension",
+      "slug": "drivecentric-extension",
+      "name": "DriveCentric Chrome Extension",
+      "tagline": "Small automations inside the CRM",
+      "shortDescription": "A Chrome extension created to automate repetitive DriveCentric tasks from inside the CRM page.",
+      "role": "Builder",
+      "status": "Public prototype",
+      "visualKey": "browser",
+      "createdAt": "2023-10-23",
+      "updatedAt": "2023-10-24",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": "https://github.com/jelizarovas/drivecentric_chrome_ext",
+      "techStack": [
+        "JavaScript",
+        "Chrome Extensions"
+      ],
+      "caseStudy": {
+        "summary": "A Chrome extension created to automate repetitive DriveCentric tasks from inside the CRM page.",
+        "problem": "Repeated CRM steps consume time because the browser has the context but the workflow still requires manual copying and navigation.",
+        "solution": "The extension adds focused automation at the page where the work happens.",
+        "highlights": [
+          "CRM page integration",
+          "Chrome extension delivery",
+          "Published privacy policy"
+        ],
+        "architecture": [
+          "JavaScript",
+          "Chrome Extensions"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_autofunds_inventory_scrape",
+      "slug": "autofunds-inventory-scrape",
+      "name": "AutoFunds Inventory Scrape",
+      "tagline": "Export public dealer inventory to JSON",
+      "shortDescription": "A Puppeteer script that reads public AutoFunds dealer inventory and writes a local inventory JSON file.",
+      "role": "Builder",
+      "status": "Public script",
+      "visualKey": "tooling",
+      "createdAt": "2023-03-21",
+      "updatedAt": "2023-03-21",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": "https://github.com/jelizarovas/autofunds-inventory-scrape",
+      "techStack": [
+        "Node.js",
+        "Puppeteer",
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A Puppeteer script that reads public AutoFunds dealer inventory and writes a local inventory JSON file.",
+        "problem": "Public inventory pages expose useful data visually but do not always provide a straightforward export.",
+        "solution": "The script automates the browser, extracts the inventory, and produces a file other tools can consume.",
+        "highlights": [
+          "Puppeteer browser automation",
+          "JSON inventory export"
+        ],
+        "architecture": [
+          "Node.js",
+          "Puppeteer",
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_leaf_autos",
+      "slug": "leaf-autos",
+      "name": "Leaf Autos",
+      "tagline": "A client-facing automotive website",
+      "shortDescription": "A public dealership-style site with vehicle media, history, contact actions, and responsive image work.",
+      "role": "Builder",
+      "status": "Public client site",
+      "visualKey": "auto",
+      "createdAt": "2022-07-21",
+      "updatedAt": "2023-01-12",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "https://leafautospublic.web.app/",
+      "repo": "https://github.com/jelizarovas/leafautos.com",
+      "techStack": [
+        "React",
+        "Firebase",
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A public dealership-style site with vehicle media, history, contact actions, and responsive image work.",
+        "problem": "A small automotive business needed a fast public site that could present vehicles cleanly on phones and desktops.",
+        "solution": "The site focused on responsive inventory media, direct contact, and useful vehicle context.",
+        "highlights": [
+          "Responsive thumbnails and gallery",
+          "Vehicle history panel",
+          "Contact action and caching"
+        ],
+        "architecture": [
+          "React",
+          "Firebase",
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_how_long_can_i_chill",
+      "slug": "how-long-can-i-chill",
+      "name": "How Long Can I Chill",
+      "tagline": "A browser queue for university contract day",
+      "shortDescription": "A lightweight queue concept that let incoming students leave a long contract-signing line without losing their place.",
+      "role": "Builder",
+      "status": "Public concept",
+      "visualKey": "queue",
+      "createdAt": "2022-04-22",
+      "updatedAt": "2022-11-01",
+      "language": "HTML",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "https://jelizarovas.github.io/how-long-can-i-chill/",
+      "repo": "https://github.com/jelizarovas/how-long-can-i-chill",
+      "techStack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A lightweight queue concept that let incoming students leave a long contract-signing line without losing their place.",
+        "problem": "University contract signing could mean a two-to-four-hour line, and students were reluctant to leave even when activities were nearby.",
+        "solution": "Visitors take a ticket, watch the current number and estimated wait online, and return when their turn is close.",
+        "highlights": [
+          "Public queue status",
+          "Approximate wait time",
+          "Lithuanian-to-English adaptation"
+        ],
+        "architecture": [
+          "HTML",
+          "CSS",
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_niemen_glass",
+      "slug": "niemen-glass",
+      "name": "Niemen Glass",
+      "tagline": "A responsive modernization exercise",
+      "shortDescription": "A careful responsive update of an existing glass-company website without changing its recognizable structure.",
+      "role": "Builder",
+      "status": "Public archive",
+      "visualKey": "web",
+      "createdAt": "2020-01-17",
+      "updatedAt": "2022-11-01",
+      "language": "HTML",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "https://jelizarovas.github.io/niemenglass.com",
+      "repo": "https://github.com/jelizarovas/niemenglass.com",
+      "techStack": [
+        "HTML",
+        "CSS",
+        "SVG"
+      ],
+      "caseStudy": {
+        "summary": "A careful responsive update of an existing glass-company website without changing its recognizable structure.",
+        "problem": "The original site needed to work on modern screens without a wholesale redesign that erased the business identity.",
+        "solution": "The repository modernized responsiveness and assets while keeping the original information architecture recognizable.",
+        "highlights": [
+          "Responsive retrofit",
+          "SVG header conversion",
+          "Original structure preserved"
+        ],
+        "architecture": [
+          "HTML",
+          "CSS",
+          "SVG"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_hair_by_margo",
+      "slug": "hair-by-margo",
+      "name": "Hair by Margo",
+      "tagline": "A small-business salon website",
+      "shortDescription": "A responsive salon site with galleries, business hours, reviews, and image-processing tooling.",
+      "role": "Builder",
+      "status": "Public client site",
+      "visualKey": "web",
+      "createdAt": "2020-01-22",
+      "updatedAt": "2022-05-17",
+      "language": "HTML",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": "https://github.com/jelizarovas/HairByMargo.Com",
+      "techStack": [
+        "HTML",
+        "JavaScript",
+        "Bootstrap",
+        "Node.js"
+      ],
+      "caseStudy": {
+        "summary": "A responsive salon site with galleries, business hours, reviews, and image-processing tooling.",
+        "problem": "A local salon needed current business information and strong visual work without shipping oversized images.",
+        "solution": "The site pairs a straightforward public experience with a build step that modernizes the image set.",
+        "highlights": [
+          "Gallery and business information",
+          "Scroll-to-top interaction",
+          "Image modernization script"
+        ],
+        "architecture": [
+          "HTML",
+          "JavaScript",
+          "Bootstrap",
+          "Node.js"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_weight_ticket",
+      "slug": "weight-ticket",
+      "name": "Weight Ticket",
+      "tagline": "A digital truck weight-ticket concept",
+      "shortDescription": "An early repository for replacing paper truck weight tickets with a digital workflow.",
+      "role": "Builder",
+      "status": "Public concept",
+      "visualKey": "logistics",
+      "createdAt": "2021-04-22",
+      "updatedAt": "2021-04-22",
+      "language": "",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": "https://github.com/jelizarovas/WeightTicket",
+      "techStack": [
+        "Web"
+      ],
+      "caseStudy": {
+        "summary": "An early repository for replacing paper truck weight tickets with a digital workflow.",
+        "problem": "Paper weight tickets are hard to search, share, and reconcile after the truck leaves the scale.",
+        "solution": "The project started a digital platform model for capturing and retrieving weight tickets.",
+        "highlights": [
+          "Digital ticket concept",
+          "Truck workflow focus"
+        ],
+        "architecture": [
+          "Web"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_contact_manager_context",
+      "slug": "contact-manager-context",
+      "name": "Contact Manager: Context",
+      "tagline": "The same contact workflow using Context",
+      "shortDescription": "A tutorial-based contact manager used to compare React Context with the Redux version.",
+      "role": "Builder",
+      "status": "Public learning project",
+      "visualKey": "learning",
+      "createdAt": "2019-05-17",
+      "updatedAt": "2020-09-10",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": "https://github.com/jelizarovas/t-contact-manager-react-context",
+      "techStack": [
+        "React",
+        "Context API",
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A tutorial-based contact manager used to compare React Context with the Redux version.",
+        "problem": "A second implementation makes the tradeoffs between state-management approaches concrete.",
+        "solution": "The project rebuilds the contact workflow around React Context and records the differences in a working app.",
+        "highlights": [
+          "React Context practice",
+          "Side-by-side architecture comparison"
+        ],
+        "architecture": [
+          "React",
+          "Context API",
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_contact_manager_redux",
+      "slug": "contact-manager-redux",
+      "name": "Contact Manager: Redux",
+      "tagline": "A React and Redux learning build",
+      "shortDescription": "A tutorial-based contact manager used to practice React and Redux application structure.",
+      "role": "Builder",
+      "status": "Public learning project",
+      "visualKey": "learning",
+      "createdAt": "2019-07-29",
+      "updatedAt": "2020-09-10",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": "https://github.com/jelizarovas/contact-manager",
+      "techStack": [
+        "React",
+        "Redux",
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A tutorial-based contact manager used to practice React and Redux application structure.",
+        "problem": "State management is easier to understand by building a complete small application than by reading isolated examples.",
+        "solution": "The project follows a contact-manager workflow while practicing Redux concepts.",
+        "highlights": [
+          "Contact CRUD practice",
+          "Redux state management"
+        ],
+        "architecture": [
+          "React",
+          "Redux",
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_motorola_wifi_enabler",
+      "slug": "motorola-wifi-enabler",
+      "name": "Motorola Wi-Fi Enabler",
+      "tagline": "A focused modem configuration helper",
+      "shortDescription": "A small JavaScript utility created to enable Wi-Fi on a Motorola modem.",
+      "role": "Builder",
+      "status": "Public utility",
+      "visualKey": "network",
+      "createdAt": "2020-08-20",
+      "updatedAt": "2020-08-20",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": "https://github.com/jelizarovas/motorola-wifi-enabler",
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A small JavaScript utility created to enable Wi-Fi on a Motorola modem.",
+        "problem": "The needed modem setting was awkward enough to justify a repeatable helper.",
+        "solution": "The repository captures the narrow automation instead of relying on the same manual procedure each time.",
+        "highlights": [
+          "Single-purpose configuration automation"
+        ],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_formhassle",
+      "slug": "formhassle",
+      "name": "FormHassle",
+      "tagline": "Notes and experiments around web forms",
+      "shortDescription": "A Gatsby site used to organize writing and experiments about web forms.",
+      "role": "Builder",
+      "status": "Public archive",
+      "visualKey": "writing",
+      "createdAt": "2019-12-21",
+      "updatedAt": "2020-05-05",
+      "language": "JavaScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "",
+      "repo": "https://github.com/jelizarovas/formhassle.com",
+      "techStack": [
+        "Gatsby",
+        "React",
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A Gatsby site used to organize writing and experiments about web forms.",
+        "problem": "Form behavior, validation, and implementation details are easy to repeat badly when the lessons stay scattered.",
+        "solution": "The site collected the subject into posts and a small publishable Gatsby project.",
+        "highlights": [
+          "Gatsby publishing",
+          "Refactored post structure"
+        ],
+        "architecture": [
+          "Gatsby",
+          "React",
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_access",
+      "slug": "access",
+      "name": "Access",
+      "tagline": "A private access-control project.",
+      "shortDescription": "A private access-control project.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A private access-control project.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_adesa",
+      "slug": "adesa",
+      "name": "ADESA Scraper",
+      "tagline": "An auction scraping experiment for ADESA.",
+      "shortDescription": "An auction scraping experiment for ADESA.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "An auction scraping experiment for ADESA.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_blog",
+      "slug": "blog",
+      "name": "Arnas Blog",
+      "tagline": "A private Next.js blog project.",
+      "shortDescription": "A private Next.js blog project.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "TypeScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "TypeScript"
+      ],
+      "caseStudy": {
+        "summary": "A private Next.js blog project.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "TypeScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_autoink_net",
+      "slug": "autoink-net",
+      "name": "AutoInk",
+      "tagline": "A private AutoInk repository.",
+      "shortDescription": "A private AutoInk repository.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A private AutoInk repository.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_autoink_app",
+      "slug": "autoink-app",
+      "name": "AutoInk App",
+      "tagline": "A tool for generating labels for vehicle keys.",
+      "shortDescription": "A tool for generating labels for vehicle keys.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A tool for generating labels for vehicle keys.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_beye_visuals",
+      "slug": "beye-visuals",
+      "name": "Beye Visuals",
+      "tagline": "A business website for Beye Visuals.",
+      "shortDescription": "A business website for Beye Visuals.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "HTML",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "HTML"
+      ],
+      "caseStudy": {
+        "summary": "A business website for Beye Visuals.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "HTML"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_choice_motor_car",
+      "slug": "choice-motor-car",
+      "name": "Choice Motor Car",
+      "tagline": "An early used-dealer management system experiment.",
+      "shortDescription": "An early used-dealer management system experiment.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "An early used-dealer management system experiment.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_choice_vin",
+      "slug": "choice-vin",
+      "name": "Choice VIN",
+      "tagline": "A second-generation project for Choice Motor Car.",
+      "shortDescription": "A second-generation project for Choice Motor Car.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A second-generation project for Choice Motor Car.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_client_panel",
+      "slug": "client-panel",
+      "name": "Client Panel",
+      "tagline": "A React and Firestore client-panel course build.",
+      "shortDescription": "A React and Firestore client-panel course build.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A React and Firestore client-panel course build.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_cloudboard_landing",
+      "slug": "cloudboard-landing",
+      "name": "Cloudboard Landing",
+      "tagline": "A landing page for Cloudboard.",
+      "shortDescription": "A landing page for Cloudboard.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A landing page for Cloudboard.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_emissionsdue_com",
+      "slug": "emissionsdue-com",
+      "name": "Emissions Due",
+      "tagline": "A vehicle emissions due-date checker for Connecticut.",
+      "shortDescription": "A vehicle emissions due-date checker for Connecticut.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A vehicle emissions due-date checker for Connecticut.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_emissionsdue_chrome_extension",
+      "slug": "emissionsdue-chrome-extension",
+      "name": "Emissions Due Chrome Extension",
+      "tagline": "A browser extension for the Emissions Due workflow.",
+      "shortDescription": "A browser extension for the Emissions Due workflow.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A browser extension for the Emissions Due workflow.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_emissions_scrape_ruby",
+      "slug": "emissions-scrape-ruby",
+      "name": "Emissions Scrape Ruby",
+      "tagline": "A Ruby scraper for Connecticut vehicle emissions due dates.",
+      "shortDescription": "A Ruby scraper for Connecticut vehicle emissions due dates.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "Ruby",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "Ruby"
+      ],
+      "caseStudy": {
+        "summary": "A Ruby scraper for Connecticut vehicle emissions due dates.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "Ruby"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_flying_couch_moving_lite_vue",
+      "slug": "flying-couch-moving-lite-vue",
+      "name": "Flying Couch Moving Lite",
+      "tagline": "An early Vue version of a moving-company website.",
+      "shortDescription": "An early Vue version of a moving-company website.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "An early Vue version of a moving-company website.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_flyingcouchmoving_com",
+      "slug": "flyingcouchmoving-com",
+      "name": "Flying Couch Moving Website",
+      "tagline": "A private version of the Flying Couch Moving website.",
+      "shortDescription": "A private version of the Flying Couch Moving website.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "PHP",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "PHP"
+      ],
+      "caseStudy": {
+        "summary": "A private version of the Flying Couch Moving website.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "PHP"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_form_hassle",
+      "slug": "form-hassle",
+      "name": "Form Hassle",
+      "tagline": "A private web-forms experiment.",
+      "shortDescription": "A private web-forms experiment.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A private web-forms experiment.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_formprep",
+      "slug": "formprep",
+      "name": "FormPrep",
+      "tagline": "A tool for preparing forms.",
+      "shortDescription": "A tool for preparing forms.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A tool for preparing forms.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_innisfreekennels_com",
+      "slug": "innisfreekennels-com",
+      "name": "Innisfree Kennels",
+      "tagline": "A private website project for Innisfree Kennels.",
+      "shortDescription": "A private website project for Innisfree Kennels.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "HTML",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "HTML"
+      ],
+      "caseStudy": {
+        "summary": "A private website project for Innisfree Kennels.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "HTML"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_tags",
+      "slug": "tags",
+      "name": "Inventory Tags",
+      "tagline": "A tool for generating inventory labels and tags.",
+      "shortDescription": "A tool for generating inventory labels and tags.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A tool for generating inventory labels and tags.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_admin_leafautos_com",
+      "slug": "admin-leafautos-com",
+      "name": "Leaf Autos Admin",
+      "tagline": "The private administration application behind Leaf Autos.",
+      "shortDescription": "The private administration application behind Leaf Autos.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "The private administration application behind Leaf Autos.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_littlelands_co",
+      "slug": "littlelands-co",
+      "name": "Little Lands",
+      "tagline": "Customizable play-rug worlds for families, built with React, Firebase, and the Printify API.",
+      "shortDescription": "Customizable play-rug worlds for families, built with React, Firebase, and the Printify API.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "Customizable play-rug worlds for families, built with React, Firebase, and the Printify API.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_lotclips",
+      "slug": "lotclips",
+      "name": "LotClips",
+      "tagline": "A private repository in the LotPro project family.",
+      "shortDescription": "A private repository in the LotPro project family.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [],
+      "caseStudy": {
+        "summary": "A private repository in the LotPro project family.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": []
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_lotpro_admin",
+      "slug": "lotpro-admin",
+      "name": "LotPro Admin",
+      "tagline": "An administration panel for LotPro.",
+      "shortDescription": "An administration panel for LotPro.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "An administration panel for LotPro.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_join_lotpro_app",
+      "slug": "join-lotpro-app",
+      "name": "LotPro Join",
+      "tagline": "The public product, sales, and editorial site for LotPro.",
+      "shortDescription": "The public product, sales, and editorial site for LotPro.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "TypeScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "TypeScript"
+      ],
+      "caseStudy": {
+        "summary": "The public product, sales, and editorial site for LotPro.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "TypeScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_vendors_lotpro_app",
+      "slug": "vendors-lotpro-app",
+      "name": "LotPro Vendors",
+      "tagline": "Vendor operations, scheduling, invoicing, and connected dealership jobs.",
+      "shortDescription": "Vendor operations, scheduling, invoicing, and connected dealership jobs.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [],
+      "caseStudy": {
+        "summary": "Vendor operations, scheduling, invoicing, and connected dealership jobs.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": []
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_maketext",
+      "slug": "maketext",
+      "name": "MakeText",
+      "tagline": "A small tool for generating descriptions and replies while working.",
+      "shortDescription": "A small tool for generating descriptions and replies while working.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A small tool for generating descriptions and replies while working.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_mean_scrape",
+      "slug": "mean-scrape",
+      "name": "MEAN Scrape",
+      "tagline": "A MEAN-stack CRUD tutorial and scraping experiment.",
+      "shortDescription": "A MEAN-stack CRUD tutorial and scraping experiment.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "TypeScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "TypeScript"
+      ],
+      "caseStudy": {
+        "summary": "A MEAN-stack CRUD tutorial and scraping experiment.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "TypeScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_onlyrequired_com",
+      "slug": "onlyrequired-com",
+      "name": "Only Required",
+      "tagline": "A private web project in the repository archive.",
+      "shortDescription": "A private web project in the repository archive.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [],
+      "caseStudy": {
+        "summary": "A private web project in the repository archive.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": []
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_outsiderstouch_com",
+      "slug": "outsiderstouch-com",
+      "name": "Outsider's Touch",
+      "tagline": "A consulting-services website project.",
+      "shortDescription": "A consulting-services website project.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A consulting-services website project.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_pdf_form_fill",
+      "slug": "pdf-form-fill",
+      "name": "PDF Form Fill",
+      "tagline": "An early utility for filling PDF forms with fixed data.",
+      "shortDescription": "An early utility for filling PDF forms with fixed data.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "An early utility for filling PDF forms with fixed data.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_playbook",
+      "slug": "playbook",
+      "name": "Playbook",
+      "tagline": "A private working playbook repository.",
+      "shortDescription": "A private working playbook repository.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [],
+      "caseStudy": {
+        "summary": "A private working playbook repository.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": []
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_proguard_warranty",
+      "slug": "proguard-warranty",
+      "name": "ProGuard Warranty",
+      "tagline": "A pitch and development project for a ProGuard Warranty website update.",
+      "shortDescription": "A pitch and development project for a ProGuard Warranty website update.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "HTML",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "HTML"
+      ],
+      "caseStudy": {
+        "summary": "A pitch and development project for a ProGuard Warranty website update.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "HTML"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_qook",
+      "slug": "qook",
+      "name": "Qook",
+      "tagline": "An early cooking-platform project.",
+      "shortDescription": "An early cooking-platform project.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [],
+      "caseStudy": {
+        "summary": "An early cooking-platform project.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": []
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_random_code",
+      "slug": "random-code",
+      "name": "Random Code Archive",
+      "tagline": "A private archive of useful code from different projects.",
+      "shortDescription": "A private archive of useful code from different projects.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "Shell",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "Shell"
+      ],
+      "caseStudy": {
+        "summary": "A private archive of useful code from different projects.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "Shell"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_revents",
+      "slug": "revents",
+      "name": "Revents",
+      "tagline": "A React, Redux, and Firestore course build.",
+      "shortDescription": "A React, Redux, and Firestore course build.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A React, Redux, and Firestore course build.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_sfmtools_com",
+      "slug": "sfmtools-com",
+      "name": "SFM Tools",
+      "tagline": "A job-site material counting tool for moving crews.",
+      "shortDescription": "A job-site material counting tool for moving crews.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A job-site material counting tool for moving crews.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_signwithangie_com",
+      "slug": "signwithangie-com",
+      "name": "Sign With Angie",
+      "tagline": "A business website for Angie King Signing Services.",
+      "shortDescription": "A business website for Angie King Signing Services.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A business website for Angie King Signing Services.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_storage",
+      "slug": "storage",
+      "name": "Storage",
+      "tagline": "A private storage workflow repository.",
+      "shortDescription": "A private storage workflow repository.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A private storage workflow repository.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_todo",
+      "slug": "todo",
+      "name": "Todo",
+      "tagline": "A private task-management experiment.",
+      "shortDescription": "A private task-management experiment.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A private task-management experiment.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_undoboard_com",
+      "slug": "undoboard-com",
+      "name": "Undoboard",
+      "tagline": "A strategic view for project deliverables.",
+      "shortDescription": "A strategic view for project deliverables.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A strategic view for project deliverables.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_vibink",
+      "slug": "vibink",
+      "name": "Vibink",
+      "tagline": "Local-first visual collaboration for any webpage.",
+      "shortDescription": "Local-first visual collaboration for any webpage.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "Local-first visual collaboration for any webpage.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_vincue_download_inventory_photos",
+      "slug": "vincue-download-inventory-photos",
+      "name": "VinCue Inventory Photo Downloader",
+      "tagline": "A focused utility for downloading inventory photos from VinCue.",
+      "shortDescription": "A focused utility for downloading inventory photos from VinCue.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A focused utility for downloading inventory photos from VinCue.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_warehouse_labels",
+      "slug": "warehouse-labels",
+      "name": "Warehouse Labels",
+      "tagline": "A microservice for making storage-unit labels.",
+      "shortDescription": "A microservice for making storage-unit labels.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A microservice for making storage-unit labels.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_wault",
+      "slug": "wault",
+      "name": "Wault",
+      "tagline": "A warehouse logistics experiment for locating stored items.",
+      "shortDescription": "A warehouse logistics experiment for locating stored items.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [
+        "JavaScript"
+      ],
+      "caseStudy": {
+        "summary": "A warehouse logistics experiment for locating stored items.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": [
+          "JavaScript"
+        ]
+      },
+      "proof": null
+    },
+    {
+      "id": "proj_world_wide_web",
+      "slug": "world-wide-web",
+      "name": "World Wide Web",
+      "tagline": "An experimental web project built around a traveling Spider-Man concept.",
+      "shortDescription": "An experimental web project built around a traveling Spider-Man concept.",
+      "role": "Builder",
+      "status": "Private indexed repository",
+      "visualKey": "archive",
+      "createdAt": "",
+      "updatedAt": "",
+      "language": "",
+      "visibility": "private",
+      "inventoryOnly": true,
+      "url": "",
+      "repo": null,
+      "techStack": [],
+      "caseStudy": {
+        "summary": "An experimental web project built around a traveling Spider-Man concept.",
+        "problem": "I have not written a public problem statement for this repository yet.",
+        "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "highlights": [],
+        "architecture": []
+      },
+      "proof": null
+    }
+  ],
+  "stories": [
+    {
+      "id": "story_honda_inventory_tool",
+      "relatedProjectId": "proj_lotpro",
+      "slug": "quoting-tool-from-the-sales-floor",
+      "title": "The quoting tool I built from the sales floor",
+      "summary": "Customers were waiting while salespeople jumped between inventory lists and pricing tools. I knew the bottleneck because I dealt with it every day.",
+      "category": "solutions",
+      "publishedAt": "2026-08-23T09:15:00-07:00",
+      "updatedAt": "2026-08-23T09:15:00-07:00",
+      "readingMinutes": 4,
+      "coverImage": "/images/story-quoting-wwwzard-v1.png",
+      "contentHtml": "<p>I did not meet this problem in a planning meeting. I met it with a customer sitting across from me.</p>\n<h2>The wait was part of the sales process</h2>\n<p>Answering a basic vehicle question meant checking inventory in one place, pricing in another, and sometimes asking somebody else where the useful number lived. Each jump was small. Together they were long enough for the conversation to cool off.</p>\n<p>I built a React tool that reduced the work to one short flow: find the unit, see the details that matter, and start the quote while the customer was still engaged.</p>\n<h2>I designed it from the chair where it was used</h2>\n<p>The useful constraint was not technical. A salesperson could not stop the conversation to study a new interface. Search had to be immediate, the result had to be readable at a glance, and the next action had to be obvious.</p>\n<ul><li>Vehicle lookup and quote preparation lived together.</li><li>The screen favored the few facts needed during a live conversation.</li><li>The workflow matched the order in which customers asked questions.</li></ul>\n<h2>What changed</h2>\n<p>Based on repeated use on the sales floor, I estimated that the tool cut lookup and quote preparation time by about 35 percent. More important, the customer no longer had to watch the system become the center of the conversation.</p>",
+      "sourceLinks": []
+    },
+    {
+      "id": "story_sfm_warehouse_optimization",
+      "relatedProjectId": "proj_flying_couch_moving_admin",
+      "slug": "replacing-warehouse-paper-logs",
+      "title": "Replacing warehouse paper logs",
+      "summary": "Paper worked until several crews returned at once. Then handwriting, handoffs, and item placement turned into a guessing game.",
+      "category": "solutions",
+      "publishedAt": "2026-08-22T16:10:00-07:00",
+      "updatedAt": "2026-08-22T16:10:00-07:00",
+      "readingMinutes": 4,
+      "coverImage": "/images/story-warehouse-wwwzard-v1.png",
+      "contentHtml": "<p>A paper log looked perfectly reasonable when one crew was checking in a few items. It stopped looking reasonable when several trucks came back together.</p>\n<h2>The bottleneck appeared at the handoff</h2>\n<p>Items waited while somebody decoded handwriting, found an open slot, or asked the previous shift what a note meant. The warehouse did not need a grand inventory platform. It needed a legible answer to three questions: what came in, where did it go, and who handled it?</p>\n<p>I built the first version around that handoff. Crew leads could check items in, record placement, and leave the next shift something they could trust.</p>\n<h2>The software followed the floor</h2>\n<p>I kept the existing operating sequence and removed the paper friction. That mattered because the busiest moment was also the worst time to teach a completely new process.</p>\n<p>After the tool was in place, I trained the crew leads and adjusted the flow around what happened during real returns, not a tidy sample day.</p>\n<h2>What changed</h2>\n<p>I estimated that sorting turnaround dropped by about 30 percent. The bigger win was that the next person could start with a record instead of an investigation.</p>",
+      "sourceLinks": [
+        {
+          "label": "Repository",
+          "url": "https://github.com/jelizarovas/Flying-Couch-Moving-Admin"
+        }
+      ]
+    },
+    {
+      "id": "story_swivel_rotation_state",
+      "relatedProjectId": "proj_swivel",
+      "slug": "swivel-keeps-two-kinds-of-rotation-separate",
+      "title": "A rotating screen has two kinds of state",
+      "summary": "The stand can turn without Windows turning with it. Swivel only became predictable after I treated those as two different facts.",
+      "category": "features",
+      "publishedAt": "2026-08-14T05:46:00Z",
+      "updatedAt": "2026-08-14T05:46:00Z",
+      "readingMinutes": 5,
+      "coverImage": "/images/stories/swivel-rotation-v1.webp",
+      "contentHtml": "<p>Swivel started with an annoyingly physical problem. The Surface Hub stand rotates. Windows does not automatically follow it.</p>\n<p>The first version made the usual mistake: it treated “the screen turned” as one state. It is actually two.</p>\n<h2>Hardware pose is not desktop orientation</h2>\n<p>The display can be physically vertical while Windows is still drawing a landscape desktop. The user can also rotate the desktop before touching the stand. If those facts share one variable, every shortcut eventually lies.</p>\n<p>I separated the physical turn from the requested Windows orientation. The reader control changes the desktop. The demo can show the stand moving without silently changing the operating-system state.</p>\nOne device, two independent pieces of state.\n<h2>The demo had to obey the same rule</h2>\n<p>Portrait rendering exposed the next bug. Resizing the whole scene made the display look stretched and caused surrounding elements to drift. The fix was to keep the device geometry stable and render the desktop inside its own orientation boundary.</p>\n<p>That small modeling decision made the tray control, reader interaction, and responsive demo easier to reason about. It also turned a visual bug into a useful rule for the application: never infer physical state from presentation state.</p>",
+      "sourceLinks": [
+        {
+          "label": "Repository",
+          "url": "https://github.com/jelizarovas/swivel"
+        }
+      ]
+    },
+    {
+      "id": "story_lp_phone_https_pairing",
+      "relatedProjectId": "proj_lp_phone",
+      "slug": "moving-phone-pairing-behind-https",
+      "title": "Moving phone pairing behind an HTTPS boundary",
+      "summary": "The pairing flow worked through the realtime database, but it gave the client too much responsibility. The repair moved ticket redemption to a narrow server endpoint.",
+      "category": "fixes",
+      "publishedAt": "2026-08-18T22:18:00-07:00",
+      "updatedAt": "2026-08-18T22:18:00-07:00",
+      "readingMinutes": 6,
+      "coverImage": "/images/stories/phone-pairing-v1.webp",
+      "contentHtml": "<p>The phone and browser need to recognize each other before LotPro can place a cellular call. The early pairing path used the realtime database directly. It worked, but the boundary was wrong.</p>\n<h2>The symptom was architectural</h2>\n<p>The client had to know where pairing tickets lived, how they expired, and which database changes meant a successful redemption. Any future change to the ticket shape would leak into both applications.</p>\n<p>More importantly, redemption is a security decision. A client should request it, not implement it.</p>\n<h2>The repair</h2>\n<p>I moved ticket redemption behind a small HTTPS endpoint. The phone sends the ticket and its device proof. The server validates the request, consumes the ticket once, and returns only the pairing result.</p>\n<ul><li>The database path is no longer part of the public protocol.</li><li>One server boundary owns expiry and one-time use.</li><li>The phone and web application share a versioned response instead of shared storage assumptions.</li></ul>\n<h2>Why this counted as a fix</h2>\n<p>Nothing dramatic had to crash for the design to be broken. The direct database path made every later security and compatibility change harder. Moving the decision to HTTPS removed that hidden coupling before it became an outage.</p>",
+      "sourceLinks": []
+    },
+    {
+      "id": "story_companion_active_lead",
+      "relatedProjectId": "proj_lotpro_companion",
+      "slug": "binding-browser-tools-to-the-active-lead",
+      "title": "The side panel should know which lead I am looking at",
+      "summary": "A CRM companion is only useful when its actions follow the lead and vehicle already open on the page.",
+      "category": "features",
+      "publishedAt": "2026-08-20T14:04:00-07:00",
+      "updatedAt": "2026-08-20T14:04:00-07:00",
+      "readingMinutes": 5,
+      "coverImage": "/images/stories/companion-context-v1.webp",
+      "contentHtml": "<p>A browser side panel can save a click and still create a worse mistake. If it holds yesterday's customer while the CRM shows today's lead, every shortcut is dangerous.</p>\n<h2>Context had to be a contract</h2>\n<p>The companion already lived beside the CRM. The missing piece was a dependable contract for the active lead and vehicle. I built the adapter so a supported CRM publishes a small normalized context object whenever the page changes.</p>\n<p>LotPro tools subscribe to that object. A vehicle refresh, template preview, or fill action is now tied to the lead visible in the host page.</p>\n<h2>Adapters keep CRM quirks out of the tools</h2>\n<p>DriveCentric and AutoHub do not expose the same page structure. The companion does not ask every tool to understand both. Each adapter translates its CRM into the same lead and vehicle shape.</p>\n<p>That makes the current behavior safer and leaves a clean path for another CRM. The tool asks, “What is active?” The adapter owns how to find out.</p>",
+      "sourceLinks": []
+    },
+    {
+      "id": "story_venpro_duplicate_exports",
+      "relatedProjectId": "proj_venpro",
+      "slug": "the-duplicate-export-that-needed-a-ci-check",
+      "title": "The duplicate export was small. The boundary mistake was not.",
+      "summary": "VenPro exposed the same contact integration twice. Removing one line fixed the build, but a focused CI check kept the boundary from drifting again.",
+      "category": "fixes",
+      "publishedAt": "2026-08-16T14:12:00-07:00",
+      "updatedAt": "2026-08-16T14:12:00-07:00",
+      "readingMinutes": 4,
+      "coverImage": "/images/stories/venpro-exports-v1.webp",
+      "contentHtml": "<p>The immediate failure was a duplicate contact export. It looked like the kind of change that deserves one deleted line and no story.</p>\n<p>The duplicate existed because two files believed they owned the same integration surface.</p>\n<h2>One public boundary, two internal paths</h2>\n<p>VenPro's LotPro integration deliberately sits behind a narrow export. The rest of VenPro should not know how the external event receiver is wired. A second export weakened that rule and made the module graph ambiguous.</p>\n<p>I removed the duplicate, then added a CI check that imports the integration boundary exactly the way a consumer does. That test does not inspect filenames. It verifies the contract.</p>\n<h2>The useful part of the fix</h2>\n<p>A syntax check would have caught this occurrence. The new test catches the ownership error. If somebody creates a second route to the same integration later, the consumer-level import fails before release.</p>",
+      "sourceLinks": []
+    },
+    {
+      "id": "story_bulk_recalls_loop",
+      "relatedProjectId": "proj_bulk_recalls",
+      "slug": "turning-a-vin-list-into-a-recall-loop",
+      "title": "Turning a VIN list into a recall loop",
+      "summary": "The federal lookup already answered the question. The missing tool was everything between the first VIN and the last one.",
+      "category": "tooling",
+      "publishedAt": "2025-04-02T14:30:00Z",
+      "updatedAt": "2025-04-02T14:30:00Z",
+      "readingMinutes": 5,
+      "coverImage": "/images/stories/bulk-recalls-v1.webp",
+      "contentHtml": "<p>The SaferCar page could check a VIN. It could not check the inventory list sitting beside me.</p>\n<p>Bulk Recalls began as a resizable panel injected into the lookup page. The first useful step was automatic VIN entry. The real tool appeared when the panel could keep a list, remember progress, and advance through selected vehicles.</p>\n<h2>I left the authoritative lookup alone</h2>\n<p>There was no reason to reproduce recall data. The extension uses the existing public result and automates the repetitive browser work around it.</p>\n<ul><li>Paste or load the VIN list.</li><li>Select the vehicles to process.</li><li>Enter a VIN into the existing lookup.</li><li>Parse the visible result and continue.</li></ul>\n<h2>Local state made the loop recoverable</h2>\n<p>A long run should survive a closed panel or accidental refresh. The context provider hydrates the working list from local storage, so the loop can resume instead of starting over.</p>\n<p>This is the kind of automation I like most: the authoritative system stays authoritative, and the tedious glue becomes a tool.</p>",
+      "sourceLinks": [
+        {
+          "label": "Repository",
+          "url": "https://github.com/jelizarovas/bulk-recalls"
+        }
+      ]
+    },
+    {
+      "id": "story_local_transcriber_vocabulary",
+      "relatedProjectId": "proj_call_transcriber",
+      "slug": "teaching-a-local-transcriber-the-words-from-work",
+      "title": "A local transcriber still needs to learn the room",
+      "summary": "Keeping audio off the cloud solved the privacy problem. A vocabulary manager solved the names and terms the base model kept missing.",
+      "category": "tooling",
+      "publishedAt": "2026-06-04T09:00:00-07:00",
+      "updatedAt": "2026-06-04T09:00:00-07:00",
+      "readingMinutes": 5,
+      "coverImage": "/images/stories/local-transcriber-v1.webp",
+      "contentHtml": "<p>I wanted searchable call notes without turning every recording into somebody else's cloud data.</p>\n<p>The first constraint shaped the whole project: transcription had to run on the local machine. React handles the working screen, Node coordinates the local services, FFmpeg normalizes audio, and Whisper.cpp performs recognition.</p>\n<h2>Private did not automatically mean accurate</h2>\n<p>The base recognizer handled ordinary speech well enough. It struggled with the names, model trims, abbreviations, and workplace language that mattered most in the transcript.</p>\n<p>I added a vocabulary manager so the user can keep a small list of expected terms beside the local model. The recognition path can bias toward those words without uploading the audio or a customer dictionary.</p>\n<h2>The product boundary stayed simple</h2>\n<p>There are no accounts, trackers, or remote transcript store. That makes setup more demanding, but it also makes the privacy claim easy to inspect: the audio and transcript stay on the computer doing the work.</p>",
+      "sourceLinks": []
+    },
+    {
+      "id": "story_queue_origin",
+      "relatedProjectId": "proj_how_long_can_i_chill",
+      "slug": "the-line-was-two-hours-so-i-designed-a-ticket",
+      "title": "The line was two hours, so I designed a ticket",
+      "summary": "A university signing day had games, tours, and food nearby. Students still stayed in line because leaving meant losing their place.",
+      "category": "ideas",
+      "publishedAt": "2022-04-22T15:59:00Z",
+      "updatedAt": "2022-04-22T15:59:00Z",
+      "readingMinutes": 4,
+      "coverImage": "/images/stories/queue-ticket-v1.webp",
+      "contentHtml": "<p>The university had already tried to make contract-signing day less miserable. There were games, tours, and things to do nearby. The line still held everybody in place.</p>\n<p>The problem was not a lack of entertainment. It was uncertainty. If a student left, they could not tell when to come back.</p>\n<h2>A bank-style ticket, but on the web</h2>\n<p>My idea was deliberately ordinary. Take a number on arrival, show the current number and approximate wait online, and let people use the time however they want.</p>\n<p>The first repository is small. It includes the public queue view and the beginning of an administration path. It is enough to make the interaction testable without pretending the operational system was finished.</p>\n<h2>The lesson survived the prototype</h2>\n<p>People do not always need a faster queue. Sometimes they need permission to stop staring at it.</p>",
+      "sourceLinks": [
+        {
+          "label": "Repository",
+          "url": "https://github.com/jelizarovas/how-long-can-i-chill"
+        }
+      ]
+    },
+    {
+      "id": "story_career_reference",
+      "relatedProjectId": "proj_career_os",
+      "slug": "a-reference-number-for-the-resume-on-the-other-end-of-the-phone",
+      "title": "A reference number for the résumé on the other end of the phone",
+      "summary": "If a recruiter calls, “Which version are you looking at?” should have a five-second answer.",
+      "category": "ideas",
+      "publishedAt": "2026-08-23T13:40:00-07:00",
+      "updatedAt": "2026-08-23T13:40:00-07:00",
+      "readingMinutes": 4,
+      "coverImage": "/images/stories/career-reference-v1.webp",
+      "contentHtml": "<p>A tailored résumé creates a new problem: there is no longer one résumé.</p>\n<p>A recruiter can call weeks later with a PDF open. I might remember the company and still not know which wording, cover letter, or application answers they saw.</p>\n<h2>Put the lookup key on the document</h2>\n<p>Each generated résumé gets an application reference in the footer. It is short enough to read over the phone and specific enough to open the exact application dossier.</p>\n<p>That dossier can hold the posting snapshot, résumé, cover letter, screening answers, contacts, call log, and interview notes. The reference does not expose those records publicly. It only gives me a reliable lookup key inside Career OS.</p>\n<h2>The document becomes part of the pipeline</h2>\n<p>The footer looks like a print detail. Its real job is to connect a static PDF back to the living application record. A phone call can begin with the same context the recruiter already has.</p>",
+      "sourceLinks": []
+    },
+    {
+      "id": "story_kids_touch_design",
+      "relatedProjectId": "proj_kids_games",
+      "slug": "designing-for-hands-that-do-not-use-the-browser-correctly",
+      "title": "Designing for hands that do not use the browser correctly",
+      "summary": "My two-year-old was not failing the games. The browser was treating normal toddler input as commands to zoom, exit, and open menus.",
+      "category": "insights",
+      "publishedAt": "2024-03-03T21:10:00Z",
+      "updatedAt": "2024-03-03T21:10:00Z",
+      "readingMinutes": 4,
+      "coverImage": "/images/stories/kids-touch-v1.webp",
+      "contentHtml": "<p>My daughter could understand the educational game. She could not reliably give a touchscreen the narrow kind of touch it expected.</p>\n<p>A second finger became pinch-to-zoom. A long press opened a menu. A swipe escaped the modal. From the browser's point of view those were valid gestures. From her point of view the game had disappeared.</p>\n<h2>The user was not the bug</h2>\n<p>I built a touch helper around the existing PBS Kids games. It blocks the browser gestures that do not belong in the play session and makes the useful touch area more forgiving.</p>\n<p>That project changed how I think about “incorrect input.” If the same person makes the same mistake for an understandable physical reason, the interface owns part of that mistake.</p>\n<h2>Accessibility can be situational</h2>\n<p>This was not a formal accessibility audit. It was a direct observation that fine motor control, browser defaults, and game design had collided. A small layer between them gave the user back the activity she already understood.</p>",
+      "sourceLinks": [
+        {
+          "label": "Repository",
+          "url": "https://github.com/jelizarovas/kids-games"
+        }
+      ]
+    },
+    {
+      "id": "story_venpro_boundary",
+      "relatedProjectId": "proj_venpro",
+      "slug": "connected-products-should-not-share-a-database",
+      "title": "Connected products should not share a database",
+      "summary": "LotPro and VenPro need to exchange work. They do not need to share identities, credentials, or storage assumptions.",
+      "category": "insights",
+      "publishedAt": "2026-08-16T15:58:00-07:00",
+      "updatedAt": "2026-08-16T15:58:00-07:00",
+      "readingMinutes": 6,
+      "coverImage": "/images/stories/product-boundary-v1.webp",
+      "contentHtml": "<p>LotPro coordinates dealership work. VenPro runs the vendor operation that may receive some of that work. It is tempting to connect them by letting one read the other's database.</p>\n<p>I chose the slower-looking path: two Firebase projects, two identity pools, and a versioned integration between them.</p>\n<h2>Shared storage would erase ownership</h2>\n<p>If VenPro reads a LotPro collection directly, LotPro can no longer change that collection without coordinating a second product release. Permission rules become cross-product policy, and a credential mistake can widen access in both directions.</p>\n<p>The integration now exchanges authenticated events and sanitized projections. Each side validates the request and stores its own record.</p>\n<h2>The duplication is intentional</h2>\n<p>A job identifier may exist in both systems. That is not accidental duplication. It is a local reference owned by each product, connected through an explicit external identifier and event history.</p>\n<p>The result is less convenient than a shared query and much easier to reason about during a failure. Each product can tell what it received, what it accepted, and what it did next.</p>",
+      "sourceLinks": []
+    }
+  ],
+  "proof": [
+    {
+      "id": "ach_lotpro_platform",
+      "title": "LotPro Automotive Dealership Reconditioning SaaS",
+      "metric": {
+        "type": "volume",
+        "value": "Multi-tenant production app",
+        "nature": "exact",
+        "context": "Live multi-tenant architecture with web and mobile companion"
+      }
+    },
+    {
+      "id": "ach_honda_internal_tools",
+      "title": "Internal Dealership Inventory & Quoting Tools",
+      "metric": {
+        "type": "time",
+        "value": "35%",
+        "nature": "estimated",
+        "context": "Reduced lookup and quote preparation time across sales workflows"
+      }
+    },
+    {
+      "id": "ach_sfm_fullstack_internal_tooling",
+      "title": "Full-Stack Operations & Invoicing Platform",
+      "metric": {
+        "type": "efficiency",
+        "value": "100% digital transition",
+        "nature": "exact",
+        "context": "Replaced manual paper invoicing and physical filing with automated cloud app"
+      }
+    }
+  ],
   "delivery": {
     "handle": "arnas-jelizarovas",
     "functionsBase": "https://us-central1-ukisapp.cloudfunctions.net"
