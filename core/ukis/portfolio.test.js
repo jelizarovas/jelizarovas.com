@@ -8,7 +8,7 @@ import { normalizeSite } from './portfolio-snapshot.js';
 import { syncPortfolio } from './sync-portfolio.js';
 import { callCareer } from './call.js';
 
-const source = JSON.parse(await fs.readFile(new URL('../../apps/portfolio/src/api/portfolio.json', import.meta.url)));
+const source = JSON.parse(await fs.readFile(new URL('./portfolio.fixture.json', import.meta.url)));
 const site = () => ({ ...structuredClone(source), schemaVersion: 1 });
 
 test('published content strips private metadata and active HTML', () => {

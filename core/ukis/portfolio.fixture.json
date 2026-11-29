@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "displayName": "Fixture Engineer",
+    "email": "hello@example.com",
+    "phone": "",
+    "location": "Seattle, WA",
+    "summary": "Full-stack engineer and systems builder.",
+    "homeHeadline": "Building reliable web software",
+    "homeIntroduction": "Selected projects and engineering notes.",
+    "github": "https://github.com/example",
+    "linkedin": "https://www.linkedin.com/in/example"
+  },
+  "storyCategories": [
+    {
+      "id": "engineering",
+      "label": "Engineering",
+      "description": "Architecture and delivery notes."
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_private_app",
+      "slug": "private-app",
+      "name": "Private App",
+      "tagline": "Internal operations tool",
+      "shortDescription": "Streamlines daily workflows.",
+      "role": "Creator",
+      "status": "Active",
+      "visualKey": "private-app",
+      "createdAt": "2025-01-01",
+      "updatedAt": "2026-01-01",
+      "language": "JavaScript",
+      "visibility": "private",
+      "inventoryOnly": false,
+      "url": "https://example.com/private-app",
+      "repo": "https://github.com/example/private-app",
+      "techStack": ["React", "Node.js"],
+      "caseStudy": {
+        "summary": "Built for internal teams.",
+        "problem": "Manual spreadsheets.",
+        "solution": "Automated workflow.",
+        "highlights": ["Cut processing time in half"],
+        "architecture": ["React SPA", "Static build"]
+      },
+      "proof": {
+        "title": "Faster turnaround",
+        "description": "Measured across team runs.",
+        "metric": {
+          "type": "time",
+          "value": "50%",
+          "nature": "measured",
+          "context": "Internal runs"
+        }
+      }
+    },
+    {
+      "id": "proj_public_app",
+      "slug": "public-app",
+      "name": "Public App",
+      "tagline": "Open source utility",
+      "shortDescription": "Publicly available tool.",
+      "role": "Author",
+      "status": "Active",
+      "visualKey": "public-app",
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-06-01",
+      "language": "TypeScript",
+      "visibility": "public",
+      "inventoryOnly": false,
+      "url": "https://example.com/public-app",
+      "repo": "https://github.com/example/public-app",
+      "techStack": ["TypeScript"],
+      "caseStudy": null,
+      "proof": null
+    }
+  ],
+  "stories": [
+    {
+      "id": "story_launch",
+      "relatedProjectId": "proj_public_app",
+      "slug": "shipping-static",
+      "title": "Shipping Static",
+      "summary": "How build-time bundling keeps pages fast.",
+      "category": "engineering",
+      "publishedAt": "2026-01-15",
+      "updatedAt": "2026-01-15",
+      "readingMinutes": 4,
+      "coverImage": "/images/stories/shipping-static.webp",
+      "contentHtml": "<p>Bundled at build time.</p>",
+      "sourceLinks": [
+        { "label": "Docs", "url": "https://example.com/docs" }
+      ]
+    }
+  ],
+  "proof": []
+}

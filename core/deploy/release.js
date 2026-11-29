@@ -1,53 +1,61 @@
-import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repository = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const ALLOWED_HOSTS = new Set(['https://jelizarovas.com', 'https://next.jelizarovas.com']);
 
-export async function writeRelease({ root = repository, sourceCommit, buildId, requestId, now = new Date() }) {
-  if (!/^[a-f0-9]{40}$/.test(sourceCommit || '')) throw new Error('A full source commit is required.');
-  if (!/^[a-f0-9-]{16,64}$/.test(buildId || '')) throw new Error('A Cloud Build ID is required.');
-  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(requestId || '')) throw new Error('A deployment request ID is required.');
-  const source = JSON.parse(await fs.readFile(path.join(root, 'build-source.json'), 'utf8'));
-  if (source.schemaVersion !== 1 || source.sourceCommit !== sourceCommit) throw new Error('The source archive does not match this deployment.');
-  const snapshot = await fs.readFile(path.join(root, 'apps/portfolio/src/api/portfolio.json'));
-  const publicPath = path.join(root, 'dist/firebase-public');
-  await fs.access(path.join(publicPath, 'index.html'));
-  await fs.access(path.join(publicPath, 'resume/index.html'));
-  const release = {
-    schemaVersion: 1,
-    sourceCommit,
-    buildId,
-    requestId,
-    snapshotSha256: createHash('sha256').update(snapshot).digest('hex'),
-    builtAt: now.toISOString(),
-  };
-  await fs.writeFile(path.join(publicPath, 'deployment.json'), `${JSON.stringify(release, null, 2)}\n`);
-  return release;
-}
-
-export async function verifyRelease({ root = repository, fetchImpl = fetch, attempts = 20, delayMs = 3000, wait = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) {
-  const expected = JSON.parse(await fs.readFile(path.join(root, 'dist/firebase-public/deployment.json'), 'utf8'));
-  const url = new URL('https://jelizarovas.com/deployment.json');
-  url.searchParams.set('build', expected.buildId);
-  for (let attempt = 0; attempt < attempts; attempt++) {
-    try {
-      const response = await fetchImpl(url, { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15000) });
-      if (response.ok) {
-        const actual = await response.json();
-        if (Object.keys(expected).every(key => actual[key] === expected[key])) return actual;
-      }
-    } catch { /* Allow a bounded interval for Hosting propagation. */ }
-    if (attempt < attempts - 1) await wait(delayMs);
+export async function verifyLiveRelease({
+  distDir = path.join(root, 'apps/portfolio/dist'),
+  targetUrl = process.env.PORTFOLIO_TARGET_URL || 'https://jelizarovas.com',
+  attempts = 8,
+  delayMs = 5000,
+  fetchImpl = fetch,
+} = {}) {
+  const base = String(targetUrl || '').replace(/\/+$/, '');
+  if (!ALLOWED_HOSTS.has(base)) {
+    throw new Error(`Unsupported target URL for release verification: ${base}`);
   }
-  throw new Error('Hosting did not serve the expected deployment marker. Check the release before retrying.');
+  const expected = JSON.parse(await fs.readFile(path.join(distDir, 'deployment.json'), 'utf8'));
+  const markerPath = expected.requestId
+    ? `/deployment/${encodeURIComponent(expected.requestId)}.json`
+    : '/deployment.json';
+
+  let lastError = 'Live marker did not match expected build.';
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      const url = `${base}${markerPath}?v=${encodeURIComponent(expected.runId || String(attempt))}-${attempt}`;
+      const response = await fetchImpl(url, {
+        headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
+        redirect: 'error',
+        signal: AbortSignal.timeout(15000),
+      });
+      if (response.ok) {
+        const live = await response.json();
+        const matches = live.snapshotSha256 === expected.snapshotSha256
+          && live.sourceCommit === expected.sourceCommit
+          && live.requestId === expected.requestId
+          && String(live.runId || '') === String(expected.runId || '')
+          && Number(live.runAttempt || 1) === Number(expected.runAttempt || 1);
+        if (matches) return live;
+        lastError = `Live marker mismatch at ${base}${markerPath}.`;
+      } else {
+        lastError = `HTTP ${response.status} from ${base}${markerPath}.`;
+      }
+    } catch (error) {
+      lastError = error.message;
+    }
+    if (attempt < attempts && delayMs > 0) {
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+    }
+  }
+  throw new Error(lastError);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv[2] === 'write') {
-    console.log(JSON.stringify(await writeRelease({ sourceCommit: process.env.PORTFOLIO_SOURCE_COMMIT, buildId: process.env.PORTFOLIO_BUILD_ID, requestId: process.env.PORTFOLIO_REQUEST_ID }), null, 2));
-  } else if (process.argv[2] === 'verify') {
-    console.log(JSON.stringify(await verifyRelease(), null, 2));
-  } else throw new Error('Usage: node core/deploy/release.js write|verify');
+  if (process.argv[2] !== 'verify') {
+    throw new Error('Usage: node core/deploy/release.js verify');
+  }
+  const live = await verifyLiveRelease();
+  console.log(JSON.stringify({ verified: true, requestId: live.requestId, snapshotSha256: live.snapshotSha256 }, null, 2));
 }

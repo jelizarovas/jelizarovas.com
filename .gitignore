@@ -12,16 +12,11 @@ node_modules/
 /dist
 apps/*/dist
 apps/*/build
-
-# generated pdfs & temporary artifacts
-applications/**/materials/
-**/temp_resume_render.html
 *.tmp
 
 # environment & secrets
 .env
 .env.*
-!.env.example
 .env.local
 .env.*.local
 
@@ -36,20 +31,5 @@ yarn-error.log*
 Thumbs.db
 .vscode/
 .idea/
-
-# local database & cache (SQLite read-model cache)
-*.sqlite
-*.sqlite-journal
-*.sqlite-wal
-*.sqlite-shm
 .cache/
-scratch/
-
-# Firebase CLI caches and local generated output
-.firebase/
-/output/
 /tmp/
-
-# Generated Python bytecode
-__pycache__/
-*.py[cod]

@@ -1,0 +1,86 @@
+name: Deploy Portfolio to GitHub Pages
+
+run-name: deploy ${{ inputs.request_id || github.run_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Unique deployment request UUID from Ukis Career
+        required: true
+        type: string
+      expected_sha:
+        description: Expected 40-char git commit SHA on main
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Verify pinned commit SHA
+        run: |
+          if [ "${GITHUB_SHA}" != "${{ inputs.expected_sha }}" ]; then
+            echo "Commit mismatch: expected ${{ inputs.expected_sha }}, got ${GITHUB_SHA}" >&2
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run Ukis importer & Pages build tests
+        run: |
+          npm run test:ukis
+          npm run test:pages
+
+      - name: Sync reviewed portfolio snapshot from Ukis
+        env:
+          UKIS_CAREER_HANDLE: arnas-jelizarovas
+          UKIS_CAREER_FUNCTIONS_BASE: https://us-central1-ukisapp.cloudfunctions.net
+        run: npm run sync:portfolio
+
+      - name: Build static portfolio & GitHub Pages route shells
+        env:
+          PORTFOLIO_SOURCE_COMMIT: ${{ github.sha }}
+          PORTFOLIO_RUN_ID: ${{ github.run_id }}
+          PORTFOLIO_RUN_ATTEMPT: ${{ github.run_attempt }}
+          PORTFOLIO_REQUEST_ID: ${{ inputs.request_id }}
+        run: npm run build:pages
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/portfolio/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify live release marker
+        env:
+          PORTFOLIO_TARGET_URL: ${{ vars.PORTFOLIO_TARGET_URL || 'https://jelizarovas.com' }}
+        run: node core/deploy/release.js verify

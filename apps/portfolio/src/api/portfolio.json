@@ -1,0 +1,21 @@
+{
+  "profile": {
+    "displayName": "Arnas Jelizarovas",
+    "email": "arnas@jelizarovas.com",
+    "phone": "",
+    "location": "Greater Seattle Area",
+    "summary": "Full-stack software engineer and systems builder.",
+    "homeHeadline": "I build the tools I wish existed at work.",
+    "homeIntroduction": "Run `npm run sync:portfolio` to load the reviewed Ukis Career snapshot.",
+    "github": "https://github.com/jelizarovas",
+    "linkedin": "https://www.linkedin.com/in/arnas-jelizarovas"
+  },
+  "storyCategories": [],
+  "projects": [],
+  "stories": [],
+  "proof": [],
+  "delivery": {
+    "handle": "arnas-jelizarovas",
+    "functionsBase": "https://us-central1-ukisapp.cloudfunctions.net"
+  }
+}
