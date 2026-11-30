@@ -167,7 +167,6 @@
   object-fit: contain;
   object-position: center;
 }
-.studio-character-still { display: none; }
 .contact-desk {
   display: flex;
   flex-direction: column;
@@ -512,8 +511,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .contact-scene *, .contact-desk *, .desktop-nav * { animation: none !important; transition: none !important; }
-  .studio-character-motion { display: none; }
-  .studio-character-still { display: block; }
 }
 
 /* The same scene mount travels into the acknowledgement, preserving its throw. */

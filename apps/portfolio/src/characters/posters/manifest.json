@@ -1,0 +1,22 @@
+{
+  "wwwzard-home.poster.svg": {
+    "scene": "wwwzard.scene.json",
+    "sha256": "ed1132f0398a78e0ab5434f75caf6da018e6172ac6b5d93b1d9cbdfca2c4cd39",
+    "gzipBytes": 9061
+  },
+  "wwwzard-projects.poster.svg": {
+    "scene": "wwwzard-projects.scene.json",
+    "sha256": "9d71746621112072fa9af5f1eec276accf035760c52586f24d62103bb4330743",
+    "gzipBytes": 5293
+  },
+  "wwwzard-stories.poster.svg": {
+    "scene": "wwwzard-stories.scene.json",
+    "sha256": "06bb0684d31470350720dd9a16ac08ba259be0b5caea1cb88fd78f2771311eaa",
+    "gzipBytes": 3545
+  },
+  "wwwzard-contact.poster.svg": {
+    "scene": "wwwzard-contact.scene.json",
+    "sha256": "96201e77d990c66b61d50e0a04116595e166365752548af8381c3bf57d825327",
+    "gzipBytes": 9607
+  }
+}

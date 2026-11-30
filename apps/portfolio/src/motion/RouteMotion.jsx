@@ -4,7 +4,7 @@ import {routeDirection} from './route-direction';
 import {cloneIllustrations, clearIllustrations, pageIllustrationsReady, setRouteTransitionActive, updateIllustrations} from '../characters/transport';
 import './route-motion.css';
 
-const duration = 440, travelEnd = .82, maxReadyWait = 60;
+const duration = 440, travelEnd = .82, maxReadyWait = 150;
 const travelEasing = 'cubic-bezier(0.32, 0.72, 0, 1)';
 let current = null;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,7 +14,7 @@ function finish() {
   cancelAnimationFrame(motion.raf); clearTimeout(motion.timeout);
   motion.layerAnim?.cancel(); motion.pageAnim?.cancel();
   motion.illustrations?.dispose(); motion.layer.remove();
-  motion.page.style.transform = ''; motion.page.style.visibility = ''; motion.page.style.willChange = '';
+  motion.page.style.transform = ''; motion.page.style.opacity = ''; motion.page.style.willChange = '';
   motion.page.removeAttribute('data-route-moving');
   clearIllustrations();
   setRouteTransitionActive(false);
@@ -34,7 +34,8 @@ function capture(from, to) {
   const motion = {page, layer, direction, raf:0, timeout:0, started:false, illustrations:null, layerAnim:null, pageAnim:null}; current = motion;
   try { motion.illustrations = cloneIllustrations(page, clone); }
   catch (error) { finish(); console.error('Page motion failed',error); return; }
-  page.style.visibility = 'hidden';
+  // opacity, not visibility: rig and poster parts carry visibility="visible" and would show through.
+  page.style.opacity = '0';
   motion.timeout = setTimeout(finish,1500);
 }
 function enter() {
@@ -47,7 +48,7 @@ function enter() {
     if (!pageIllustrationsReady(motion.page) && now-waitingSince < maxReadyWait) {motion.raf=requestAnimationFrame(wait);return;}
     clearTimeout(motion.timeout);
     setRouteTransitionActive(true);
-    motion.page.style.visibility = ''; motion.page.style.willChange = 'transform';
+    motion.page.style.opacity = ''; motion.page.style.willChange = 'transform';
     motion.page.dataset.routeMoving = String(motion.direction);
     const start = now, width = motion.layer.getBoundingClientRect().width;
     const travelMs = Math.round(duration * travelEnd);

@@ -3,6 +3,8 @@ import { createRootRoute, createRoute, createRouter, notFound, redirect, useNavi
 import portfolio from './api/site';
 import { ContactPage, HomePage, NotFoundPage, PortfolioLayout, ProjectCaseStudyPage, ProjectsPage, ResumeRequestPage, StoriesPage, StoryPage } from './App';
 import { prewarmCharacter } from './characters/PortfolioCharacter';
+import { prewarmHome } from './characters/WwwzardIllustration';
+import { loadPoster } from './characters/posters';
 import { normalizeStorySearch } from '../../../core/domain/story-catalog';
 const AnimationLab = React.lazy(() => import('./wwwzard/AnimationLab'));
 
@@ -17,13 +19,15 @@ const rootRoute = createRootRoute({
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
+  loader: () => { void prewarmHome().catch(() => {}); return null; },
   component: HomePage
 });
 
 const projectsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/projects',
-  loader: () => { void prewarmCharacter('projects'); return null; },
+  // Wait only for the small poster so the character box is never empty; the rig follows.
+  loader: () => { void prewarmCharacter('projects'); return loadPoster('projects'); },
   component: ProjectsPage
 });
 
@@ -31,7 +35,8 @@ const storiesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/stories',
   validateSearch: search => normalizeStorySearch(search, portfolio.storyCategories),
-  loader: () => { void prewarmCharacter('stories'); return null; },
+  // Wait only for the small poster so the character box is never empty; the rig follows.
+  loader: () => { void prewarmCharacter('stories'); return loadPoster('stories'); },
   component: StoriesRoute
 });
 
@@ -61,7 +66,8 @@ const storyRoute = createRoute({
 const contactRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/contact',
-  loader: () => { void prewarmCharacter('contact'); return null; },
+  // Wait only for the small poster so the character box is never empty; the rig follows.
+  loader: () => { void prewarmCharacter('contact'); return loadPoster('contact'); },
   component: ContactPage
 });
 
@@ -101,6 +107,7 @@ export const portfolioRouter = createRouter({
 if (typeof window !== 'undefined' && !navigator.connection?.saveData) {
   const schedule = window.requestIdleCallback || (fn => setTimeout(fn, 1200));
   schedule(() => {
+    void prewarmHome().catch(() => {});
     void prewarmCharacter('projects');
     void prewarmCharacter('stories');
     void prewarmCharacter('contact');

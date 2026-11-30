@@ -508,6 +508,7 @@ function ProjectVisual({ project, large = false }) {
     className={`project-visual${large ? ' project-visual-large' : ''}${coverImage ? ' has-art' : ' is-fallback'}${fullBleed ? ' is-bleed' : ''}`}
     style={{
       '--project-color': projectVisualColors[project.visualKey] || '#7c3aed',
+      ...(coverImage ? { '--art': `url("${coverImage}")` } : {}),
       ...(focus.pos ? { '--art-pos': focus.pos } : {}),
       ...(focus.y ? { '--art-y': focus.y } : {})
     }}
@@ -540,6 +541,7 @@ function StoryVisual({ story }) {
     className={`story-thumbnail story-category-${story.category}${story.coverImage ? ' has-art' : ' is-fallback'}`}
     style={{
       '--story-color': storyCategoryColors[story.category] || '#7c3aed',
+      ...(story.coverImage ? { '--art': `url("${story.coverImage}")` } : {}),
       ...(focus.y ? { '--art-y': focus.y } : {})
     }}
     aria-hidden="true"
@@ -641,16 +643,26 @@ export function ProjectsPage() {
               </button>
             ))}
           </div>
-          <label className="project-search-box">
-            <HiOutlineSearch aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-              placeholder="Search projects or tech…"
-              aria-label="Search projects"
-            />
-          </label>
+          {/* On mobile the pills collapse into this group: search with the category picker on its right. */}
+          <div className="project-search-group">
+            <label className="project-search-box">
+              <HiOutlineSearch aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={event => setQuery(event.target.value)}
+                placeholder="Search projects or tech…"
+                aria-label="Search projects"
+              />
+            </label>
+            <span className="project-filter-select">
+              <span aria-hidden="true">{PROJECT_FILTERS.find(item => item.id === filter)?.label} <small>{counts[filter]}</small></span>
+              <HiChevronDown aria-hidden="true" />
+              <select value={filter} onChange={event => setFilter(event.target.value)} aria-label="Project category">
+                {PROJECT_FILTERS.map(item => <option key={item.id} value={item.id}>{item.label} ({counts[item.id]})</option>)}
+              </select>
+            </span>
+          </div>
         </div>
       </div>
     </section>
@@ -678,9 +690,8 @@ export function ProjectsPage() {
               {hasTags && (
                 <div className="project-tech-row">
                   {project.url && (
-                    <a href={project.url} target="_blank" rel="noreferrer" className="project-tech-chip is-url-chip">
-                      <HiOutlineExternalLink aria-hidden="true" />
-                      <span>Live</span>
+                    <a href={project.url} target="_blank" rel="noreferrer" className="project-tech-chip is-url-chip is-icon-chip" aria-label={`${project.name} website`} title="Website">
+                      <HiOutlineGlobeAlt aria-hidden="true" />
                     </a>
                   )}
                   {project.repo && (
@@ -852,16 +863,27 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
               <HiOutlineClock aria-hidden="true" />
               <span>{search.sort === 'oldest' ? 'Oldest' : 'Newest'}</span>
             </button>
-            <label className="project-search-box">
-              <HiOutlineSearch aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={event => setQuery(event.target.value)}
-                placeholder="Search stories…"
-                aria-label="Search stories"
-              />
-            </label>
+            {/* On mobile the pills collapse into the category picker on the search's right. */}
+            <div className="project-search-group">
+              <label className="project-search-box">
+                <HiOutlineSearch aria-hidden="true" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={event => setQuery(event.target.value)}
+                  placeholder="Search stories…"
+                  aria-label="Search stories"
+                />
+              </label>
+              <span className="project-filter-select">
+                <span aria-hidden="true">{search.category === 'all' ? 'All' : STORY_CATEGORIES.find(category => category.id === search.category)?.label} <small>{categoryCounts[search.category] ?? 0}</small></span>
+                <HiChevronDown aria-hidden="true" />
+                <select value={search.category} onChange={event => updateSearch({ category: event.target.value })} aria-label="Story category">
+                  <option value="all">All ({categoryCounts.all})</option>
+                  {STORY_CATEGORIES.filter(category => categoryCounts[category.id] > 0).map(category => <option key={category.id} value={category.id}>{category.label} ({categoryCounts[category.id]})</option>)}
+                </select>
+              </span>
+            </div>
           </div>
         </div>
       </div>

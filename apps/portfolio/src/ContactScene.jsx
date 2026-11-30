@@ -5,7 +5,7 @@ import CharacterArt from './characters/CharacterArt';
 export default function ContactScene({ activity = 'ready' }) {
   return <div className="contact-scene">
     <div className="studio-wwwzard" data-character-activity={activity}>
-      <CharacterArt scene="contact" activity={activity} variant="studio" />
+      <CharacterArt scene="contact" activity={activity} />
     </div>
   </div>;
 }

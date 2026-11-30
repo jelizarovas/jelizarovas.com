@@ -1,0 +1,7 @@
+/* Poster and live rig share one box. Hide layers with display:none, never
+   visibility:hidden: rig parts carry visibility="visible" and show through. */
+.character-poster{position:absolute;inset:0;pointer-events:none;}
+.character-poster>svg{display:block;width:100%;height:100%;}
+[data-live]>.character-poster{display:none;}
+.portfolio-character:not([data-live])>.portfolio-character-runtime,
+.wwwzard-live:not([data-live])>.wwwzard-runtime{display:none;}

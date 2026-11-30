@@ -2,30 +2,43 @@ import React, {useEffect, useRef, useState} from 'react';
 import './wwwzard-illustration.css';
 import {registerIllustration} from './transport';
 import {handleThemeEvent} from '../theme';
+import {concealLive, posterMarkup, revealWhenSettled} from './posters';
+import ScenePoster from './ScenePoster';
+
+let homePromise=null;
+// Shared with the router so Home's rig is warm before a visitor travels back to it.
+export function prewarmHome(){
+ homePromise??=Promise.all([import('@posecraft/runtime'),import('./wwwzard.scene.json'),import('@posecraft/runtime/features')])
+  .catch(error=>{homePromise=null;throw error;});
+ return homePromise;
+}
 
 // The portfolio owns its scene. Playback comes only from the installed archive.
+// The first-frame poster holds the box until the rig takes over (see posters.js).
 export default function WwwzardIllustration({compact=false}){
- const host=useRef(null),player=useRef(null),[ready,setReady]=useState(false);
+ const stage=useRef(null),host=useRef(null),player=useRef(null),[ready,setReady]=useState(false);
  useEffect(()=>{
-  let canceled=false,started=false,unregister=()=>{};
-  const element=host.current;
+  let canceled=false,started=false,unregister=()=>{},cancelReveal=()=>{};
+  const element=host.current,box=stage.current;
+  const fail=()=>{if(canceled)return;cancelReveal();concealLive(box);setReady(false);};
   async function load(){
    if(started)return;started=true;
    try{
-    const [{mountIllustration},{default:scene}]=await Promise.all([import('@posecraft/runtime'),import('./wwwzard.scene.json')]);
-    const motionLayerSolver=(await import('@posecraft/runtime/features')).applyMotionLayers;
+    const [{mountIllustration},{default:scene},{applyMotionLayers:motionLayerSolver}]=await prewarmHome();
     if(canceled)return;
-    player.current=mountIllustration(element,scene,{motionLayerSolver,stepRate:240,label:'Wwwzard working at his laptop',reducedMotion:'system',hostMotion:false,onEvent:handleThemeEvent,onError:()=>{setReady(false);unregister();player.current?.dispose();player.current=null;}});
+    player.current=mountIllustration(element,scene,{motionLayerSolver,stepRate:240,label:'Wwwzard working at his laptop',reducedMotion:'system',hostMotion:false,onEvent:handleThemeEvent,onError:()=>{unregister();player.current?.dispose();player.current=null;fail();}});
     unregister=registerIllustration(element,player.current,scene);
-    setReady(true);
-   }catch{if(!canceled)setReady(false);}
+    // Same task as the mount: the rig's DOM equals the poster until its first frame.
+    cancelReveal=revealWhenSettled(box,()=>setReady(true));
+   }catch{fail();}
   }
+  // The runtime host is display:none until the swap, so watch the stage.
   const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))void load();});
-  observer.observe(element);
-  return ()=>{canceled=true;observer.disconnect();unregister();player.current=null;};
+  observer.observe(box);
+  return ()=>{canceled=true;cancelReveal();concealLive(box);observer.disconnect();unregister();player.current=null;};
  },[]);
- return <div className={`wwwzard-stage wwwzard-live${compact?' wwwzard-stage-compact':''}`} data-posecraft-ready={ready}>
-  {!ready&&<div className="wwwzard-typing-sprite" role="img" aria-label="Wwwzard working at his laptop"/>}
+ return <div ref={stage} className={`wwwzard-stage wwwzard-live${compact?' wwwzard-stage-compact':''}`}>
+  {!ready&&<ScenePoster markup={posterMarkup('home')}/>}
   <div ref={host} className="wwwzard-runtime" aria-hidden={!ready} tabIndex={ready?0:-1} role="group" aria-label="Interactive Wwwzard. Click his laptop, or press Enter to open or close it. Move near the plant to stir its leaves." onPointerDownCapture={event=>{event.currentTarget.dataset.pointerFocus="true";}} onBlur={event=>{delete event.currentTarget.dataset.pointerFocus;}} onKeyDown={event=>{delete event.currentTarget.dataset.pointerFocus;if(event.key==="Enter"||event.key===" "){event.preventDefault();player.current?.dispatch("laptop-click");}}}/>
  </div>;
 }

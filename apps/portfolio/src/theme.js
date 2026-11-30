@@ -58,5 +58,13 @@ export const getTheme = () => theme;
 export const toggleTheme = () => change(theme === 'dark' ? 'light' : 'dark', true);
 export function subscribeTheme(callback) { themes.add(callback); retain(); return () => { themes.delete(callback); release(); }; }
 export function subscribeNight(callback) { frames.add(callback); retain(); callback(progress); return () => { frames.delete(callback); release(); }; }
-export const handleThemeEvent = event => { if (event.type === 'theme-toggle') toggleTheme(); };
+// Runs now if no theme fade is in flight, otherwise once it lands on its target.
+const isSettled = () => Math.abs(progress - target) < 1e-6;
+export function whenThemeSettled(callback) {
+  if (isSettled()) { callback(); return () => {}; }
+  const settled = () => { if (!isSettled()) return; frames.delete(settled); release(); callback(); };
+  frames.add(settled); retain();
+  return () => { if (frames.delete(settled)) release(); };
+}
+export const handleThemeEvent =event => { if (event.type === 'theme-toggle') toggleTheme(); };
 paint();

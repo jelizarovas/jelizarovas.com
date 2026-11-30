@@ -49,7 +49,8 @@ export function clearIllustrations() {
 }
 export function pageIllustrationsReady(page) {
   return [...page.querySelectorAll('.wwwzard-runtime,.portfolio-character-runtime')]
-    .filter(element => { const r = element.getBoundingClientRect(); return r.width > 0 && r.height > 0; })
+    // Measure the stage: the runtime host is display:none until its poster swap.
+    .filter(element => { const r = (element.parentElement || element).getBoundingClientRect(); return r.width > 0 && r.height > 0; })
     .every(element => illustrations.has(element));
 }
 // Transfer the already mounted renderer into the inert departing page. Keeping

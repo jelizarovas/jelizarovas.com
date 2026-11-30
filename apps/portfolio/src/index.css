@@ -681,16 +681,6 @@ form button[type="submit"] { border-radius: 9999px; }
   text-transform: uppercase;
 }
 
-.wwwzard-typing-sprite {
-  position: absolute;
-  inset: 0;
-  background-image: url('/images/wwwzard-home-sprite-v2.png');
-  background-position: 0 0;
-  background-repeat: no-repeat;
-  background-size: 200% 100%;
-  animation: wwwzard-type 0.48s steps(1, end) infinite;
-}
-
 .compact-page,
 .story-page {
   display: flex;
@@ -749,10 +739,6 @@ form button[type="submit"] { border-radius: 9999px; }
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-
-.section-wwwzard-still {
-  display: none !important;
 }
 
 .compact-content {
@@ -947,6 +933,89 @@ form button[type="submit"] { border-radius: 9999px; }
   color: #94a3b8;
 }
 
+.project-search-group {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+}
+
+.project-search-group > .project-search-box {
+  flex: 1;
+  min-width: 0;
+}
+
+.project-filter-select {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .project-filter-pills {
+    display: none;
+  }
+
+  .story-toolbar-right .story-sort-pill {
+    width: 2.15rem;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .story-toolbar-right .story-sort-pill span {
+    display: none;
+  }
+
+  .project-search-group > .project-search-box {
+    border-radius: 9999px 0.35rem 0.35rem 9999px;
+  }
+
+  /* A native select under a styled face: the OS picker on phones, full keyboard support. */
+  .project-filter-select {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.25rem;
+    height: 2.15rem;
+    padding: 0 0.6rem 0 0.7rem;
+    border-radius: 0.35rem 9999px 9999px 0.35rem;
+    background: rgb(198 172 255 / 26%);
+    color: #ede9fe;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .project-filter-select small {
+    font-size: 0.72rem;
+    color: #ddd6fe;
+  }
+
+  .project-filter-select svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .project-filter-select select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .project-filter-select:focus-within {
+    box-shadow: 0 0 0 2px rgb(198 172 255 / 45%);
+  }
+
+  .page-intro.projects-intro .section-wwwzard.section-wwwzard {
+    top: -1.35rem;
+    transform: translateX(calc(-50% + 0.6rem));
+  }
+}
+
 .compact-project-grid,
 .compact-story-grid {
   display: grid;
@@ -1033,7 +1102,8 @@ form button[type="submit"] { border-radius: 9999px; }
   position: absolute;
   inset: 0 auto 0 0;
   z-index: -1;
-  width: 15.5rem;
+  --art-w: 15.5rem;
+  width: var(--art-w);
   height: 100%;
   border-radius: 0;
   padding: 0;
@@ -1081,7 +1151,7 @@ form button[type="submit"] { border-radius: 9999px; }
 }
 
 .compact-project-card.is-archive-row .project-visual {
-  width: 7.5rem;
+  --art-w: 7.5rem;
 }
 
 .compact-project-card.is-archive-row .project-visual.is-fallback > svg {
@@ -1098,7 +1168,7 @@ form button[type="submit"] { border-radius: 9999px; }
   }
 
   .compact-project-card:not(.is-archive-row) .project-visual {
-    width: 11.75rem;
+    --art-w: 11.75rem;
   }
 
   .compact-project-card .project-visual.has-art:not(.is-bleed) > img {
@@ -1291,7 +1361,7 @@ form button[type="submit"] { border-radius: 9999px; }
   min-width: 0;
 }
 
-.story-toolbar-right .project-search-box {
+.story-toolbar-right .project-search-group {
   flex: 1 1 auto;
 }
 
@@ -1407,7 +1477,8 @@ form button[type="submit"] { border-radius: 9999px; }
   position: absolute;
   inset: 0 auto 0 0;
   z-index: -1;
-  width: 15.5rem;
+  --art-w: 15.5rem;
+  width: var(--art-w);
   height: 100%;
   border-radius: 0;
   padding: 0;
@@ -1425,8 +1496,9 @@ form button[type="submit"] { border-radius: 9999px; }
   position: absolute;
   left: 0.25rem;
   top: 50%;
-  width: auto;
-  height: 112%;
+  /* Fixed size, not card height: a tall card must not push the art under the text. */
+  width: 8.5rem;
+  height: auto;
   max-width: none;
   object-fit: contain;
   transform: translateY(var(--art-y, -49%)) scale(1);
@@ -1448,16 +1520,16 @@ form button[type="submit"] { border-radius: 9999px; }
 @media (max-width: 767px) {
   .compact-story-card {
     min-height: 6.75rem;
-    padding: 0.85rem 0.85rem 0.85rem 7.75rem;
+    padding: 0.85rem 0.85rem 0.85rem 8rem;
   }
 
   .compact-story-card .story-thumbnail {
-    width: 11.75rem;
+    --art-w: 11.75rem;
   }
 
   .compact-story-card .story-thumbnail.has-art > img {
     left: -0.1rem;
-    height: 104%;
+    width: 7rem;
   }
 
   .compact-story-card .story-thumbnail.is-fallback > svg {
@@ -1465,6 +1537,54 @@ form button[type="submit"] { border-radius: 9999px; }
     width: 2.85rem;
     height: 2.85rem;
   }
+}
+
+/* Card art, two-step fade: the crisp art keeps its diagonal fade within --art-w and is
+   gone just past the text start; a blurred, dimmed wash of the same art carries on far
+   under the text and fades out toward the right edge. */
+.compact-project-card .project-visual.has-art,
+.compact-story-card .story-thumbnail.has-art {
+  width: min(100%, calc(var(--art-w) * 2.4));
+  -webkit-mask-image: linear-gradient(to right, #000 calc(var(--art-w) * 0.5), rgb(0 0 0 / 60%) var(--art-w), rgb(0 0 0 / 22%) 70%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(var(--art-w) * 0.5), rgb(0 0 0 / 60%) var(--art-w), rgb(0 0 0 / 22%) 70%, transparent 100%);
+}
+
+.compact-project-card .project-visual.has-art::before,
+.compact-story-card .story-thumbnail.has-art::before {
+  content: '';
+  position: absolute;
+  inset: -1.5rem;
+  background: var(--art) left center / cover no-repeat;
+  filter: blur(18px) saturate(0.62);
+  opacity: 0.5;
+}
+
+.compact-project-card .project-visual.has-art > img,
+.compact-story-card .story-thumbnail.has-art > img {
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(52deg, #000 0%, #000 52%, rgb(0 0 0 / 45%) 64%, transparent 78%);
+  mask-image: linear-gradient(52deg, #000 0%, #000 52%, rgb(0 0 0 / 45%) 64%, transparent 78%);
+  -webkit-mask-size: var(--art-w) 100%;
+  mask-size: var(--art-w) 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+}
+
+.compact-project-card .project-visual.has-art.is-bleed > img {
+  right: auto;
+  width: var(--art-w);
+}
+
+/* Website link: globe only. */
+.project-tech-chip.is-icon-chip {
+  padding-inline: 0.42rem;
+}
+
+.project-tech-chip.is-icon-chip > svg {
+  width: 0.9rem;
+  height: 0.9rem;
 }
 
 /* Solid opaque category chips on story cards. */
@@ -1899,11 +2019,6 @@ form button[type="submit"] { border-radius: 9999px; }
   height: 7px;
 }
 
-@keyframes wwwzard-type {
-  0%, 49.9% { background-position: 0 0; }
-  50%, 100% { background-position: 100% 0; }
-}
-
 @keyframes diamond-float-pop {
   0% { opacity: 0; transform: translate(0, 0) rotate(45deg) scale(0.25); }
   12% { opacity: 1; }
@@ -1995,7 +2110,7 @@ form button[type="submit"] { border-radius: 9999px; }
   .project-visual-large { width: 5.5rem; height: 5.5rem; }
 
   .compact-story-card {
-    padding: 0.8rem 0.85rem 0.8rem 7.25rem;
+    padding: 0.8rem 0.85rem 0.8rem 8rem;
     gap: 0.6rem;
   }
 
@@ -2022,13 +2137,7 @@ form button[type="submit"] { border-radius: 9999px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wwwzard-typing-sprite {
-    animation: none;
-  }
-
-  .magic-diamond,
-  .section-wwwzard-motion { display: none !important; }
-  .section-wwwzard-still { display: block !important; }
+  .magic-diamond { display: none !important; }
   .contact-submit { animation: none; }
 }
 

@@ -19,12 +19,7 @@ const PENDING = new Map([
   ['images/story-quoting-wwwzard-v1.png', 'ukis-cover'],
   ['images/story-warehouse-wwwzard-v1.png', 'ukis-cover'],
   ['images/stories/quoting-wwwzard-v1.webp', 'ukis-cover'],
-  ['images/stories/warehouse-wwwzard-v1.webp', 'ukis-cover'],
-  // Character loading fallbacks, pending the live-rig-first loading work.
-  ['images/wwwzard-home-sprite-v2.png', 'character-fallback'],
-  ['images/wwwzard-projects-action-v7.webp', 'character-fallback'],
-  ['images/wwwzard-stories-action-v7.webp', 'character-fallback'],
-  ['images/wwwzard-contact-action-v7.webp', 'character-fallback']
+  ['images/stories/warehouse-wwwzard-v1.webp', 'ukis-cover']
 ]);
 
 function walk(dir) {

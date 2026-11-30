@@ -3,11 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { characterUsage, contactActivity, contactCompletion } from './usage.js';
 
-test('every portfolio scene retains its current motion and still assets', () => {
-  for (const source of Object.values(characterUsage)) {
-    for (const key of ['motion', 'still']) {
-      assert.ok(fs.existsSync(new URL('../../public' + source[key], import.meta.url)), source[key]);
-    }
+test('every portfolio scene has a first-frame poster', () => {
+  for (const scene of Object.keys(characterUsage)) {
+    const poster = new URL(`./posters/wwwzard-${scene}.poster.svg`, import.meta.url);
+    assert.ok(fs.existsSync(poster), poster.pathname);
   }
 });
 test('contact results take priority over typing and focus has no typing state', () => {
