@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import { createRootRoute, createRoute, createRouter, notFound, redirect, useNavigate } from '@tanstack/react-router';
 import portfolio from './api/site';
 import { ContactPage, HomePage, NotFoundPage, PortfolioLayout, ProjectCaseStudyPage, ProjectsPage, ResumeRequestPage, StoriesPage, StoryPage } from './App';
+import { prewarmCharacter } from './characters/PortfolioCharacter';
 import { normalizeStorySearch } from '../../../core/domain/story-catalog';
 const AnimationLab = React.lazy(() => import('./wwwzard/AnimationLab'));
 
@@ -22,6 +23,7 @@ const homeRoute = createRoute({
 const projectsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/projects',
+  loader: () => { void prewarmCharacter('projects'); return null; },
   component: ProjectsPage
 });
 
@@ -29,13 +31,14 @@ const storiesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/stories',
   validateSearch: search => normalizeStorySearch(search, portfolio.storyCategories),
+  loader: () => { void prewarmCharacter('stories'); return null; },
   component: StoriesRoute
 });
 
 function StoriesRoute() {
   const search = storiesRoute.useSearch();
   const navigate = useNavigate({ from: '/stories' });
-  return <StoriesPage search={search} onSearchChange={nextSearch => navigate({ search: nextSearch, replace: true })} />;
+  return <StoriesPage search={search} onSearchChange={nextSearch => navigate({ search: nextSearch, replace: true, resetScroll: false })} />;
 }
 
 const formerBlogRoute = createRoute({
@@ -58,6 +61,7 @@ const storyRoute = createRoute({
 const contactRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/contact',
+  loader: () => { void prewarmCharacter('contact'); return null; },
   component: ContactPage
 });
 
@@ -89,5 +93,16 @@ const routeTree = rootRoute.addChildren([homeRoute, projectsRoute, projectRoute,
 export const portfolioRouter = createRouter({
   routeTree,
   defaultPreload: 'intent',
-  scrollRestoration: true
+  scrollRestoration: true,
+  scrollRestorationBehavior: 'instant',
+  scrollToTopSelectors: ['.site-scroll']
 });
+
+if (typeof window !== 'undefined' && !navigator.connection?.saveData) {
+  const schedule = window.requestIdleCallback || (fn => setTimeout(fn, 1200));
+  schedule(() => {
+    void prewarmCharacter('projects');
+    void prewarmCharacter('stories');
+    void prewarmCharacter('contact');
+  });
+}

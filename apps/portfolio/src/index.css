@@ -356,14 +356,19 @@ form button[type="submit"] { border-radius: 9999px; }
 /* Mobile dock, after LotPro's bar: a floating pill 0.75rem off the screen edges (or
    the safe area), cells dividing it edge to edge and clipped by its radius. It slides
    off the bottom while scrolling down and back on scrolling up (data-hidden). */
-.mobile-nav {
+.site-shell {
   --dock-gap: 0.75rem;
   --dock-height: 3.5rem;
+  --dock-overhang: 1.65rem;
+  --dock-bottom: max(var(--dock-gap), env(safe-area-inset-bottom));
+  --dock-clearance: calc(var(--dock-height) + var(--dock-bottom) + var(--dock-overhang) + 1rem);
+}
+.mobile-nav {
   position: fixed;
   z-index: 40;
   left: max(var(--dock-gap), env(safe-area-inset-left));
   right: max(var(--dock-gap), env(safe-area-inset-right));
-  bottom: max(var(--dock-gap), env(safe-area-inset-bottom));
+  bottom: var(--dock-bottom);
   margin-inline: auto;
   max-width: 23rem;
   display: grid;
@@ -377,12 +382,15 @@ form button[type="submit"] { border-radius: 9999px; }
   box-shadow:
     0 0.25rem 0.75rem rgb(15 23 42 / 8%),
     0 1px 2px rgb(15 23 42 / 6%);
-  transition: transform 240ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 1.6s ease,
+    border-color 0.5s ease;
 }
-/* Off its edge: itself, the gap, the safe area and the shadow + overhanging icon's reach. */
+/* Off its edge: itself, the bottom offset, shadow, and overhanging icon's reach. */
 .mobile-nav[data-hidden="true"] {
-  transform: translateY(calc(100% + var(--dock-gap) + env(safe-area-inset-bottom) + 3.5rem));
-  transition-duration: 180ms;
+  transform: translate3d(0, calc(100% + var(--dock-bottom) + var(--dock-overhang) + 1.5rem), 0);
+  transition-duration: 220ms, 1.6s, 0.5s;
 }
 /* The page fades into its background under the pill, so content never looks cut off in the gap. */
 .site-shell::after {
@@ -392,16 +400,19 @@ form button[type="submit"] { border-radius: 9999px; }
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(max(0.75rem, env(safe-area-inset-bottom)) + 1.75rem);
-  background: linear-gradient(to bottom, transparent, var(--page, #fff) calc(100% - max(0.75rem, env(safe-area-inset-bottom))));
+  height: calc(var(--dock-bottom) + 1.75rem);
+  background: linear-gradient(to bottom, transparent, var(--page, #fff) calc(100% - var(--dock-bottom)));
   pointer-events: none;
   transition: opacity 240ms ease;
 }
 .site-shell:has(.mobile-nav[data-hidden="true"])::after { opacity: 0; }
 @media (min-width: 768px) { .site-shell::after { content: none; } }
 @media (max-width: 767px) {
-  /* Content scrolls under the pill but can always clear it at the end. */
-  .site-scroll { padding-bottom: calc(3.5rem + 1.5rem + env(safe-area-inset-bottom)); }
+  /* Reserve one shared clearance for the dock pill, bottom inset, overhanging icon, and breathing room. */
+  .site-scroll {
+    padding-bottom: var(--dock-clearance);
+    scroll-padding-bottom: var(--dock-clearance);
+  }
 }
 @media (prefers-reduced-motion: reduce) { .mobile-nav { transition: none; } }
 
@@ -556,45 +567,49 @@ form button[type="submit"] { border-radius: 9999px; }
 .mobile-home {
   display: flex;
   flex-direction: column;
-  /* Fill the home row so the hero centres at in-between widths instead of hugging the left. */
+  /* Fill the home row so the hero centres cleanly and lets enlarged text scroll instead of clipping. */
   flex: 1 1 auto;
   width: 100%;
-  height: 100%;
-  overflow: hidden;
-  padding: 0.65rem 1rem 0.45rem;
+  min-height: 100%;
+  overflow: visible;
+  padding: 0.25rem 1rem 0.5rem;
 }
 
 .mobile-hero-full {
   display: flex;
   min-height: 0;
-  flex: 1;
+  flex: 1 1 auto;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.25rem;
   text-align: center;
 }
 
-/* The square stage holds the drawing with empty space around it (the drawing is about
-   87% of its width and 90% of its height). So the stage may be wider than the screen
-   (capped at 115vw, where the drawing itself just reaches the edges) and its empty top
-   and bottom overlap the space above and the headline below (negative margins).
-   The height cap is what still fits the headline, intro and buttons above the dock:
-   (screen − 372px of fixed content) ÷ 0.9 visible share. */
+/* Give the square illustration the flexible vertical row so headline, copy, and CTAs always take
+   their natural intrinsic height above the dock without magic-number viewport subtraction. */
 .wwwzard-stage-compact {
-  --hero-size: min(115vw, 36rem, calc((100svh - 372px) / 0.9));
-  width: var(--hero-size);
-  min-width: min(100%, 15rem);
-  flex-shrink: 0;
-  /* Auto margins stop centring once it is wider than the column; let the column's
-     align-items: center place it instead, which overflows evenly on both sides. */
-  margin-inline: 0;
-  margin-block: calc(var(--hero-size) * -0.06) calc(var(--hero-size) * -0.04);
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  width: auto;
+  min-height: 9.5rem;
+  max-height: min(96vw, 24.5rem);
+  max-width: min(96vw, 24.5rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  margin-block: -0.75rem -0.9rem;
+}
+
+.mobile-hero-full > :not(.wwwzard-stage) {
+  position: relative;
+  z-index: 2;
 }
 
 .mobile-hero-full h1 {
   max-width: 22rem;
-  margin: 0.35rem auto 0;
-  font-size: clamp(1.75rem, 8vw, 2.35rem);
+  margin: 0.1rem auto 0;
+  font-size: clamp(1.7rem, 7.6vw, 2.25rem);
   font-weight: 900;
   letter-spacing: -0.035em;
   line-height: 0.98;
@@ -602,10 +617,10 @@ form button[type="submit"] { border-radius: 9999px; }
 
 .mobile-hero-full p:last-child {
   max-width: 22rem;
-  margin: 0.85rem auto 0;
+  margin: 0.55rem auto 0;
   color: #334155;
-  font-size: 1rem;
-  line-height: 1.45;
+  font-size: 0.96rem;
+  line-height: 1.4;
 }
 
 .mobile-hero-actions {
@@ -614,7 +629,7 @@ form button[type="submit"] { border-radius: 9999px; }
   max-width: 24rem;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
-  margin-top: 1.25rem;
+  margin-top: 0.95rem;
 }
 
 /* Same 48px height as the desktop hero buttons. */
@@ -940,6 +955,8 @@ form button[type="submit"] { border-radius: 9999px; }
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 7.25rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 1.15rem;
   align-items: center;
@@ -972,6 +989,7 @@ form button[type="submit"] { border-radius: 9999px; }
 }
 
 .compact-project-card.is-archive-row {
+  contain-intrinsic-size: auto 4.1rem;
   min-height: 4.1rem;
   padding: 0.65rem 0.9rem 0.65rem 4.25rem;
   gap: 0.65rem;
@@ -1307,6 +1325,8 @@ form button[type="submit"] { border-radius: 9999px; }
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 7.25rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 1.15rem;
   align-items: center;
@@ -1937,22 +1957,18 @@ form button[type="submit"] { border-radius: 9999px; }
 }
 
 @media (max-width: 767px) and (max-height: 700px) {
-  .mobile-home {
-    padding-top: 0.35rem;
-  }
-
   .mobile-hero-full h1 {
-    font-size: 1.65rem;
+    font-size: 1.55rem;
   }
 
   .mobile-hero-full p:last-child {
-    margin-top: 0.55rem;
-    font-size: 1rem;
+    margin-top: 0.45rem;
+    font-size: 0.92rem;
     line-height: 1.35;
   }
 
   .mobile-hero-actions {
-    margin-top: 0.9rem;
+    margin-top: 0.75rem;
   }
 
   .mobile-hero-actions a {
@@ -2029,8 +2045,8 @@ form button[type="submit"] { border-radius: 9999px; }
 }
 body, .site-shell { background-color: var(--page); color: var(--ink); }
 :root[data-theme="dark"] :is(.route-page,.route-outgoing) { background: var(--page); }
-.site-shell, .site-header, .route-page, .route-outgoing, .mobile-nav, .contact-room, .contact-studio, .contact-control,
-.compact-project-card, .compact-story-card, .story-filter-shell, .project-count-bar,
+.site-shell, .site-header, .route-page, .route-outgoing, .contact-room, .contact-studio, .contact-control,
+.story-filter-shell, .project-count-bar,
 .contact-speech, .contact-completion-actions button, .story-recent-panel {
   transition: background-color 1.6s ease, border-color .5s ease;
 }

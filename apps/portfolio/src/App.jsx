@@ -356,11 +356,15 @@ function SiteFooter({ placement }) {
 }
 
 // LotPro's dock rule: scrolling down 3rem from where the direction last changed hides
-// the pill, scrolling up 1rem shows it, and near the top it always shows.
-const DOCK_HIDE_DOWN = 48, DOCK_SHOW_UP = 16;
-function nextDockHide(state, y) {
+// the pill, scrolling up 1rem shows it, and near the top/bottom or on short pages it always shows.
+const DOCK_HIDE_DOWN = 48, DOCK_SHOW_UP = 16, DOCK_BOTTOM_THRESHOLD = 24, DOCK_MIN_SCROLL = 160;
+function nextDockHide(state, rawY, maxScroll = Infinity) {
+  const safeMax = Math.max(0, maxScroll);
+  const y = Number.isFinite(safeMax) ? Math.max(0, Math.min(rawY, safeMax)) : Math.max(0, rawY);
   const last = state.last ?? y;
-  if (y <= DOCK_SHOW_UP) return { hidden: false, anchor: y, last: y };
+  if (safeMax < DOCK_MIN_SCROLL || y <= DOCK_SHOW_UP || y >= safeMax - DOCK_BOTTOM_THRESHOLD) {
+    return { hidden: false, anchor: y, last: y };
+  }
   const goingDown = y > last, goingUp = y < last;
   const wasDown = last >= state.anchor;
   const anchor = (goingDown && !wasDown) || (goingUp && wasDown) ? last : state.anchor;
@@ -377,14 +381,31 @@ function useDockHidden() {
     const scroller = document.querySelector('.site-scroll');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!scroller) return undefined;
+    let maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
     let state = { hidden: false, anchor: scroller.scrollTop, last: scroller.scrollTop };
-    const onScroll = () => {
+    const sync = () => {
       // Reduced motion: the dock never slides away.
-      state = reduced.matches ? { hidden: false, anchor: scroller.scrollTop, last: scroller.scrollTop } : nextDockHide(state, scroller.scrollTop);
+      state = reduced.matches
+        ? { hidden: false, anchor: scroller.scrollTop, last: scroller.scrollTop }
+        : nextDockHide(state, scroller.scrollTop, maxScroll);
       setHidden(state.hidden);
     };
-    scroller.addEventListener('scroll', onScroll, { passive: true });
-    return () => scroller.removeEventListener('scroll', onScroll);
+    const refreshBounds = () => {
+      maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      sync();
+    };
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(refreshBounds) : null;
+    observer?.observe(scroller);
+    const content = scroller.firstElementChild;
+    if (content) observer?.observe(content);
+    scroller.addEventListener('scroll', sync, { passive: true });
+    reduced.addEventListener?.('change', sync);
+    refreshBounds();
+    return () => {
+      observer?.disconnect();
+      scroller.removeEventListener('scroll', sync);
+      reduced.removeEventListener?.('change', sync);
+    };
   }, [pathname]);
   return hidden;
 }
@@ -485,7 +506,7 @@ function ProjectVisual({ project, large = false }) {
     }}
     aria-hidden="true"
   >
-    {coverImage ? <img src={coverImage} alt="" loading="lazy" /> : <Icon />}
+    {coverImage ? <img src={coverImage} alt="" loading="lazy" decoding="async" /> : <Icon />}
   </div>;
 }
 
@@ -516,7 +537,7 @@ function StoryVisual({ story }) {
     }}
     aria-hidden="true"
   >
-    {story.coverImage ? <img src={story.coverImage} alt="" loading="lazy" /> : <HiOutlineBookOpen aria-hidden="true" />}
+    {story.coverImage ? <img src={story.coverImage} alt="" loading="lazy" decoding="async" /> : <HiOutlineBookOpen aria-hidden="true" />}
   </div>;
 }
 

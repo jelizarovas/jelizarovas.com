@@ -1,20 +1,23 @@
 import {useLayoutEffect, useRef} from 'react';
 import {useLocation, useRouter} from '@tanstack/react-router';
 import {routeDirection} from './route-direction';
-import {cloneIllustrations, clearIllustrations, pageIllustrationsReady, updateIllustrations} from '../characters/transport';
+import {cloneIllustrations, clearIllustrations, pageIllustrationsReady, setRouteTransitionActive, updateIllustrations} from '../characters/transport';
 import './route-motion.css';
 
-const duration = 850, travelEnd = .75;
+const duration = 440, travelEnd = .82, maxReadyWait = 60;
+const travelEasing = 'cubic-bezier(0.32, 0.72, 0, 1)';
 let current = null;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function finish() {
   const motion = current; current = null;
   if (!motion) return;
   cancelAnimationFrame(motion.raf); clearTimeout(motion.timeout);
+  motion.layerAnim?.cancel(); motion.pageAnim?.cancel();
   motion.illustrations?.dispose(); motion.layer.remove();
   motion.page.style.transform = ''; motion.page.style.visibility = ''; motion.page.style.willChange = '';
   motion.page.removeAttribute('data-route-moving');
   clearIllustrations();
+  setRouteTransitionActive(false);
 }
 function capture(from, to) {
   finish();
@@ -28,11 +31,11 @@ function capture(from, to) {
   clone.removeAttribute('data-page-motion'); clone.setAttribute('data-departing-page','');
   Object.assign(clone.style,{transform:'none',visibility:'visible',position:'relative',top:-viewport.scrollTop+'px',height:page.offsetHeight+'px',minHeight:'100%'});
   layer.append(clone); document.body.append(layer);
-  const motion = {page, layer, direction, raf:0, timeout:0, started:false, illustrations:null}; current = motion;
+  const motion = {page, layer, direction, raf:0, timeout:0, started:false, illustrations:null, layerAnim:null, pageAnim:null}; current = motion;
   try { motion.illustrations = cloneIllustrations(page, clone); }
   catch (error) { finish(); console.error('Page motion failed',error); return; }
   page.style.visibility = 'hidden';
-  motion.timeout = setTimeout(finish,2000);
+  motion.timeout = setTimeout(finish,1500);
 }
 function enter() {
   const motion = current;
@@ -41,22 +44,38 @@ function enter() {
   const waitingSince = performance.now();
   function wait(now) {
     if (current !== motion) return;
-    if (!pageIllustrationsReady(motion.page) && now-waitingSince < 700) {motion.raf=requestAnimationFrame(wait);return;}
+    if (!pageIllustrationsReady(motion.page) && now-waitingSince < maxReadyWait) {motion.raf=requestAnimationFrame(wait);return;}
     clearTimeout(motion.timeout);
+    setRouteTransitionActive(true);
     motion.page.style.visibility = ''; motion.page.style.willChange = 'transform';
     motion.page.dataset.routeMoving = String(motion.direction);
     const start = now, width = motion.layer.getBoundingClientRect().width;
+    const travelMs = Math.round(duration * travelEnd);
+    const useWaapi = typeof motion.layer.animate === 'function' && typeof motion.page.animate === 'function';
+    if (useWaapi) {
+      motion.layerAnim = motion.layer.animate(
+        [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${motion.direction * width}px,0,0)` }],
+        { duration: travelMs, easing: travelEasing, fill: 'forwards' }
+      );
+      motion.pageAnim = motion.page.animate(
+        [{ transform: `translate3d(${-motion.direction * width}px,0,0)` }, { transform: 'translate3d(0,0,0)' }],
+        { duration: travelMs, easing: travelEasing, fill: 'forwards' }
+      );
+    }
     function tick(time) {
       if (current !== motion) return;
       if (reduced() || document.hidden) {finish();return;}
-      const progress=Math.min(1,(time-start)/duration), p=Math.min(1,progress/travelEnd);
-      // Smooth acceleration and braking. The last quarter is stationary settle.
-      const travel=p*p*(3-2*p);
-      motion.layer.style.transform=`translateX(${motion.direction*width*travel}px)`;
-      motion.page.style.transform=`translateX(${-motion.direction*width*(1-travel)}px)`;
+      const elapsed = useWaapi && typeof motion.pageAnim?.currentTime === 'number' ? motion.pageAnim.currentTime : time - start;
+      const progress = Math.min(1, elapsed / duration);
+      if (!useWaapi) {
+        const p = Math.min(1, progress / travelEnd);
+        const travel = p * p * (3 - 2 * p);
+        motion.layer.style.transform = `translate3d(${motion.direction * width * travel}px,0,0)`;
+        motion.page.style.transform = `translate3d(${-motion.direction * width * (1 - travel)}px,0,0)`;
+      }
       motion.illustrations?.update({phase:'depart',direction:motion.direction,progress});
       updateIllustrations(motion.page,{phase:'arrive',direction:motion.direction,progress});
-      if(progress<1)motion.raf=requestAnimationFrame(tick);else finish();
+      if (progress < 1) motion.raf = requestAnimationFrame(tick); else finish();
     }
     tick(start);
   }

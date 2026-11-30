@@ -2,6 +2,27 @@ import {subscribeNight} from '../theme';
 // The website supplies page progress; artwork and response poses remain in scenes.
 const illustrations = new Map();
 let activeMotion = null;
+let transitionActive = false;
+const finishListeners = new Set();
+export function setRouteTransitionActive(active) {
+  transitionActive = Boolean(active);
+  if (!transitionActive && finishListeners.size) {
+    const callbacks = [...finishListeners];
+    finishListeners.clear();
+    for (const callback of callbacks) callback();
+  }
+}
+export function isRouteTransitionActive() {
+  return transitionActive;
+}
+export function onRouteTransitionFinish(callback) {
+  if (!transitionActive) {
+    callback();
+    return () => {};
+  }
+  finishListeners.add(callback);
+  return () => finishListeners.delete(callback);
+}
 export function registerIllustration(element, player, scene) {
   const entry = {element, player, leased:false, released:false};
   const nightActors = (scene?.actors || []).filter(actor => scene.packs[actor.pack]?.inputs?.night?.type === 'number');
