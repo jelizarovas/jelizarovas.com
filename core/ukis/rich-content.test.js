@@ -25,6 +25,8 @@ test('LotPro wiki HTML renders: h1 becomes h2, plain divs unwrap, external links
 test('YouTube embeds become click-to-load markers; other iframes are dropped', () => {
   assert.equal(youtubeId('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3'), 'dQw4w9WgXcQ');
   assert.equal(youtubeId('https://youtu.be/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.match(richHtml('<div data-embed="youtube" data-url="https://youtu.be/dQw4w9WgXcQ?t=1m30s"></div>'), /data-start="90"/);
+  assert.match(richHtml('<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?t=75"></iframe>'), /data-start="75"/);
   assert.equal(youtubeId('https://evil.example/watch?v=dQw4w9WgXcQ'), '');
   assert.equal(richHtml('<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?start=42" title="Demo"></iframe>'),
     '<pf-embed data-type="youtube" data-id="dQw4w9WgXcQ" data-title="Demo" data-start="42"></pf-embed>');
@@ -40,6 +42,8 @@ test('videos: Ukis or site files only; autoplay clips are muted, inline and loop
   assert.doesNotMatch(clip, /controls/);
   assert.equal(richHtml('<video src="/media/a.webm"></video>'), '<video src="/media/a.webm" preload="metadata" controls></video>');
   assert.equal(richHtml('<video src="https://evil.example/a.webm"></video>'), '');
+  assert.equal(richHtml('<video><source src="https://evil.example/a.webm"></video>'), '');
+  assert.match(richHtml('<video><source src="/media/a.webm" type="video/webm"></video>'), /<source src="\/media\/a\.webm"/);
 });
 
 test('code blocks are highlighted for both themes from their text, not their markup', async () => {

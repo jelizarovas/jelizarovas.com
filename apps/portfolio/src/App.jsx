@@ -3,6 +3,7 @@ import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { DockNavIcon } from './dock-icons';
 import { GrGithub, GrLinkedin } from 'react-icons/gr';
 import { HiOutlineBugAnt, HiOutlineWrenchScrewdriver } from 'react-icons/hi2';
+import { MdConstruction } from 'react-icons/md';
 import {
   HiOutlineMoon,
   HiOutlineSun,
@@ -174,6 +175,36 @@ function SectionSwitcher({ crumb }) {
         return <li key={label}><Link to={to} onClick={close} aria-current={current && crumb.exact ? 'page' : undefined} className={current ? 'is-current' : undefined}>
           <DockNavIcon name={key || 'home'} /><span>{label}</span>{current && <HiCheck className="crumb-check" aria-hidden="true" />}
         </Link></li>;
+      })}
+    </ul>
+  </>;
+}
+
+// Mobile category picker joined to the search box: the same popover menu as the section
+// switcher (LotPro dropdown look), never the browser's native <select> list.
+function FilterMenu({ label, value, options, onChange }) {
+  const menuId = `filter-menu-${useId().replace(/[^a-z0-9]/gi, '')}`;
+  const menu = useRef(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const element = menu.current;
+    const onToggle = event => setOpen(event.newState === 'open');
+    element?.addEventListener('toggle', onToggle);
+    return () => element?.removeEventListener('toggle', onToggle);
+  }, []);
+  const current = options.find(option => option.id === value) || options[0];
+  const choose = id => { onChange(id); if (menu.current?.matches?.(':popover-open')) menu.current.hidePopover(); };
+  return <>
+    <button type="button" className="project-filter-select" popoverTarget={menuId} aria-controls={menuId} aria-expanded={open} aria-label={`${label}: ${current.label}`}>
+      <span>{current.label} <small>{current.count}</small></span>
+      <HiChevronDown aria-hidden="true" />
+    </button>
+    <ul id={menuId} ref={menu} popover="auto" className="crumb-menu filter-menu" aria-label={label}>
+      {options.map(({ id, label: name, count, icon: Icon }) => {
+        const selected = id === value;
+        return <li key={id}><button type="button" onClick={() => choose(id)} aria-pressed={selected} className={selected ? 'is-current' : undefined}>
+          {Icon && <Icon aria-hidden="true" />}<span>{name}</span><small>{count}</small>{selected && <HiCheck className="crumb-check" aria-hidden="true" />}
+        </button></li>;
       })}
     </ul>
   </>;
@@ -542,6 +573,10 @@ const projectIconImages = {
   'venpro-join': '/images/projects/icons/venpro-join-v1.webp'
 };
 
+// Until Ukis carries an explicit flag, "in active development" is read from the status
+// ("Active private product", "Public early-stage project", …).
+const isInActiveDevelopment = project => /\b(active|early-stage|in development|beta)\b/i.test(project.status || '');
+
 // The project's own icon or favicon: `iconImage` from Ukis (a site-hosted /images/... path)
 // wins, then the favicon above; otherwise the project's visual icon on its colour.
 function ProjectIcon({ project }) {
@@ -710,21 +745,21 @@ export function ProjectsPage() {
                 aria-label="Search projects"
               />
             </label>
-            <span className="project-filter-select">
-              <span aria-hidden="true">{PROJECT_FILTERS.find(item => item.id === filter)?.label} <small>{counts[filter]}</small></span>
-              <HiChevronDown aria-hidden="true" />
-              <select value={filter} onChange={event => setFilter(event.target.value)} aria-label="Project category">
-                {PROJECT_FILTERS.map(item => <option key={item.id} value={item.id}>{item.label} ({counts[item.id]})</option>)}
-              </select>
-            </span>
+            <FilterMenu label="Project category" value={filter} onChange={setFilter}
+              options={PROJECT_FILTERS.map(item => ({ id: item.id, label: item.label, count: counts[item.id] }))} />
           </div>
         </div>
       </div>
     </section>
     <div className="compact-content compact-project-grid">
       {filtered.map(project => {
-        const stack = (project.techStack?.length ? project.techStack : project.language ? [project.language] : []).slice(0, 3);
-        const hasTags = Boolean(project.url || project.repo || stack.length > 0);
+        const favicon = project.iconImage || projectIconImages[project.slug];
+        const building = isInActiveDevelopment(project);
+        // One two-line blurb under the title: what it is, carried straight into the hook.
+        const blurb = [project.tagline, project.shortDescription]
+          .filter((text, index, all) => text && all.indexOf(text) === index)
+          .map(text => text.trim().replace(/[.!?]?$/, match => match || '.'))
+          .join(' ');
         return (
           <article
             key={project.id}
@@ -732,34 +767,38 @@ export function ProjectsPage() {
           >
             <ProjectVisual project={project} />
             <div className="project-card-body min-w-0">
-              <h2>
-                <Link
-                  to="/projects/$projectSlug"
-                  params={{ projectSlug: project.slug }}
-                  className="project-card-link"
-                >
-                  {project.name}
-                </Link>
-              </h2>
-              <p className="compact-project-summary">{project.tagline || project.shortDescription}</p>
-              {hasTags && (
-                <div className="project-tech-row">
+              <div className="project-card-title">
+                {favicon && <img className="project-card-favicon" src={favicon} alt="" loading="lazy" decoding="async" />}
+                <h2>
+                  <Link
+                    to="/projects/$projectSlug"
+                    params={{ projectSlug: project.slug }}
+                    className="project-card-link"
+                  >
+                    {project.name}
+                  </Link>
+                </h2>
+                <span className="project-card-indicators">
                   {project.url && (
-                    <a href={project.url} target="_blank" rel="noreferrer" className="project-tech-chip is-url-chip is-icon-chip" aria-label={`${project.name} website`} title="Website">
+                    <a href={project.url} target="_blank" rel="noreferrer" className="project-card-indicator" aria-label={`${project.name} website`} title="Website">
                       <HiOutlineGlobeAlt aria-hidden="true" />
                     </a>
                   )}
+                  {building && (
+                    <span className="project-card-indicator is-building" role="img" aria-label="In active development" title="In active development">
+                      <MdConstruction aria-hidden="true" />
+                    </span>
+                  )}
                   {project.repo && (
-                    <a href={project.repo} target="_blank" rel="noreferrer" className="project-tech-chip is-source-chip">
+                    <a href={project.repo} target="_blank" rel="noreferrer" className="project-card-indicator" aria-label={`${project.name} source on GitHub`} title="Source">
                       <GrGithub aria-hidden="true" />
-                      <span>Source</span>
                     </a>
                   )}
-                  {stack.map(tech => <span key={tech} className="project-tech-chip">{tech}</span>)}
-                </div>
-              )}
+                  <HiArrowRight className="project-card-arrow" aria-hidden="true" />
+                </span>
+              </div>
+              <p className="compact-project-summary">{blurb}</p>
             </div>
-            <HiArrowRight className="project-card-arrow" aria-hidden="true" />
           </article>
         );
       })}
@@ -937,14 +976,9 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
                   aria-label="Search stories"
                 />
               </label>
-              <span className="project-filter-select">
-                <span aria-hidden="true">{search.category === 'all' ? 'All' : STORY_CATEGORIES.find(category => category.id === search.category)?.label} <small>{categoryCounts[search.category] ?? 0}</small></span>
-                <HiChevronDown aria-hidden="true" />
-                <select value={search.category} onChange={event => updateSearch({ category: event.target.value })} aria-label="Story category">
-                  <option value="all">All ({categoryCounts.all})</option>
-                  {STORY_CATEGORIES.filter(category => categoryCounts[category.id] > 0).map(category => <option key={category.id} value={category.id}>{category.label} ({categoryCounts[category.id]})</option>)}
-                </select>
-              </span>
+              <FilterMenu label="Story category" value={search.category} onChange={category => updateSearch({ category })}
+                options={[{ id: 'all', label: 'All', count: categoryCounts.all },
+                  ...STORY_CATEGORIES.filter(category => categoryCounts[category.id] > 0).map(category => ({ id: category.id, label: category.label, count: categoryCounts[category.id], icon: storyCategoryIcons[category.id] }))]} />
             </div>
           </div>
         </div>

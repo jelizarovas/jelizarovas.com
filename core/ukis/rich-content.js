@@ -40,9 +40,22 @@ export function youtubeId(value) {
   }
 }
 
+// "90", "90s" or "1h2m30s" (YouTube's ?t= forms) as whole seconds.
 function startSeconds(value) {
-  const seconds = Math.floor(Number(String(value || '').replace(/s$/, '')));
-  return Number.isFinite(seconds) && seconds > 0 && seconds < 86400 ? String(seconds) : '';
+  const text = String(value || '').trim().toLowerCase();
+  const parts = text.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+  if (!text || !parts) return '';
+  const seconds = (Number(parts[1]) || 0) * 3600 + (Number(parts[2]) || 0) * 60 + (Number(parts[3]) || 0);
+  return seconds > 0 && seconds < 86400 ? String(seconds) : '';
+}
+
+function startFromUrl(value) {
+  try {
+    const params = new URL(value).searchParams;
+    return startSeconds(params.get('start') || params.get('t'));
+  } catch {
+    return '';
+  }
 }
 
 // One canonical marker, attributes in a fixed order, so the site can split on it.
@@ -58,7 +71,8 @@ function embedFromDiv(tagName, attribs) {
   // Authors write <div data-embed="youtube" data-id="…" | data-url="…" data-title="…" data-start="…" data-poster="…">.
   if (attribs['data-embed'] === 'youtube') {
     const id = youtubeId(attribs['data-id'] || attribs['data-url']);
-    if (id) return youtubeMarker({ id, title: attribs['data-title'], start: startSeconds(attribs['data-start']), poster: attribs['data-poster'] });
+    const start = startSeconds(attribs['data-start']) || startFromUrl(attribs['data-url']);
+    if (id) return youtubeMarker({ id, title: attribs['data-title'], start, poster: attribs['data-poster'] });
   }
   return { tagName, attribs: {} }; // a plain div: unwrapped below (div is not allowed), children kept
 }
@@ -67,9 +81,7 @@ function embedFromIframe(tagName, attribs) {
   // A pasted YouTube embed becomes the click-to-load marker; any other iframe is dropped.
   const id = youtubeId(attribs.src);
   if (!id) return { tagName, attribs: {} }; // not allowed, and a non-text tag: dropped with its content
-  let start = '';
-  try { start = startSeconds(new URL(attribs.src).searchParams.get('start')); } catch {}
-  return youtubeMarker({ id, title: attribs.title, start });
+  return youtubeMarker({ id, title: attribs.title, start: startFromUrl(attribs.src) });
 }
 
 // Layout styles only, matching what the LotPro wiki editor (serializeWikiToHtml) writes.
@@ -146,7 +158,8 @@ const SANITIZE = {
 export function richHtml(value) {
   if (value == null || value === '') return '';
   if (typeof value !== 'string' || value.length > 200000) throw new Error('Invalid portfolio rich content.');
-  return sanitizeHtml(value, SANITIZE);
+  // A video whose only sources were removed would render as an empty player: drop it.
+  return sanitizeHtml(value, SANITIZE).replace(/<video(?![^>]*\ssrc=)[^>]*>\s*<\/video>/g, '');
 }
 
 // ---- Build-time code highlighting -------------------------------------------------
