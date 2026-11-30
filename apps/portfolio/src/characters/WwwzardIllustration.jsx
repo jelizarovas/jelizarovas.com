@@ -15,7 +15,7 @@ export default function WwwzardIllustration({compact=false}){
     const [{mountIllustration},{default:scene}]=await Promise.all([import('@posecraft/runtime'),import('./wwwzard.scene.json')]);
     const motionLayerSolver=(await import('@posecraft/runtime/features')).applyMotionLayers;
     if(canceled)return;
-    player.current=mountIllustration(element,scene,{motionLayerSolver,label:'Wwwzard working at his laptop',reducedMotion:'system',hostMotion:false,onEvent:handleThemeEvent,onError:()=>{setReady(false);unregister();player.current?.dispose();player.current=null;}});
+    player.current=mountIllustration(element,scene,{motionLayerSolver,stepRate:240,label:'Wwwzard working at his laptop',reducedMotion:'system',hostMotion:false,onEvent:handleThemeEvent,onError:()=>{setReady(false);unregister();player.current?.dispose();player.current=null;}});
     unregister=registerIllustration(element,player.current,scene);
     setReady(true);
    }catch{if(!canceled)setReady(false);}

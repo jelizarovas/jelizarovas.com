@@ -35,7 +35,7 @@ export default function PortfolioCharacter({scene,activity,variant='section'}){
         if(canceled)return;
         const features={...(document.motionLayers?.length?{motionLayerSolver:(await import('@posecraft/runtime/features')).applyMotionLayers}:{}),...(scene==='contact'?{actorBehaviorFactory:ActorBehaviorRuntime}:{})};
         if(canceled)return;
-        player.current=mountIllustration(element,document,{...features,label:`Wwwzard ${scene} illustration`,reducedMotion:'system',hostMotion:false,onEvent:handleThemeEvent,onError:fail});
+        player.current=mountIllustration(element,document,{...features,stepRate:240,label:`Wwwzard ${scene} illustration`,reducedMotion:'system',hostMotion:false,onEvent:handleThemeEvent,onError:fail});
         element.querySelector('svg')?.setAttribute('preserveAspectRatio','xMidYMid meet');
         if(scene==='contact'&&intent.current){player.current.dispatch(intent.current);sent.current=intent.current;}
         unregister=registerIllustration(element,player.current,document);
