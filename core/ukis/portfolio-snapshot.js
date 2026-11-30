@@ -1,4 +1,4 @@
-import sanitizeHtml from 'sanitize-html';
+import { richHtml } from './rich-content.js';
 
 const text = value => {
   if (value == null) return '';
@@ -18,6 +18,11 @@ function link(value, local = false) {
   if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Portfolio links must use HTTPS.');
   return url.href;
 }
+// Site-hosted images only (`/images/...`): the built site never loads third-party images.
+const localImage = value => {
+  const path = link(value, true);
+  return path.startsWith('/') ? path : '';
+};
 const metric = row => row ? fields(row, 'type value nature context') : null;
 function uniqueRoutes(rows) {
   const slugs = new Set(), ids = new Set();
@@ -43,10 +48,12 @@ export function normalizeSite(site) {
       ...fields(row, 'id slug name tagline shortDescription role status visualKey createdAt updatedAt language'),
       visibility: row.visibility === 'private' ? 'private' : 'public',
       inventoryOnly: row.inventoryOnly === true,
+      iconImage: localImage(row.iconImage),
       url: link(row.url), repo: row.visibility === 'private' ? null : link(row.repo),
       techStack: list(row.techStack || [], text, 50),
       caseStudy: row.caseStudy ? {
         ...fields(row.caseStudy, 'summary problem solution'),
+        contentHtml: richHtml(row.caseStudy.contentHtml),
         highlights: list(row.caseStudy.highlights || [], text, 50),
         architecture: list(row.caseStudy.architecture || [], text, 50),
       } : null,
@@ -56,10 +63,7 @@ export function normalizeSite(site) {
       ...fields(row, 'id relatedProjectId slug title summary category publishedAt updatedAt'),
       readingMinutes: Math.max(1, Math.min(120, Number(row.readingMinutes) || 1)),
       coverImage: link(row.coverImage, true),
-      contentHtml: sanitizeHtml(text(row.contentHtml), {
-        allowedTags: ['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'strong', 'em', 'a', 'blockquote', 'br', 'code', 'pre', 'hr'],
-        allowedAttributes: { a: ['href', 'title'] }, allowedSchemes: ['https'], allowProtocolRelative: false,
-      }),
+      contentHtml: richHtml(text(row.contentHtml)),
       sourceLinks: list(row.sourceLinks || [], source => ({ label: text(source.label), url: link(source.url) }), 30),
     }))),
     proof: list(site.proof || [], row => ({ ...fields(row, 'id title'), metric: metric(row.metric) })),

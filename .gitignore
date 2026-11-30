@@ -23,6 +23,10 @@ apps/*/build
 # synced private contact details (merged at build time, never committed)
 apps/portfolio/src/api/*.local.json
 
+# Ukis-hosted images and videos, downloaded by sync:portfolio at build time
+apps/portfolio/public/media/
+apps/portfolio/public/media.tmp/
+
 # logs
 npm-debug.log*
 yarn-debug.log*

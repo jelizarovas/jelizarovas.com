@@ -23,6 +23,7 @@
     "apps/portfolio"
   ],
   "devDependencies": {
-    "sanitize-html": "^2.18.1"
+    "sanitize-html": "^2.18.1",
+    "shiki": "^4.6.0"
   }
 }

@@ -27,10 +27,12 @@ Generators usually output large PNGs (1024px or more, often over 1 MB). Never co
 | Story cover (`images/stories/`) | 480×480 | WebP, quality ~80 | ≤ 60 KB |
 | Project cover (`images/projects/`) | 540×720 | WebP, quality ~78 | ≤ 60 KB |
 | Dock / menu icons (`images/dock/`) | 128×128 | WebP, quality ~88 | ≤ 10 KB |
+| Project icons / favicons (`images/projects/icons/`) | 128×128 | WebP (or SVG), quality ~88 | ≤ 10 KB |
 
 - **WebP only.** Keep the alpha channel when the source has transparency. Do not add PNG or JPEG files; SVG is fine for vector art.
 - **Size for display.** Size each image for about 2–3× its largest displayed CSS size, not the generator's output size. Covers display at about 160–250 CSS px.
 - **Example conversion** (Pillow is installed): `python -c "from PIL import Image; im=Image.open('in.png'); im.thumbnail((480,480), Image.LANCZOS); im.save('out.webp','WEBP',quality=80,method=6)"`
 - **Version filenames** (`-v1`, `-v2`) and delete superseded versions in the same commit. Only files referenced from `src/`, `core/` or the Ukis snapshot should ship.
 - **Wwwzard placeholders are not images.** Each character box first shows its scene's first-frame poster: an inline SVG in `apps/portfolio/src/characters/posters/` exported by Posecraft. After editing any `*.scene.json`, run `npm --prefix apps/portfolio run posters` (it needs the Posecraft repo at `../posecraft` or `POSECRAFT_DIR`). `core/deploy/character-posters.test.js` fails if a poster is stale. Do not add character still images.
+- **Project icons come from Ukis too.** Set a project's `iconImage` in Ukis Career to a site-hosted `/images/projects/icons/<slug>-v1.webp`. The importer drops external URLs, so download a favicon and convert it first.
 - **Cover paths come from Ukis.** A story or project `coverImage` path is set in Ukis Career. When adding or renaming a cover, update its Ukis record to the new `/images/...webp` path, then run `npm run sync:portfolio`.

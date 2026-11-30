@@ -2,6 +2,7 @@ import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, us
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { DockNavIcon } from './dock-icons';
 import { GrGithub, GrLinkedin } from 'react-icons/gr';
+import { HiOutlineBugAnt, HiOutlineWrenchScrewdriver } from 'react-icons/hi2';
 import {
   HiOutlineMoon,
   HiOutlineSun,
@@ -23,6 +24,7 @@ import {
   HiOutlinePhone,
   HiOutlinePencilAlt,
   HiOutlineClock,
+  HiOutlineCalendar,
   HiOutlineCode,
   HiOutlineDuplicate,
   HiOutlineDesktopComputer,
@@ -31,6 +33,10 @@ import {
   HiOutlineLightningBolt,
   HiOutlineMicrophone,
   HiOutlineSearch,
+  HiOutlineSparkles,
+  HiOutlineLightBulb,
+  HiOutlinePuzzle,
+  HiOutlineAcademicCap,
   HiOutlineTag,
   HiOutlineTruck,
   HiOutlineUser,
@@ -42,6 +48,7 @@ import {getTheme, subscribeTheme, toggleTheme} from './theme';
 import ContactScene from './ContactScene';
 import CharacterArt from './characters/CharacterArt';
 import WwwzardIllustration from './characters/WwwzardIllustration';
+import RichContent from './content/RichContent';
 import { contactActivity, contactCompletion } from './characters/usage';
 import './contact-studio.css';
 import RouteMotion from './motion/RouteMotion';
@@ -518,6 +525,33 @@ function ProjectVisual({ project, large = false }) {
   </div>;
 }
 
+// Favicons taken from each project's own website or repository (128px WebP, or the original SVG).
+const projectIconImages = {
+  'coles-handyman': '/images/projects/icons/coles-handyman-v1.webp',
+  formhassle: '/images/projects/icons/formhassle-v1.webp',
+  'hair-by-margo': '/images/projects/icons/hair-by-margo-v1.webp',
+  'kids-games': '/images/projects/icons/kids-games-v1.svg',
+  'leaf-autos': '/images/projects/icons/leaf-autos-v1.webp',
+  'legacy-portfolio': '/images/projects/icons/legacy-portfolio-v1.webp',
+  lotpro: '/images/projects/icons/lotpro-v1.webp',
+  'niemen-glass': '/images/projects/icons/niemen-glass-v1.webp',
+  rao: '/images/projects/icons/rao-v1.webp',
+  swivel: '/images/projects/icons/swivel-v1.svg',
+  ukis: '/images/projects/icons/ukis-v1.webp',
+  venpro: '/images/projects/icons/venpro-v1.webp',
+  'venpro-join': '/images/projects/icons/venpro-join-v1.webp'
+};
+
+// The project's own icon or favicon: `iconImage` from Ukis (a site-hosted /images/... path)
+// wins, then the favicon above; otherwise the project's visual icon on its colour.
+function ProjectIcon({ project }) {
+  const Icon = projectVisualIcons[project.visualKey] || HiOutlineLightningBolt;
+  const image = project.iconImage || projectIconImages[project.slug];
+  return <span className={`project-icon${image ? ' has-image' : ''}`} style={{ '--project-color': projectVisualColors[project.visualKey] || '#7c3aed' }} aria-hidden="true">
+    {image ? <img src={image} alt="" decoding="async" /> : <Icon />}
+  </span>;
+}
+
 const storyCategoryColors = {
   features: '#7c3aed',
   ideas: '#d97706',
@@ -526,6 +560,27 @@ const storyCategoryColors = {
   tooling: '#2563eb',
   insights: '#db2777'
 };
+
+const storyCategoryIcons = {
+  features: HiOutlineSparkles,
+  ideas: HiOutlineLightBulb,
+  solutions: HiOutlinePuzzle,
+  fixes: HiOutlineBugAnt,
+  tooling: HiOutlineWrenchScrewdriver,
+  insights: HiOutlineAcademicCap
+};
+
+// Cards show the icon alone (label for screen readers and on hover); the story page adds the label.
+function StoryCategoryChip({ category, label, withLabel = false }) {
+  const Icon = storyCategoryIcons[category] || HiOutlineBookOpen;
+  return <span
+    className={`project-tech-chip story-cat-chip is-${category}${withLabel ? '' : ' is-icon-chip'}`}
+    {...(withLabel ? {} : { role: 'img', 'aria-label': label, title: label })}
+  >
+    <Icon aria-hidden="true" />
+    {withLabel && <span>{label}</span>}
+  </span>;
+}
 
 const storyArtFocus = {
   'moving-phone-pairing-behind-https': { y: '-52%' },
@@ -728,22 +783,29 @@ export function ProjectsPage() {
 }
 
 export function ProjectCaseStudyPage({ project }) {
-  const currentIndex = portfolio.projects.findIndex(candidate => candidate.id === project.id);
-  const nextProject = portfolio.projects[(currentIndex + 1) % portfolio.projects.length];
   const caseStudy = project.caseStudy || {};
   return <main className="case-study-page mx-auto w-full max-w-6xl flex-1">
     <section className="case-hero">
       <ProjectVisual project={project} large />
-      <div><span>{project.status}</span><h1>{project.name}</h1><p>{project.shortDescription}</p><div className="case-links">{project.url && <a href={project.url} target="_blank" rel="noreferrer"><HiOutlineExternalLink /><span>Open project</span></a>}{project.repo && <a href={project.repo} target="_blank" rel="noreferrer"><GrGithub /><span>Source</span></a>}</div></div>
+      <div className="case-hero-copy min-w-0">
+        <div className="case-hero-title"><ProjectIcon project={project} /><h1>{project.name}</h1></div>
+        {project.shortDescription && <p className="case-hero-deck">{project.shortDescription}</p>}
+        <div className="case-hero-meta">
+          {project.status && <span className="project-tech-chip"><HiOutlineLightningBolt aria-hidden="true" /><span>{project.status}</span></span>}
+          {project.updatedAt && <span className="project-tech-chip"><HiOutlineCalendar aria-hidden="true" /><time dateTime={project.updatedAt}>{new Date(`${project.updatedAt}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</time></span>}
+          {project.url && <a href={project.url} target="_blank" rel="noreferrer" className="project-tech-chip"><HiOutlineGlobeAlt aria-hidden="true" /><span>Website</span><HiOutlineExternalLink aria-hidden="true" /></a>}
+          {project.repo && <a href={project.repo} target="_blank" rel="noreferrer" className="project-tech-chip is-source-chip"><GrGithub aria-hidden="true" /><span>Source</span><HiOutlineExternalLink aria-hidden="true" /></a>}
+        </div>
+      </div>
     </section>
     <article className="case-study-content">
       <section><h2>The problem</h2><p>{caseStudy.problem || caseStudy.summary}</p></section>
       <section><h2>What I built</h2><p>{caseStudy.solution || caseStudy.summary}</p></section>
       {caseStudy.highlights?.length > 0 && <section className="case-wide"><h2>What it handles</h2><ul>{caseStudy.highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul></section>}
+      {caseStudy.contentHtml && <section className="case-wide case-body"><RichContent className="story-content-html" html={caseStudy.contentHtml} /></section>}
       {project.proof && <section className="case-result case-wide"><h2>Result</h2><strong>{project.proof.metric.value}</strong><p>{project.proof.description}</p></section>}
       <section className="case-facts case-wide"><h2>Project details</h2><dl><div><dt>Role</dt><dd>{project.role}</dd></div><div><dt>Access</dt><dd>{project.visibility === 'private' ? 'Private source' : 'Public source'}</dd></div><div><dt>Built with</dt><dd>{project.techStack?.join(', ') || project.language || 'Web'}</dd></div>{project.updatedAt && <div><dt>Last reviewed work</dt><dd>{new Date(`${project.updatedAt}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</dd></div>}</dl></section>
     </article>
-    <Link to="/projects/$projectSlug" params={{ projectSlug: nextProject.slug }} className="next-case"><span>Next case study</span><strong>{nextProject.name}</strong><HiArrowRight /></Link>
   </main>;
 }
 
@@ -908,15 +970,15 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
               </h2>
               <p className="compact-project-summary">{story.summary}</p>
               <div className="project-tech-row">
+                <StoryCategoryChip category={story.category} label={categoryLabel} />
+                {formattedDate && <span className="project-tech-chip">{formattedDate}</span>}
+                {story.readingMinutes && <span className="project-tech-chip">{story.readingMinutes} min</span>}
                 {primarySource && (
                   <a href={primarySource.url} target="_blank" rel="noreferrer" className="project-tech-chip is-source-chip">
                     <GrGithub aria-hidden="true" />
                     <span>Source</span>
                   </a>
                 )}
-                <span className={`project-tech-chip story-cat-chip is-${story.category}`}>{categoryLabel}</span>
-                {formattedDate && <span className="project-tech-chip">{formattedDate}</span>}
-                {story.readingMinutes && <span className="project-tech-chip">{story.readingMinutes} min</span>}
               </div>
             </div>
             <HiArrowRight className="project-card-arrow" aria-hidden="true" />
@@ -948,12 +1010,21 @@ export function StoryPage({ story }) {
   return <main className="story-page mx-auto w-full max-w-6xl flex-1">
     <section className="story-hero">
       <StoryVisual story={story} />
-      <div><p className="story-kicker">{category?.label || story.category}</p><h1>{story.title}</h1><div className="story-byline"><time dateTime={story.publishedAt}>{formatStoryDate(story.publishedAt)}</time><span>{story.readingMinutes || 4} min read</span></div></div>
+      <div className="story-hero-copy min-w-0">
+        <h1>{story.title}</h1>
+        <div className="story-hero-meta">
+          <StoryCategoryChip category={story.category} label={category?.label || story.category} withLabel />
+          <span className="project-tech-chip"><HiOutlineCalendar aria-hidden="true" /><time dateTime={story.publishedAt}>{formatStoryDate(story.publishedAt)}</time></span>
+          <span className="project-tech-chip"><HiOutlineClock aria-hidden="true" /><span>{story.readingMinutes || 4} min read</span></span>
+          {story.sourceLinks?.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="project-tech-chip is-source-chip">
+            <GrGithub aria-hidden="true" /><span>{source.label || 'Source'}</span><HiOutlineExternalLink aria-hidden="true" />
+          </a>)}
+        </div>
+      </div>
     </section>
     <article className="story-article">
       <p className="story-deck">{story.summary}</p>
-      <div className="story-content-html" dangerouslySetInnerHTML={{ __html: story.contentHtml }} />
-      {story.sourceLinks?.length > 0 && <footer className="story-sources"><strong>Source</strong>{story.sourceLinks.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer"><GrGithub />{source.label}<HiOutlineExternalLink /></a>)}</footer>}
+      <RichContent className="story-content-html" html={story.contentHtml} />
       <Link to="/stories" className="story-end-link"><HiArrowLeft />Back to all stories</Link>
     </article>
   </main>;

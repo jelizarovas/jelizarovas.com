@@ -57,6 +57,7 @@
       "language": "",
       "visibility": "private",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "https://lotpro.app/",
       "repo": null,
       "techStack": [
@@ -71,6 +72,7 @@
         "summary": "LotPro shows dealership staff and outside vendors what each car needs, where it is, and who has the next step.",
         "problem": "At a dealership, a car can move between sales, service, detail, photography, and outside vendors before it is ready. Those handoffs often live in texts, paper tags, and somebody's spreadsheet. Finding a car or getting a straight answer can take longer than the work itself.",
         "solution": "I built LotPro so everyone works from the same vehicle record. Staff can find the car, assign work, check its status, and see what is holding it up without chasing three people for an update.",
+        "contentHtml": "",
         "highlights": [
           "Tracks the car, its open work, the vendor, and the invoice together",
           "Gives each dealership and vendor its own private workspace",
@@ -107,6 +109,7 @@
       "language": "",
       "visibility": "private",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "https://venpro.app/",
       "repo": null,
       "techStack": [
@@ -120,6 +123,7 @@
         "summary": "VenPro lets automotive vendors run the day from their phones, then turn completed jobs into invoices without retyping the work.",
         "problem": "Field vendors spend the day moving between dealerships. Requests arrive by text or phone, job details get written down twice, and invoicing waits until everyone is back at a computer. Small gaps turn into missed work and late bills.",
         "solution": "I built VenPro around the way a field crew actually works. The office dispatches a job, the technician updates it from a phone, and the finished work is already there when it is time to invoice.",
+        "contentHtml": "",
         "highlights": [
           "Moves a job from dispatch to invoice without entering it twice",
           "Works on a phone for technicians who rarely sit at a desk",
@@ -156,6 +160,7 @@
       "language": "C#",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "https://jelizarovas.github.io/swivel/",
       "repo": "https://github.com/jelizarovas/swivel",
       "techStack": [
@@ -168,6 +173,7 @@
         "summary": "A small Windows utility and interactive demo for rotating a supported display from a control beside its fingerprint reader.",
         "problem": "The physical display can rotate while Windows keeps the old orientation, forcing a trip through Display Settings.",
         "solution": "Swivel keeps physical turning and desktop orientation separate, then gives the user a direct rotation control.",
+        "contentHtml": "",
         "highlights": [
           "Windows desktop utility",
           "Responsive interactive demo",
@@ -196,6 +202,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "https://career.jelizarovas.com/",
       "repo": null,
       "techStack": [
@@ -209,6 +216,7 @@
         "summary": "A local-first workspace for career evidence, job research, tailored materials, pipeline tracking, and private résumé delivery.",
         "problem": "Job research, tailored documents, follow-ups, and interview notes become disconnected files that are hard to recover during a call.",
         "solution": "Career OS keeps one canonical evidence base and projects it into the portfolio, résumé, dashboard, and application dossiers.",
+        "contentHtml": "",
         "highlights": [
           "Canonical career data",
           "ATS tailoring and PDF generation",
@@ -238,6 +246,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -250,6 +259,7 @@
         "summary": "A Chrome extension that brings phone, workspace, inventory, and follow-up tools into supported dealership CRM screens.",
         "problem": "Sales work stalls when staff must keep switching between the CRM, inventory tools, templates, and phone controls.",
         "solution": "The companion reads the active lead and vehicle context, then opens the right LotPro tools in a side panel or movable window.",
+        "contentHtml": "",
         "highlights": [
           "DriveCentric and AutoHub adapters",
           "Active-lead context binding",
@@ -278,6 +288,7 @@
       "language": "Kotlin",
       "visibility": "private",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -290,6 +301,7 @@
         "summary": "An Android companion dialer that pairs with LotPro so the browser can place and control calls while the phone keeps the cellular connection.",
         "problem": "A browser-based dealership workflow still needs a real phone for carrier calls, voicemail, and lock-screen call controls.",
         "solution": "LP Phone uses explicit pairing and an Android dialer surface while LotPro handles the desktop workflow.",
+        "contentHtml": "",
         "highlights": [
           "HTTPS pairing tickets",
           "Voicemail playback and transcripts",
@@ -318,6 +330,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -330,6 +343,7 @@
         "summary": "A private operating workspace for dealership follow-up rules, CRM procedures, agent skills, and safe handling of customer context.",
         "problem": "Follow-up quality drops when rules, working notes, and browser procedures live in separate places.",
         "solution": "The workspace keeps the operating rules and runnable agent procedures together while explicitly scrubbing personal information.",
+        "contentHtml": "",
         "highlights": [
           "Procedure-driven CRM work",
           "PII scrubbing rules",
@@ -358,6 +372,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "https://join.venpro.app/",
       "repo": null,
       "techStack": [
@@ -370,6 +385,7 @@
         "summary": "A separate public sales and signup site that hands account creation to VenPro without collecting person data itself.",
         "problem": "The product needs a public explanation and signup path without widening the application security boundary.",
         "solution": "A small isolated Hosting site explains the product, then hands signup to the authenticated VenPro application.",
+        "contentHtml": "",
         "highlights": [
           "Separate Firebase Hosting site",
           "No person-data persistence",
@@ -398,6 +414,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": "https://github.com/jelizarovas/Flying-Couch-Moving-Admin",
       "techStack": [
@@ -409,6 +426,7 @@
         "summary": "An early full-stack administration application for moving estimates, address lookup, and office work.",
         "problem": "Moving estimates combine customer details, addresses, inventory, and pricing that are awkward to manage on paper.",
         "solution": "The application introduced dedicated estimate and administration routes around the company workflow.",
+        "contentHtml": "",
         "highlights": [
           "Estimate intake",
           "Address autocomplete",
@@ -436,6 +454,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -447,6 +466,7 @@
         "summary": "A React and Firebase administration application with calendar, notification, settings, and bulk-edit workflows.",
         "problem": "Operational administration becomes slow when schedules, notifications, settings, and bulk changes do not share a workspace.",
         "solution": "Ūkis puts the recurring administration tools into one compact application.",
+        "contentHtml": "",
         "highlights": [
           "Calendar and timezone repairs",
           "Notifications widget",
@@ -474,6 +494,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -486,6 +507,7 @@
         "summary": "A local React and Node application for live transcription, speaker diarization, and vocabulary management without cloud accounts.",
         "problem": "Call notes are useful, but sending recordings to another service creates privacy and retention concerns.",
         "solution": "The application runs transcription locally, stores transcripts in the browser, and lets the user teach the recognizer domain vocabulary.",
+        "contentHtml": "",
         "highlights": [
           "Live transcription",
           "Speaker diarization path",
@@ -514,6 +536,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -526,6 +549,7 @@
         "summary": "A React and Firebase application with a public flow, administration tools, permissions, and push notifications.",
         "problem": "A request that begins on a public page still needs a clean handoff into an internal lead and notification workflow.",
         "solution": "KeysPlease connects the public request path to an authenticated administration surface and notification process.",
+        "contentHtml": "",
         "highlights": [
           "Draft-to-lead flow",
           "Admin permissions",
@@ -554,6 +578,7 @@
       "language": "PowerShell",
       "visibility": "private",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -565,6 +590,7 @@
         "summary": "A small private repository for rebuilding a Windows development environment, including the move to NVM for Windows.",
         "problem": "Recreating a development machine from memory wastes time and produces a slightly different setup each time.",
         "solution": "The repository turns setup decisions into a repeatable checklist and configuration record.",
+        "contentHtml": "",
         "highlights": [
           "Windows environment notes",
           "NVM for Windows migration"
@@ -591,6 +617,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -603,6 +630,7 @@
         "summary": "The predecessor to the current LotPro platform, including quotes, product adjustments, vehicle cards, dark mode, and isolated PDF generation.",
         "problem": "The original dealership tool accumulated product and document workflows before the newer modular architecture existed.",
         "solution": "This repository records the working product path that later informed the current LotPro boundary and module design.",
+        "contentHtml": "",
         "highlights": [
           "Quote and product workflows",
           "Vehicle cards and dark mode",
@@ -631,6 +659,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "https://coleshandyman.com/",
       "repo": "https://github.com/jelizarovas/coleshandyman.com",
       "techStack": [
@@ -643,6 +672,7 @@
         "summary": "A React site for a handyman business with services, contact, and emergency-response information.",
         "problem": "A service business needs customers to understand what it handles and make contact quickly from a phone.",
         "solution": "The site puts services and contact actions into a responsive, direct public experience.",
+        "contentHtml": "",
         "highlights": [
           "Responsive hero and navigation",
           "Service sections",
@@ -671,6 +701,7 @@
       "language": "HTML",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": "https://github.com/jelizarovas/nwautosupreme",
       "techStack": [
@@ -681,6 +712,7 @@
         "summary": "A small HTML repository for the NW Auto Supreme web presence.",
         "problem": "The repository began as a minimal public-facing automotive site.",
         "solution": "The current snapshot establishes the core page files and a base for later inventory or contact work.",
+        "contentHtml": "",
         "highlights": [
           "Static HTML foundation"
         ],
@@ -705,6 +737,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": "https://github.com/jelizarovas/bulk-recalls",
       "techStack": [
@@ -717,6 +750,7 @@
         "summary": "A resizable Chrome extension panel that steps through VINs on the SaferCar lookup page and keeps progress locally.",
         "problem": "Checking recalls one VIN at a time turns a routine inventory check into repetitive copy, paste, wait, and record work.",
         "solution": "The extension keeps the VIN list beside the lookup page, enters each VIN, parses the result, and advances through selected items.",
+        "contentHtml": "",
         "highlights": [
           "Looping and multi-select",
           "VIN entry and result parsing",
@@ -745,6 +779,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "https://jelizarovas.github.io/kids-games/",
       "repo": "https://github.com/jelizarovas/kids-games",
       "techStack": [
@@ -756,6 +791,7 @@
         "summary": "A touch helper that prevents accidental zooms, right-clicks, and exits while a young child plays educational browser games.",
         "problem": "Toddler input is imprecise, and browser gestures can eject a child from the game faster than they can recover.",
         "solution": "The helper creates a more forgiving touch surface around existing educational games.",
+        "contentHtml": "",
         "highlights": [
           "Blocks accidental gestures",
           "Built for PBS Kids games",
@@ -783,6 +819,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "https://jelizarovas.github.io/HondaAccessory/",
       "repo": "https://github.com/jelizarovas/HondaAccessory",
       "techStack": [
@@ -794,6 +831,7 @@
         "summary": "A browser tool for choosing a Honda trim, exterior color, and accessory configuration from editable product data.",
         "problem": "Accessory pricing and fitment are hard to explain when the answer depends on trim and color combinations.",
         "solution": "The application encodes the combinations into a direct selection flow with an editable data source.",
+        "contentHtml": "",
         "highlights": [
           "Trim and color selection",
           "Editable JSON product data",
@@ -821,6 +859,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": "https://github.com/jelizarovas/rao",
       "techStack": [
@@ -832,6 +871,7 @@
         "summary": "A browser prototype that explored scanning inventory and working with the Keyper asset API.",
         "problem": "Physical key and inventory workflows need a faster bridge between an asset in front of the user and its record.",
         "solution": "The prototype tested inventory scanning, settings, and API-backed asset lookup.",
+        "contentHtml": "",
         "highlights": [
           "Inventory scanning",
           "Keyper API research",
@@ -859,6 +899,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "https://jelizarovas.github.io/portfolio/",
       "repo": "https://github.com/jelizarovas/portfolio",
       "techStack": [
@@ -870,6 +911,7 @@
         "summary": "The previous portfolio site and the first home of the isometric wizard, project menu, and project links.",
         "problem": "Early project work needed a single public home that felt personal instead of reading like a résumé dump.",
         "solution": "The portfolio paired a compact project menu with the isometric wizard that still anchors the current site.",
+        "contentHtml": "",
         "highlights": [
           "Project routes and menu",
           "Original wizard identity",
@@ -897,6 +939,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": "https://github.com/jelizarovas/drivecentric_chrome_ext",
       "techStack": [
@@ -907,6 +950,7 @@
         "summary": "A Chrome extension created to automate repetitive DriveCentric tasks from inside the CRM page.",
         "problem": "Repeated CRM steps consume time because the browser has the context but the workflow still requires manual copying and navigation.",
         "solution": "The extension adds focused automation at the page where the work happens.",
+        "contentHtml": "",
         "highlights": [
           "CRM page integration",
           "Chrome extension delivery",
@@ -933,6 +977,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": "https://github.com/jelizarovas/autofunds-inventory-scrape",
       "techStack": [
@@ -944,6 +989,7 @@
         "summary": "A Puppeteer script that reads public AutoFunds dealer inventory and writes a local inventory JSON file.",
         "problem": "Public inventory pages expose useful data visually but do not always provide a straightforward export.",
         "solution": "The script automates the browser, extracts the inventory, and produces a file other tools can consume.",
+        "contentHtml": "",
         "highlights": [
           "Puppeteer browser automation",
           "JSON inventory export"
@@ -970,6 +1016,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "https://leafautospublic.web.app/",
       "repo": "https://github.com/jelizarovas/leafautos.com",
       "techStack": [
@@ -981,6 +1028,7 @@
         "summary": "A public dealership-style site with vehicle media, history, contact actions, and responsive image work.",
         "problem": "A small automotive business needed a fast public site that could present vehicles cleanly on phones and desktops.",
         "solution": "The site focused on responsive inventory media, direct contact, and useful vehicle context.",
+        "contentHtml": "",
         "highlights": [
           "Responsive thumbnails and gallery",
           "Vehicle history panel",
@@ -1008,6 +1056,7 @@
       "language": "HTML",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "https://jelizarovas.github.io/how-long-can-i-chill/",
       "repo": "https://github.com/jelizarovas/how-long-can-i-chill",
       "techStack": [
@@ -1019,6 +1068,7 @@
         "summary": "A lightweight queue concept that let incoming students leave a long contract-signing line without losing their place.",
         "problem": "University contract signing could mean a two-to-four-hour line, and students were reluctant to leave even when activities were nearby.",
         "solution": "Visitors take a ticket, watch the current number and estimated wait online, and return when their turn is close.",
+        "contentHtml": "",
         "highlights": [
           "Public queue status",
           "Approximate wait time",
@@ -1046,6 +1096,7 @@
       "language": "HTML",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "https://jelizarovas.github.io/niemenglass.com",
       "repo": "https://github.com/jelizarovas/niemenglass.com",
       "techStack": [
@@ -1057,6 +1108,7 @@
         "summary": "A careful responsive update of an existing glass-company website without changing its recognizable structure.",
         "problem": "The original site needed to work on modern screens without a wholesale redesign that erased the business identity.",
         "solution": "The repository modernized responsiveness and assets while keeping the original information architecture recognizable.",
+        "contentHtml": "",
         "highlights": [
           "Responsive retrofit",
           "SVG header conversion",
@@ -1084,6 +1136,7 @@
       "language": "HTML",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": "https://github.com/jelizarovas/HairByMargo.Com",
       "techStack": [
@@ -1096,6 +1149,7 @@
         "summary": "A responsive salon site with galleries, business hours, reviews, and image-processing tooling.",
         "problem": "A local salon needed current business information and strong visual work without shipping oversized images.",
         "solution": "The site pairs a straightforward public experience with a build step that modernizes the image set.",
+        "contentHtml": "",
         "highlights": [
           "Gallery and business information",
           "Scroll-to-top interaction",
@@ -1124,6 +1178,7 @@
       "language": "",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": "https://github.com/jelizarovas/WeightTicket",
       "techStack": [
@@ -1133,6 +1188,7 @@
         "summary": "An early repository for replacing paper truck weight tickets with a digital workflow.",
         "problem": "Paper weight tickets are hard to search, share, and reconcile after the truck leaves the scale.",
         "solution": "The project started a digital platform model for capturing and retrieving weight tickets.",
+        "contentHtml": "",
         "highlights": [
           "Digital ticket concept",
           "Truck workflow focus"
@@ -1157,6 +1213,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": "https://github.com/jelizarovas/t-contact-manager-react-context",
       "techStack": [
@@ -1168,6 +1225,7 @@
         "summary": "A tutorial-based contact manager used to compare React Context with the Redux version.",
         "problem": "A second implementation makes the tradeoffs between state-management approaches concrete.",
         "solution": "The project rebuilds the contact workflow around React Context and records the differences in a working app.",
+        "contentHtml": "",
         "highlights": [
           "React Context practice",
           "Side-by-side architecture comparison"
@@ -1194,6 +1252,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": "https://github.com/jelizarovas/contact-manager",
       "techStack": [
@@ -1205,6 +1264,7 @@
         "summary": "A tutorial-based contact manager used to practice React and Redux application structure.",
         "problem": "State management is easier to understand by building a complete small application than by reading isolated examples.",
         "solution": "The project follows a contact-manager workflow while practicing Redux concepts.",
+        "contentHtml": "",
         "highlights": [
           "Contact CRUD practice",
           "Redux state management"
@@ -1231,6 +1291,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": "https://github.com/jelizarovas/motorola-wifi-enabler",
       "techStack": [
@@ -1240,6 +1301,7 @@
         "summary": "A small JavaScript utility created to enable Wi-Fi on a Motorola modem.",
         "problem": "The needed modem setting was awkward enough to justify a repeatable helper.",
         "solution": "The repository captures the narrow automation instead of relying on the same manual procedure each time.",
+        "contentHtml": "",
         "highlights": [
           "Single-purpose configuration automation"
         ],
@@ -1263,6 +1325,7 @@
       "language": "JavaScript",
       "visibility": "public",
       "inventoryOnly": false,
+      "iconImage": "",
       "url": "",
       "repo": "https://github.com/jelizarovas/formhassle.com",
       "techStack": [
@@ -1274,6 +1337,7 @@
         "summary": "A Gatsby site used to organize writing and experiments about web forms.",
         "problem": "Form behavior, validation, and implementation details are easy to repeat badly when the lessons stay scattered.",
         "solution": "The site collected the subject into posts and a small publishable Gatsby project.",
+        "contentHtml": "",
         "highlights": [
           "Gatsby publishing",
           "Refactored post structure"
@@ -1300,6 +1364,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1309,6 +1374,7 @@
         "summary": "A private access-control project.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1330,6 +1396,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1339,6 +1406,7 @@
         "summary": "An auction scraping experiment for ADESA.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1360,6 +1428,7 @@
       "language": "TypeScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1369,6 +1438,7 @@
         "summary": "A private Next.js blog project.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "TypeScript"
@@ -1390,6 +1460,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1399,6 +1470,7 @@
         "summary": "A private AutoInk repository.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1420,6 +1492,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1429,6 +1502,7 @@
         "summary": "A tool for generating labels for vehicle keys.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1450,6 +1524,7 @@
       "language": "HTML",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1459,6 +1534,7 @@
         "summary": "A business website for Beye Visuals.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "HTML"
@@ -1480,6 +1556,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1489,6 +1566,7 @@
         "summary": "An early used-dealer management system experiment.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1510,6 +1588,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1519,6 +1598,7 @@
         "summary": "A second-generation project for Choice Motor Car.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1540,6 +1620,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1549,6 +1630,7 @@
         "summary": "A React and Firestore client-panel course build.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1570,6 +1652,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1579,6 +1662,7 @@
         "summary": "A landing page for Cloudboard.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1600,6 +1684,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1609,6 +1694,7 @@
         "summary": "A vehicle emissions due-date checker for Connecticut.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1630,6 +1716,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1639,6 +1726,7 @@
         "summary": "A browser extension for the Emissions Due workflow.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1660,6 +1748,7 @@
       "language": "Ruby",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1669,6 +1758,7 @@
         "summary": "A Ruby scraper for Connecticut vehicle emissions due dates.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "Ruby"
@@ -1690,6 +1780,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1699,6 +1790,7 @@
         "summary": "An early Vue version of a moving-company website.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1720,6 +1812,7 @@
       "language": "PHP",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1729,6 +1822,7 @@
         "summary": "A private version of the Flying Couch Moving website.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "PHP"
@@ -1750,6 +1844,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1759,6 +1854,7 @@
         "summary": "A private web-forms experiment.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1780,6 +1876,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1789,6 +1886,7 @@
         "summary": "A tool for preparing forms.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1810,6 +1908,7 @@
       "language": "HTML",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1819,6 +1918,7 @@
         "summary": "A private website project for Innisfree Kennels.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "HTML"
@@ -1840,6 +1940,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1849,6 +1950,7 @@
         "summary": "A tool for generating inventory labels and tags.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1870,6 +1972,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1879,6 +1982,7 @@
         "summary": "The private administration application behind Leaf Autos.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1900,6 +2004,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1909,6 +2014,7 @@
         "summary": "Customizable play-rug worlds for families, built with React, Firebase, and the Printify API.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1930,6 +2036,7 @@
       "language": "",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [],
@@ -1937,6 +2044,7 @@
         "summary": "A private repository in the LotPro project family.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": []
       },
@@ -1956,6 +2064,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1965,6 +2074,7 @@
         "summary": "An administration panel for LotPro.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -1986,6 +2096,7 @@
       "language": "TypeScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -1995,6 +2106,7 @@
         "summary": "The public product, sales, and editorial site for LotPro.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "TypeScript"
@@ -2016,6 +2128,7 @@
       "language": "",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [],
@@ -2023,6 +2136,7 @@
         "summary": "Vendor operations, scheduling, invoicing, and connected dealership jobs.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": []
       },
@@ -2042,6 +2156,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2051,6 +2166,7 @@
         "summary": "A small tool for generating descriptions and replies while working.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2072,6 +2188,7 @@
       "language": "TypeScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2081,6 +2198,7 @@
         "summary": "A MEAN-stack CRUD tutorial and scraping experiment.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "TypeScript"
@@ -2102,6 +2220,7 @@
       "language": "",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [],
@@ -2109,6 +2228,7 @@
         "summary": "A private web project in the repository archive.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": []
       },
@@ -2128,6 +2248,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2137,6 +2258,7 @@
         "summary": "A consulting-services website project.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2158,6 +2280,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2167,6 +2290,7 @@
         "summary": "An early utility for filling PDF forms with fixed data.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2188,6 +2312,7 @@
       "language": "",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [],
@@ -2195,6 +2320,7 @@
         "summary": "A private working playbook repository.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": []
       },
@@ -2214,6 +2340,7 @@
       "language": "HTML",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2223,6 +2350,7 @@
         "summary": "A pitch and development project for a ProGuard Warranty website update.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "HTML"
@@ -2244,6 +2372,7 @@
       "language": "",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [],
@@ -2251,6 +2380,7 @@
         "summary": "An early cooking-platform project.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": []
       },
@@ -2270,6 +2400,7 @@
       "language": "Shell",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2279,6 +2410,7 @@
         "summary": "A private archive of useful code from different projects.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "Shell"
@@ -2300,6 +2432,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2309,6 +2442,7 @@
         "summary": "A React, Redux, and Firestore course build.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2330,6 +2464,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2339,6 +2474,7 @@
         "summary": "A job-site material counting tool for moving crews.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2360,6 +2496,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2369,6 +2506,7 @@
         "summary": "A business website for Angie King Signing Services.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2390,6 +2528,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2399,6 +2538,7 @@
         "summary": "A private storage workflow repository.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2420,6 +2560,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2429,6 +2570,7 @@
         "summary": "A private task-management experiment.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2450,6 +2592,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2459,6 +2602,7 @@
         "summary": "A strategic view for project deliverables.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2480,6 +2624,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2489,6 +2634,7 @@
         "summary": "Local-first visual collaboration for any webpage.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2510,6 +2656,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2519,6 +2666,7 @@
         "summary": "A focused utility for downloading inventory photos from VinCue.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2540,6 +2688,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2549,6 +2698,7 @@
         "summary": "A microservice for making storage-unit labels.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2570,6 +2720,7 @@
       "language": "JavaScript",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [
@@ -2579,6 +2730,7 @@
         "summary": "A warehouse logistics experiment for locating stored items.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": [
           "JavaScript"
@@ -2600,6 +2752,7 @@
       "language": "",
       "visibility": "private",
       "inventoryOnly": true,
+      "iconImage": "",
       "url": "",
       "repo": null,
       "techStack": [],
@@ -2607,6 +2760,7 @@
         "summary": "An experimental web project built around a traveling Spider-Man concept.",
         "problem": "I have not written a public problem statement for this repository yet.",
         "solution": "It is indexed here so the work is not lost and can be documented properly later.",
+        "contentHtml": "",
         "highlights": [],
         "architecture": []
       },

@@ -47,7 +47,7 @@ test('HTTP build import writes reviewed snapshot; revoked publication preserves 
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
-  const options = { handle: 'fixture', functionsBase: `http://127.0.0.1:${server.address().port}`, output: path.join(folder, 'portfolio.json') };
+  const options = { handle: 'fixture', functionsBase: `http://127.0.0.1:${server.address().port}`, output: path.join(folder, 'portfolio.json'), mediaDir: path.join(folder, 'media') };
   await syncPortfolio(options);
   const saved = await fs.readFile(options.output, 'utf8');
   assert.equal(JSON.parse(saved).stories.length, source.stories.length);
