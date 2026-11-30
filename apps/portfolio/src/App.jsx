@@ -22,7 +22,6 @@ import {
   HiOutlinePaperAirplane,
   HiOutlinePhone,
   HiOutlinePencilAlt,
-  HiOutlineQuestionMarkCircle,
   HiOutlineClock,
   HiOutlineCode,
   HiOutlineDuplicate,
@@ -57,7 +56,7 @@ import {
 const STORY_CATEGORIES = portfolio.storyCategories;
 
 const emptyRequest = { name: '', email: '', company: '', role: '', reason: '', website: '' };
-const emptyContact = { name: '', contactInfo: '', company: '', subject: '', message: '', website: '' };
+const emptyContact = { name: '', contactInfo: '', company: '', message: '', website: '' };
 
 const crumbSections = { projects: 'Projects', stories: 'Stories', contact: 'Contact' };
 const siteSections = [
@@ -967,15 +966,56 @@ function ContactForm({ onActivity, onComplete, restart }) {
     <div className="contact-field-grid">
       <label><span className="form-label">Your name</span><span className="contact-control"><HiOutlineUser aria-hidden="true" /><input required autoComplete="name" value={form.name} onChange={update('name')} className={inputClass} placeholder="Your name" /></span></label>
       <label><span className="form-label">Contact info</span><span className="contact-control"><HiOutlineAtSymbol aria-hidden="true" /><input required autoComplete="email" value={form.contactInfo} onChange={update('contactInfo')} className={inputClass} placeholder="Email or phone" /></span></label>
-      <label><span className="form-label">Company <span className="contact-optional">optional</span></span><span className="contact-control"><HiOutlineOfficeBuilding aria-hidden="true" /><input autoComplete="organization" value={form.company} onChange={update('company')} className={inputClass} placeholder="Company name" /></span></label>
-      <label><span className="form-label">What is this about?</span><span className="contact-control"><HiOutlineQuestionMarkCircle aria-hidden="true" /><input required value={form.subject} onChange={update('subject')} className={inputClass} placeholder="A role, a project, or a quick hello" /></span></label>
+      <label className="contact-field-company"><span className="form-label">Company <span className="contact-optional">optional</span></span><span className="contact-control"><HiOutlineOfficeBuilding aria-hidden="true" /><input autoComplete="organization" value={form.company} onChange={update('company')} className={inputClass} placeholder="Company name" /></span></label>
     </div>
-    <label className="contact-message-wrap"><span className="form-label">Message</span><span className="contact-control contact-control-message"><HiOutlinePencilAlt aria-hidden="true" /><textarea required maxLength="3000" value={form.message} onChange={update('message')} className="contact-message w-full bg-transparent pr-3 pt-2 text-base leading-5 outline-none" placeholder="Write your message" /></span></label>
+    <label className="contact-message-wrap"><span className="form-label">Message</span><span className="contact-control contact-control-message"><HiOutlinePencilAlt aria-hidden="true" /><textarea required maxLength="3000" value={form.message} onChange={update('message')} className="contact-message w-full bg-transparent pr-3 pt-2 text-base leading-5 outline-none" placeholder="A role, a project, or a quick hello…" /></span></label>
     <input aria-hidden="true" tabIndex="-1" autoComplete="off" value={form.website} onChange={update('website')} className="hidden" />
     {state.error && <p role="alert" className="contact-alert">{state.error}</p>}
     {restart?.reviewing && <p className="contact-edit-note">Your previous message was sent. Changes will be sent as a new message.</p>}
     <button disabled={state.saving} className="contact-submit px-5 text-base font-black text-white disabled:opacity-60">{state.saving ? <span>Sending…</span> : <><span>{restart?.reviewing ? 'Send updated message' : 'Send message'}</span><HiOutlinePaperAirplane aria-hidden="true" /></>}</button>
   </form>;
+}
+
+function ContactOtherWays({ channels }) {
+  const popoverId = `contact-other-${useId().replace(/[^a-z0-9]/gi, '')}`;
+  const popoverRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const element = popoverRef.current;
+    const onToggle = event => setOpen(event.newState === 'open');
+    element?.addEventListener('toggle', onToggle);
+    return () => element?.removeEventListener('toggle', onToggle);
+  }, []);
+  const close = () => { if (popoverRef.current?.matches?.(':popover-open')) popoverRef.current.hidePopover(); };
+  if (!channels.length) return null;
+  return <div className="contact-other-ways">
+    <button
+      type="button"
+      className="contact-other-trigger"
+      popoverTarget={popoverId}
+      aria-controls={popoverId}
+      aria-expanded={open}
+    >
+      Other ways to get in touch
+    </button>
+    <div id={popoverId} ref={popoverRef} popover="auto" className="contact-other-popover" aria-label="Other ways to get in touch">
+      <div className="contact-channels">
+        {channels.map(({ href, Icon, label, ariaLabel, external, primary, tone }) => (
+          <a
+            key={href}
+            href={href}
+            onClick={close}
+            aria-label={ariaLabel}
+            className={`contact-channel-chip${primary ? ' is-primary' : ''}${tone === 'green' ? ' is-green' : ''}`}
+            {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+          >
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>;
 }
 
 export function ContactPage() {
@@ -1053,6 +1093,7 @@ export function ContactPage() {
     </section>
     <section className="contact-desk" aria-label="Send a message" inert={complete} aria-hidden={complete || undefined}>
       <ContactForm onActivity={setActivity} onComplete={finish} restart={restart} />
+      <ContactOtherWays channels={directChannels} />
     </section>
   </main>;
 }

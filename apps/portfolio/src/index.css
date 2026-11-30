@@ -408,10 +408,12 @@ form button[type="submit"] { border-radius: 9999px; }
 .site-shell:has(.mobile-nav[data-hidden="true"])::after { opacity: 0; }
 @media (min-width: 768px) { .site-shell::after { content: none; } }
 @media (max-width: 767px) {
-  /* Reserve one shared clearance for the dock pill, bottom inset, overhanging icon, and breathing room. */
+  /* Put dock clearance inside border-box .route-page so min-height:100% doesn't add phantom scroll on single-screen pages. */
   .site-scroll {
-    padding-bottom: var(--dock-clearance);
     scroll-padding-bottom: var(--dock-clearance);
+  }
+  .site-scroll > .route-page {
+    padding-bottom: var(--dock-clearance);
   }
 }
 @media (prefers-reduced-motion: reduce) { .mobile-nav { transition: none; } }
