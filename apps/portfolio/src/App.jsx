@@ -96,10 +96,35 @@ function CopyButton({ value, label }) {
   </button>;
 }
 
-// Phones have no footer: the header's phone button opens the same contact details.
-function ContactMenu() {
+function getContactMenuItems() {
   const { profile } = portfolio;
   const phone = profile.phone?.replace(/[^+\d]/g, '');
+  const handle = url => url.replace(/\/+$/, '').split('/').pop();
+  return [
+    // The phone icon already says "call"; texting is a second button on the same row.
+    phone && { href: `tel:${phone}`, Icon: HiOutlinePhone, label: profile.phone, ariaLabel: `Call ${profile.phone}`, sms: `sms:${phone}`, copy: profile.phone },
+    profile.email && { href: `mailto:${profile.email}`, Icon: HiMail, label: profile.email, copy: profile.email },
+    // The brand icon names the site, so only the handle is shown; copy gives the full URL.
+    profile.github && { href: profile.github, Icon: GrGithub, label: handle(profile.github), ariaLabel: `GitHub: ${handle(profile.github)}`, external: true, copy: profile.github },
+    profile.linkedin && { href: profile.linkedin, Icon: GrLinkedin, label: handle(profile.linkedin), ariaLabel: `LinkedIn: ${handle(profile.linkedin)}`, external: true, copy: profile.linkedin }
+  ].filter(Boolean);
+}
+
+function ContactMenuList({ id, menuRef, className = 'crumb-menu contact-menu', label = 'Contact details', onClose }) {
+  const items = getContactMenuItems();
+  return <ul id={id} ref={menuRef} popover="auto" className={className} aria-label={label}>
+    {items.map(({ href, Icon, label: itemLabel, ariaLabel, external, sms, copy }) => <li key={href} className="contact-menu-split">
+      <a href={href} onClick={onClose} aria-label={ariaLabel} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+        <Icon aria-hidden="true" /><span>{itemLabel}</span>
+      </a>
+      {sms && <a href={sms} onClick={onClose} className="contact-sms" aria-label={`Text ${itemLabel}`}><HiOutlineChatAlt2 aria-hidden="true" /><span>SMS</span></a>}
+      {copy && <CopyButton value={copy} label={sms ? itemLabel : ariaLabel || itemLabel} />}
+    </li>)}
+  </ul>;
+}
+
+// Phones have no footer: the header's phone button opens the same contact details.
+function ContactMenu() {
   const menuId = `contact-menu-${useId().replace(/[^a-z0-9]/gi, '')}`;
   const menu = useRef(null);
   const [open, setOpen] = useState(false);
@@ -110,28 +135,11 @@ function ContactMenu() {
     return () => element?.removeEventListener('toggle', onToggle);
   }, []);
   const close = () => { if (menu.current?.matches?.(':popover-open')) menu.current.hidePopover(); };
-  const handle = url => url.replace(/\/+$/, '').split('/').pop();
-  const items = [
-    // The phone icon already says "call"; texting is a second button on the same row.
-    phone && { href: `tel:${phone}`, Icon: HiOutlinePhone, label: profile.phone, ariaLabel: `Call ${profile.phone}`, sms: `sms:${phone}`, copy: profile.phone },
-    profile.email && { href: `mailto:${profile.email}`, Icon: HiMail, label: profile.email, copy: profile.email },
-    // The brand icon names the site, so only the handle is shown; copy gives the full URL.
-    profile.github && { href: profile.github, Icon: GrGithub, label: handle(profile.github), ariaLabel: `GitHub: ${handle(profile.github)}`, external: true, copy: profile.github },
-    profile.linkedin && { href: profile.linkedin, Icon: GrLinkedin, label: handle(profile.linkedin), ariaLabel: `LinkedIn: ${handle(profile.linkedin)}`, external: true, copy: profile.linkedin }
-  ].filter(Boolean);
   return <>
     <button type="button" className="header-social contact-toggle" popoverTarget={menuId} aria-controls={menuId} aria-expanded={open} aria-label="Contact details">
       <HiOutlinePhone aria-hidden="true" className="contact-toggle-icon" /><HiChevronDown aria-hidden="true" className="contact-toggle-caret" />
     </button>
-    <ul id={menuId} ref={menu} popover="auto" className="crumb-menu contact-menu" aria-label="Contact details">
-      {items.map(({ href, Icon, label, ariaLabel, external, sms, copy }) => <li key={href} className="contact-menu-split">
-        <a href={href} onClick={close} aria-label={ariaLabel} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
-          <Icon aria-hidden="true" /><span>{label}</span>
-        </a>
-        {sms && <a href={sms} onClick={close} className="contact-sms" aria-label={`Text ${label}`}><HiOutlineChatAlt2 aria-hidden="true" /><span>SMS</span></a>}
-        {copy && <CopyButton value={copy} label={sms ? label : ariaLabel || label} />}
-      </li>)}
-    </ul>
+    <ContactMenuList id={menuId} menuRef={menu} onClose={close} />
   </>;
 }
 
@@ -976,7 +984,7 @@ function ContactForm({ onActivity, onComplete, restart }) {
   </form>;
 }
 
-function ContactOtherWays({ channels }) {
+function ContactOtherWays() {
   const popoverId = `contact-other-${useId().replace(/[^a-z0-9]/gi, '')}`;
   const popoverRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -987,7 +995,7 @@ function ContactOtherWays({ channels }) {
     return () => element?.removeEventListener('toggle', onToggle);
   }, []);
   const close = () => { if (popoverRef.current?.matches?.(':popover-open')) popoverRef.current.hidePopover(); };
-  if (!channels.length) return null;
+  if (!getContactMenuItems().length) return null;
   return <div className="contact-other-ways">
     <button
       type="button"
@@ -998,23 +1006,13 @@ function ContactOtherWays({ channels }) {
     >
       Other ways to get in touch
     </button>
-    <div id={popoverId} ref={popoverRef} popover="auto" className="contact-other-popover" aria-label="Other ways to get in touch">
-      <div className="contact-channels">
-        {channels.map(({ href, Icon, label, ariaLabel, external, primary, tone }) => (
-          <a
-            key={href}
-            href={href}
-            onClick={close}
-            aria-label={ariaLabel}
-            className={`contact-channel-chip${primary ? ' is-primary' : ''}${tone === 'green' ? ' is-green' : ''}`}
-            {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-          >
-            <Icon aria-hidden="true" />
-            <span>{label}</span>
-          </a>
-        ))}
-      </div>
-    </div>
+    <ContactMenuList
+      id={popoverId}
+      menuRef={popoverRef}
+      className="crumb-menu contact-menu contact-other-popover"
+      label="Other ways to get in touch"
+      onClose={close}
+    />
   </div>;
 }
 
@@ -1093,7 +1091,7 @@ export function ContactPage() {
     </section>
     <section className="contact-desk" aria-label="Send a message" inert={complete} aria-hidden={complete || undefined}>
       <ContactForm onActivity={setActivity} onComplete={finish} restart={restart} />
-      <ContactOtherWays channels={directChannels} />
+      <ContactOtherWays />
     </section>
   </main>;
 }
