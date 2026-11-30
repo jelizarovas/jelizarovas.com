@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
+import { DockNavIcon } from './dock-icons';
 import { GrGithub, GrLinkedin } from 'react-icons/gr';
 import {
   HiOutlineMoon,
@@ -154,10 +155,10 @@ function SectionSwitcher({ crumb }) {
       <span>{crumb.label}</span><HiChevronDown aria-hidden="true" />
     </button>
     <ul id={menuId} ref={menu} popover="auto" className="crumb-menu" aria-label="Site sections">
-      {siteSections.map(({ key, label, to, Icon }) => {
+      {siteSections.map(({ key, label, to }) => {
         const current = key === crumb.section;
         return <li key={label}><Link to={to} onClick={close} aria-current={current && crumb.exact ? 'page' : undefined} className={current ? 'is-current' : undefined}>
-          <Icon aria-hidden="true" /><span>{label}</span>{current && <HiCheck className="crumb-check" aria-hidden="true" />}
+          <DockNavIcon name={key || 'home'} /><span>{label}</span>{current && <HiCheck className="crumb-check" aria-hidden="true" />}
         </Link></li>;
       })}
     </ul>
@@ -285,10 +286,10 @@ function BrandHeader() {
           </ol>
         </nav>
         <nav className="desktop-nav" aria-label="Primary navigation">
-          <Link to="/" activeOptions={{ exact: true }} activeProps={{ className: 'is-active' }}><HiOutlineHome /><span>Home</span></Link>
-          <Link to="/projects" activeProps={{ className: 'is-active' }}><HiOutlineViewGrid /><span>Projects</span></Link>
-          <Link to="/stories" activeProps={{ className: 'is-active' }}><HiOutlineBookOpen /><span>Stories</span></Link>
-          <Link to="/contact" activeProps={{ className: 'is-active' }}><HiOutlineMail /><span>Contact</span></Link>
+          <Link to="/" activeOptions={{ exact: true }} activeProps={{ className: 'is-active' }}><DockNavIcon name="home" /><span>Home</span></Link>
+          <Link to="/projects" activeProps={{ className: 'is-active' }}><DockNavIcon name="projects" /><span>Projects</span></Link>
+          <Link to="/stories" activeProps={{ className: 'is-active' }}><DockNavIcon name="stories" /><span>Stories</span></Link>
+          <Link to="/contact" activeProps={{ className: 'is-active' }}><DockNavIcon name="contact" /><span>Contact</span></Link>
         </nav>
         <div className="brand-socials flex items-center gap-1.5">
           <button type="button" className="header-social theme-toggle" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={theme === 'dark'}>{theme === 'dark' ? <HiOutlineSun aria-hidden="true" /> : <HiOutlineMoon aria-hidden="true" />}</button>
@@ -395,10 +396,10 @@ function MobileNav() {
   // Keyboard focus inside keeps it shown, so tabbing never lands on an off-screen link.
   return <nav className="mobile-nav md:hidden" aria-label="Primary navigation" data-hidden={hidden && !focused ? 'true' : undefined}
     onFocus={event => setFocused(event.target.matches(':focus-visible'))} onBlur={() => setFocused(false)}>
-    <Link to="/" className={itemClass} activeOptions={{ exact: true }} activeProps={{ className: `${itemClass} is-active` }}><HiOutlineHome /><span>Home</span></Link>
-    <Link to="/projects" className={itemClass} activeProps={{ className: `${itemClass} is-active` }}><HiOutlineViewGrid /><span>Projects</span></Link>
-    <Link to="/stories" className={itemClass} activeProps={{ className: `${itemClass} is-active` }}><HiOutlineBookOpen /><span>Stories</span></Link>
-    <Link to="/contact" className={itemClass} activeProps={{ className: `${itemClass} is-active` }}><HiOutlineMail /><span>Contact</span></Link>
+    <Link to="/" className={itemClass} activeOptions={{ exact: true }} activeProps={{ className: `${itemClass} is-active` }}><DockNavIcon name="home" /><span>Home</span></Link>
+    <Link to="/projects" className={itemClass} activeProps={{ className: `${itemClass} is-active` }}><DockNavIcon name="projects" /><span>Projects</span></Link>
+    <Link to="/stories" className={itemClass} activeProps={{ className: `${itemClass} is-active` }}><DockNavIcon name="stories" /><span>Stories</span></Link>
+    <Link to="/contact" className={itemClass} activeProps={{ className: `${itemClass} is-active` }}><DockNavIcon name="contact" /><span>Contact</span></Link>
   </nav>;
 }
 
@@ -417,19 +418,32 @@ function SectionWWWzard({ section }) {
 }
 
 const projectVisualIcons = {
+  archive: HiOutlineDuplicate,
   audio: HiOutlineMicrophone,
   auto: HiOutlineTruck,
   browser: HiOutlineGlobeAlt,
   career: HiOutlineDocumentText,
   desktop: HiOutlineDesktopComputer,
+  family: HiOutlineHome,
+  learning: HiOutlineBookOpen,
+  logistics: HiOutlineTruck,
   mobile: HiOutlineDeviceMobile,
-  tooling: HiOutlineCode
+  moving: HiOutlineTruck,
+  network: HiOutlineGlobeAlt,
+  operations: HiOutlineOfficeBuilding,
+  portfolio: HiOutlineViewGrid,
+  queue: HiOutlineClock,
+  service: HiOutlineTag,
+  software: HiOutlineCode,
+  tooling: HiOutlineCode,
+  web: HiOutlineGlobeAlt,
+  writing: HiOutlinePencilAlt
 };
 
 const projectVisualColors = {
-  archive: '#475569', audio: '#db2777', auto: '#2563eb', browser: '#7c3aed', career: '#c026d3',
+  archive: '#64748b', audio: '#db2777', auto: '#2563eb', browser: '#7c3aed', career: '#c026d3',
   desktop: '#0891b2', family: '#ea580c', learning: '#64748b', logistics: '#0f766e', lotpro: '#6d28d9',
-  mobile: '#16a34a', moving: '#dc2626', network: '#0284c7', operations: '#4338ca', portfolio: '#9333ea',
+  mobile: '#16a34a', moving: '#dc2626', network: '#0284c7', operations: '#6366f1', portfolio: '#9333ea',
   queue: '#ca8a04', service: '#0d9488', software: '#7c3aed', tooling: '#4f46e5', venpro: '#0f766e', web: '#db2777', writing: '#be123c'
 };
 
@@ -445,17 +459,64 @@ const projectCoverImages = {
   family: '/images/stories/kids-touch-v1.webp'
 };
 
+const projectArtFocus = {
+  lotpro: { pos: '50% 42%' },
+  venpro: { pos: '48% 30%' },
+  desktop: { y: '-48%' },
+  career: { y: '-48%' },
+  browser: { y: '-48%' },
+  mobile: { y: '-52%' },
+  audio: { y: '-50%' },
+  queue: { y: '-48%' },
+  family: { y: '-48%' }
+};
+
 function ProjectVisual({ project, large = false }) {
   const Icon = projectVisualIcons[project.visualKey] || HiOutlineLightningBolt;
   const coverImage = project.coverImage || projectCoverImages[project.visualKey];
-  return <div className={`project-visual${large ? ' project-visual-large' : ''}`} style={{ '--project-color': projectVisualColors[project.visualKey] || '#7c3aed' }} aria-hidden="true">
-    {coverImage ? <img src={coverImage} alt="" /> : <><Icon /><span>{project.name.slice(0, 1)}</span></>}
+  const fullBleed = project.visualKey === 'lotpro' || project.visualKey === 'venpro';
+  const focus = projectArtFocus[project.visualKey] || {};
+  return <div
+    className={`project-visual${large ? ' project-visual-large' : ''}${coverImage ? ' has-art' : ' is-fallback'}${fullBleed ? ' is-bleed' : ''}`}
+    style={{
+      '--project-color': projectVisualColors[project.visualKey] || '#7c3aed',
+      ...(focus.pos ? { '--art-pos': focus.pos } : {}),
+      ...(focus.y ? { '--art-y': focus.y } : {})
+    }}
+    aria-hidden="true"
+  >
+    {coverImage ? <img src={coverImage} alt="" loading="lazy" /> : <Icon />}
   </div>;
 }
 
+const storyCategoryColors = {
+  features: '#7c3aed',
+  ideas: '#d97706',
+  solutions: '#059669',
+  fixes: '#dc2626',
+  tooling: '#2563eb',
+  insights: '#db2777'
+};
+
+const storyArtFocus = {
+  'moving-phone-pairing-behind-https': { y: '-52%' },
+  'the-duplicate-export-that-needed-a-ci-check': { y: '-50%' },
+  'teaching-a-local-transcriber-the-words-from-work': { y: '-50%' },
+  'turning-a-vin-list-into-a-recall-loop': { y: '-49%' },
+  'connected-products-should-not-share-a-database': { y: '-48%' }
+};
+
 function StoryVisual({ story }) {
-  return <div className={`story-thumbnail story-category-${story.category}`}>
-    {story.coverImage ? <img src={story.coverImage} alt="" aria-hidden="true" /> : <HiOutlineBookOpen aria-hidden="true" />}
+  const focus = storyArtFocus[story.slug] || {};
+  return <div
+    className={`story-thumbnail story-category-${story.category}${story.coverImage ? ' has-art' : ' is-fallback'}`}
+    style={{
+      '--story-color': storyCategoryColors[story.category] || '#7c3aed',
+      ...(focus.y ? { '--art-y': focus.y } : {})
+    }}
+    aria-hidden="true"
+  >
+    {story.coverImage ? <img src={story.coverImage} alt="" loading="lazy" /> : <HiOutlineBookOpen aria-hidden="true" />}
   </div>;
 }
 
@@ -488,14 +549,142 @@ export function HomePage() {
   </main>;
 }
 
+const PROJECT_FILTERS = [
+  { id: 'featured', label: 'Featured' },
+  { id: 'live', label: 'Products' },
+  { id: 'opensource', label: 'Open source' },
+  { id: 'all', label: 'All' }
+];
+
 export function ProjectsPage() {
-  return <main className="compact-page mx-auto w-full max-w-6xl flex-1">
-    <PageIntro section="projects" title="Projects"><p>Products, client work, experiments, and useful little tools.</p></PageIntro>
-    <div className="project-count-bar"><strong>{portfolio.projects.length}</strong><span>repositories reviewed</span></div>
-    <div className="compact-content compact-project-grid">{portfolio.projects.map(project => <Link key={project.id} to="/projects/$projectSlug" params={{ projectSlug: project.slug }} className="compact-project-card">
-      <ProjectVisual project={project} />
-      <div className="min-w-0"><span>{project.status}</span><h2>{project.name}</h2><p className="compact-project-summary">{project.shortDescription}</p></div><HiArrowRight aria-hidden="true" />
-    </Link>)}</div>
+  const [filter, setFilter] = useState('featured');
+  const [query, setQuery] = useState('');
+  const allProjects = portfolio.projects;
+  const featuredCount = useMemo(() => allProjects.filter(p => !p.inventoryOnly).length, [allProjects]);
+  const archiveCount = allProjects.length - featuredCount;
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return allProjects.filter(project => {
+      if (filter === 'featured' && project.inventoryOnly) return false;
+      if (filter === 'live') {
+        const s = (project.status || '').toLowerCase();
+        if (!s.includes('live') && !s.includes('working') && !s.includes('active')) return false;
+      }
+      if (filter === 'opensource' && !project.repo) return false;
+      if (!q) return true;
+      const haystack = [project.name, project.tagline, project.shortDescription, project.status, project.language, ...(project.techStack || [])]
+        .filter(Boolean).join(' ').toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [allProjects, filter, query]);
+
+  const counts = useMemo(() => ({
+    featured: featuredCount,
+    live: allProjects.filter(p => {
+      const s = (p.status || '').toLowerCase();
+      return s.includes('live') || s.includes('working') || s.includes('active');
+    }).length,
+    opensource: allProjects.filter(p => Boolean(p.repo)).length,
+    all: allProjects.length
+  }), [allProjects, featuredCount]);
+
+  return <main className="compact-page projects-page mx-auto w-full max-w-6xl flex-1">
+    <section className="page-intro projects-intro">
+      <div className="projects-intro-character">
+        <SectionWWWzard section="projects" />
+      </div>
+      <div className="projects-intro-main min-w-0">
+        <h1 className="projects-intro-title">Projects</h1>
+        <p className="projects-intro-subtitle">Products, client work, experiments, and useful little tools.</p>
+        <div className="project-toolbar" aria-label="Filter projects">
+          <div className="project-filter-pills" role="tablist" aria-label="Project categories">
+            {PROJECT_FILTERS.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={filter === item.id}
+                className={`project-filter-pill${filter === item.id ? ' is-active' : ''}`}
+                onClick={() => setFilter(item.id)}
+              >
+                <span>{item.label}</span>
+                <small>{counts[item.id]}</small>
+              </button>
+            ))}
+          </div>
+          <label className="project-search-box">
+            <HiOutlineSearch aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+              placeholder="Search projects or tech…"
+              aria-label="Search projects"
+            />
+          </label>
+        </div>
+      </div>
+    </section>
+    <div className="compact-content compact-project-grid">
+      {filtered.map(project => {
+        const stack = (project.techStack?.length ? project.techStack : project.language ? [project.language] : []).slice(0, 3);
+        const hasTags = Boolean(project.url || project.repo || stack.length > 0);
+        return (
+          <article
+            key={project.id}
+            className={`compact-project-card${project.inventoryOnly ? ' is-archive-row' : ''}`}
+          >
+            <ProjectVisual project={project} />
+            <div className="project-card-body min-w-0">
+              <h2>
+                <Link
+                  to="/projects/$projectSlug"
+                  params={{ projectSlug: project.slug }}
+                  className="project-card-link"
+                >
+                  {project.name}
+                </Link>
+              </h2>
+              <p className="compact-project-summary">{project.tagline || project.shortDescription}</p>
+              {hasTags && (
+                <div className="project-tech-row">
+                  {project.url && (
+                    <a href={project.url} target="_blank" rel="noreferrer" className="project-tech-chip is-url-chip">
+                      <HiOutlineExternalLink aria-hidden="true" />
+                      <span>Live</span>
+                    </a>
+                  )}
+                  {project.repo && (
+                    <a href={project.repo} target="_blank" rel="noreferrer" className="project-tech-chip is-source-chip">
+                      <GrGithub aria-hidden="true" />
+                      <span>Source</span>
+                    </a>
+                  )}
+                  {stack.map(tech => <span key={tech} className="project-tech-chip">{tech}</span>)}
+                </div>
+              )}
+            </div>
+            <HiArrowRight className="project-card-arrow" aria-hidden="true" />
+          </article>
+        );
+      })}
+    </div>
+    {filtered.length === 0 && (
+      <div className="story-empty">
+        <HiOutlineSearch />
+        <h2>No projects match "{query}".</h2>
+        <button type="button" onClick={() => { setQuery(''); setFilter('all'); }}>Show all {allProjects.length} projects</button>
+      </div>
+    )}
+    {filter === 'featured' && !query && archiveCount > 0 && (
+      <div className="project-archive-cta">
+        <button type="button" onClick={() => setFilter('all')}>
+          <span>Browse all {archiveCount} indexed archive repositories</span>
+          <HiArrowRight aria-hidden="true" />
+        </button>
+      </div>
+    )}
   </main>;
 }
 
@@ -549,40 +738,36 @@ function formatStoryDate(value) {
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-function StoryFilters({ search, onChange, resultCount }) {
-  const recentMenu = useRef(null);
-  const categoryLabel = STORY_CATEGORIES.find(item => item.id === search.category)?.label || 'All stories';
-  const rangeLabel = STORY_DATE_RANGES.find(item => item.id === search.range)?.label || 'Any time';
-  const recentLabel = search.range !== 'all' ? rangeLabel : search.sort === 'oldest' ? 'Oldest' : 'Recent';
-  const choose = (patch) => {
-    onChange(patch);
-    if (recentMenu.current) recentMenu.current.open = false;
-  };
-
-  return <div className="story-filter-shell" aria-label="Story filters">
-    <label className="story-select-control"><HiOutlineTag aria-hidden="true" /><span>{categoryLabel}</span><select aria-label="Filter stories by category" value={search.category} onChange={event => onChange({ category: event.target.value })}>
-      <option value="all">All stories</option>{STORY_CATEGORIES.map(category => <option key={category.id} value={category.id}>{category.label}</option>)}
-    </select><HiChevronDown aria-hidden="true" /></label>
-    <details className="story-recent-menu" ref={recentMenu}>
-      <summary><HiOutlineClock aria-hidden="true" /><span>{recentLabel}</span><HiChevronDown aria-hidden="true" /></summary>
-      <div className="story-recent-panel">
-        <fieldset><legend>Order</legend>{STORY_SORTS.map(sort => <button type="button" key={sort.id} className={search.sort === sort.id ? 'is-selected' : ''} onClick={() => choose({ sort: sort.id })}>{sort.label}</button>)}</fieldset>
-        <fieldset><legend>Date range</legend>{STORY_DATE_RANGES.map(range => <button type="button" key={range.id} className={search.range === range.id ? 'is-selected' : ''} onClick={() => choose({ range: range.id })}>{range.label}</button>)}</fieldset>
-      </div>
-    </details>
-    <span className="story-result-count">{resultCount} {resultCount === 1 ? 'story' : 'stories'}</span>
-  </div>;
-}
-
 export function StoriesPage({ search: incomingSearch, onSearchChange }) {
   const search = normalizeStorySearch(incomingSearch, STORY_CATEGORIES);
+  const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const sentinel = useRef(null);
-  const filteredStories = useMemo(() => filterAndSortStories(portfolio.stories, search, new Date(), STORY_CATEGORIES), [search.category, search.range, search.sort]);
-  const visibleStories = visibleStoryPage(filteredStories, page, 6);
+
+  const categoryCounts = useMemo(() => {
+    const counts = { all: portfolio.stories.length };
+    for (const category of STORY_CATEGORIES) {
+      counts[category.id] = portfolio.stories.filter(story => story.category === category.id).length;
+    }
+    return counts;
+  }, []);
+
+  const filteredStories = useMemo(() => {
+    const base = filterAndSortStories(portfolio.stories, search, new Date(), STORY_CATEGORIES);
+    const q = query.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(story => {
+      const categoryLabel = STORY_CATEGORIES.find(c => c.id === story.category)?.label || story.category;
+      const haystack = [story.title, story.summary, categoryLabel, ...(story.sourceLinks || []).map(l => l.label)]
+        .filter(Boolean).join(' ').toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [search.category, search.range, search.sort, query]);
+
+  const visibleStories = visibleStoryPage(filteredStories, page, 12);
   const hasMore = visibleStories.length < filteredStories.length;
 
-  useEffect(() => setPage(1), [search.category, search.range, search.sort]);
+  useEffect(() => setPage(1), [search.category, search.range, search.sort, query]);
   useEffect(() => {
     if (!hasMore || !sentinel.current || typeof IntersectionObserver === 'undefined') return undefined;
     const observer = new IntersectionObserver(entries => {
@@ -593,17 +778,118 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
   }, [hasMore, filteredStories.length]);
 
   const updateSearch = patch => onSearchChange({ ...search, ...patch });
+  const toggleSort = () => updateSearch({ sort: search.sort === 'oldest' ? 'newest' : 'oldest' });
 
   return <main className="compact-page stories-page mx-auto w-full max-w-6xl flex-1">
-    <PageIntro section="stories" title="Stories"><p>The decisions, repairs, and odd problems behind the work.</p></PageIntro>
-    <StoryFilters search={search} onChange={updateSearch} resultCount={filteredStories.length} />
-    <div className="compact-content compact-story-grid">{visibleStories.map(story => <Link key={story.id} to="/stories/$storySlug" params={{ storySlug: story.slug }} className="compact-story-card">
-      <StoryVisual story={story} />
-      <div className="compact-story-copy"><div className="story-card-meta"><span>{STORY_CATEGORIES.find(category => category.id === story.category)?.label || story.category}</span><time dateTime={story.publishedAt}>{formatStoryDate(story.publishedAt)}</time></div><h2>{story.title}</h2><p>{story.summary}</p></div><HiArrowRight aria-hidden="true" />
-    </Link>)}</div>
-    {filteredStories.length === 0 && <div className="story-empty"><HiOutlineSearch /><h2>No stories match those filters.</h2><button type="button" onClick={() => onSearchChange({ category: 'all', range: 'all', sort: 'newest' })}>Show every story</button></div>}
+    <section className="page-intro projects-intro stories-intro">
+      <div className="projects-intro-character">
+        <SectionWWWzard section="stories" />
+      </div>
+      <div className="projects-intro-main min-w-0">
+        <h1 className="projects-intro-title">Stories</h1>
+        <p className="projects-intro-subtitle">The decisions, repairs, and odd problems behind the work.</p>
+        <div className="project-toolbar" aria-label="Filter stories">
+          <div className="project-filter-pills" role="tablist" aria-label="Story categories">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={search.category === 'all'}
+              className={`project-filter-pill${search.category === 'all' ? ' is-active' : ''}`}
+              onClick={() => updateSearch({ category: 'all' })}
+            >
+              <span>All</span>
+              <small>{categoryCounts.all}</small>
+            </button>
+            {STORY_CATEGORIES.filter(category => categoryCounts[category.id] > 0).map(category => (
+              <button
+                key={category.id}
+                type="button"
+                role="tab"
+                aria-selected={search.category === category.id}
+                className={`project-filter-pill${search.category === category.id ? ' is-active' : ''}`}
+                onClick={() => updateSearch({ category: category.id })}
+              >
+                <span>{category.label}</span>
+                <small>{categoryCounts[category.id]}</small>
+              </button>
+            ))}
+          </div>
+          <div className="story-toolbar-right">
+            <button
+              type="button"
+              className="story-sort-pill"
+              onClick={toggleSort}
+              aria-label={`Sort order: ${search.sort === 'oldest' ? 'Oldest first' : 'Newest first'}`}
+            >
+              <HiOutlineClock aria-hidden="true" />
+              <span>{search.sort === 'oldest' ? 'Oldest' : 'Newest'}</span>
+            </button>
+            <label className="project-search-box">
+              <HiOutlineSearch aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={event => setQuery(event.target.value)}
+                placeholder="Search stories…"
+                aria-label="Search stories"
+              />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div className="compact-content compact-story-grid">
+      {visibleStories.map(story => {
+        const categoryLabel = STORY_CATEGORIES.find(category => category.id === story.category)?.label || story.category;
+        const formattedDate = formatStoryDate(story.publishedAt);
+        const primarySource = story.sourceLinks?.[0];
+        return (
+          <article key={story.id} className="compact-story-card">
+            <StoryVisual story={story} />
+            <div className="project-card-body min-w-0">
+              <h2>
+                <Link
+                  to="/stories/$storySlug"
+                  params={{ storySlug: story.slug }}
+                  className="project-card-link"
+                >
+                  {story.title}
+                </Link>
+              </h2>
+              <p className="compact-project-summary">{story.summary}</p>
+              <div className="project-tech-row">
+                {primarySource && (
+                  <a href={primarySource.url} target="_blank" rel="noreferrer" className="project-tech-chip is-source-chip">
+                    <GrGithub aria-hidden="true" />
+                    <span>Source</span>
+                  </a>
+                )}
+                <span className={`project-tech-chip story-cat-chip is-${story.category}`}>{categoryLabel}</span>
+                {formattedDate && <span className="project-tech-chip">{formattedDate}</span>}
+                {story.readingMinutes && <span className="project-tech-chip">{story.readingMinutes} min</span>}
+              </div>
+            </div>
+            <HiArrowRight className="project-card-arrow" aria-hidden="true" />
+          </article>
+        );
+      })}
+    </div>
+    {filteredStories.length === 0 && (
+      <div className="story-empty">
+        <HiOutlineSearch />
+        <h2>{query ? `No stories match "${query}".` : 'No stories match those filters.'}</h2>
+        <button type="button" onClick={() => { setQuery(''); onSearchChange({ category: 'all', range: 'all', sort: 'newest' }); }}>Show every story</button>
+      </div>
+    )}
     <div ref={sentinel} className="story-sentinel" aria-hidden="true" />
-    {hasMore && <button type="button" className="story-load-more" onClick={() => setPage(current => current + 1)}><span>Load more stories</span></button>}
+    {hasMore && (
+      <div className="project-archive-cta">
+        <button type="button" onClick={() => setPage(current => current + 1)}>
+          <span>Load more stories</span>
+          <HiArrowRight aria-hidden="true" />
+        </button>
+      </div>
+    )}
   </main>;
 }
 
@@ -657,19 +943,29 @@ function ContactForm({ onActivity, onComplete, restart }) {
   };
   const inputClass = 'contact-field w-full bg-transparent pr-3 text-base outline-none';
   return <form onSubmit={submit} onInvalid={()=>setState(current=>current.saving?current:{saving:false,error:"Please complete the required fields.",sent:false})} onInput={noteInput} onBlur={stopTyping} className="contact-form">
-    <label><span className="form-label">Your name</span><span className="contact-control"><HiOutlineUser aria-hidden="true" /><input required autoComplete="name" value={form.name} onChange={update('name')} className={inputClass} placeholder="Your name" /></span></label>
-    <label><span className="form-label">Contact info</span><span className="contact-control"><HiOutlineAtSymbol aria-hidden="true" /><input required autoComplete="email" value={form.contactInfo} onChange={update('contactInfo')} className={inputClass} placeholder="Email or phone" /></span></label>
-    <label><span className="form-label">Company</span><span className="contact-control"><HiOutlineOfficeBuilding aria-hidden="true" /><input autoComplete="organization" value={form.company} onChange={update('company')} className={inputClass} placeholder="Company name" /></span></label>
-    <label><span className="form-label">What is this about?</span><span className="contact-control"><HiOutlineQuestionMarkCircle aria-hidden="true" /><input required value={form.subject} onChange={update('subject')} className={inputClass} placeholder="A role, a project, or a quick hello" /></span></label>
+    <div className="contact-field-grid">
+      <label><span className="form-label">Your name</span><span className="contact-control"><HiOutlineUser aria-hidden="true" /><input required autoComplete="name" value={form.name} onChange={update('name')} className={inputClass} placeholder="Your name" /></span></label>
+      <label><span className="form-label">Contact info</span><span className="contact-control"><HiOutlineAtSymbol aria-hidden="true" /><input required autoComplete="email" value={form.contactInfo} onChange={update('contactInfo')} className={inputClass} placeholder="Email or phone" /></span></label>
+      <label><span className="form-label">Company <span className="contact-optional">optional</span></span><span className="contact-control"><HiOutlineOfficeBuilding aria-hidden="true" /><input autoComplete="organization" value={form.company} onChange={update('company')} className={inputClass} placeholder="Company name" /></span></label>
+      <label><span className="form-label">What is this about?</span><span className="contact-control"><HiOutlineQuestionMarkCircle aria-hidden="true" /><input required value={form.subject} onChange={update('subject')} className={inputClass} placeholder="A role, a project, or a quick hello" /></span></label>
+    </div>
     <label className="contact-message-wrap"><span className="form-label">Message</span><span className="contact-control contact-control-message"><HiOutlinePencilAlt aria-hidden="true" /><textarea required maxLength="3000" value={form.message} onChange={update('message')} className="contact-message w-full bg-transparent pr-3 pt-2 text-base leading-5 outline-none" placeholder="Write your message" /></span></label>
     <input aria-hidden="true" tabIndex="-1" autoComplete="off" value={form.website} onChange={update('website')} className="hidden" />
-    {state.error && <p role="alert" className="border border-red-200 bg-red-50 p-2 text-base text-red-800">{state.error}</p>}
+    {state.error && <p role="alert" className="contact-alert">{state.error}</p>}
     {restart?.reviewing && <p className="contact-edit-note">Your previous message was sent. Changes will be sent as a new message.</p>}
-    <button disabled={state.saving} className="contact-submit h-10 px-5 text-base font-black text-white disabled:opacity-60">{state.saving ? <span>Sending…</span> : <><span>{restart?.reviewing ? 'Send updated message' : 'Send message'}</span><HiOutlinePaperAirplane aria-hidden="true" /></>}</button>
+    <button disabled={state.saving} className="contact-submit px-5 text-base font-black text-white disabled:opacity-60">{state.saving ? <span>Sending…</span> : <><span>{restart?.reviewing ? 'Send updated message' : 'Send message'}</span><HiOutlinePaperAirplane aria-hidden="true" /></>}</button>
   </form>;
 }
 
 export function ContactPage() {
+  const { profile } = portfolio;
+  const phone = profile.phone?.replace(/[^+\d]/g, '');
+  const directChannels = [
+    profile.email && { href: `mailto:${profile.email}`, Icon: HiMail, label: profile.email, primary: true },
+    phone && { href: `tel:${phone}`, Icon: HiOutlinePhone, label: profile.phone, ariaLabel: `Call ${profile.phone}`, tone: 'green' },
+    profile.github && { href: profile.github, Icon: GrGithub, label: 'GitHub', ariaLabel: `GitHub: ${profileHandle(profile.github)}`, external: true },
+    profile.linkedin && { href: profile.linkedin, Icon: GrLinkedin, label: 'LinkedIn', ariaLabel: `LinkedIn: ${profileHandle(profile.linkedin)}`, external: true }
+  ].filter(Boolean);
   const [activity, setActivity] = useState('ready');
   const [complete, setComplete] = useState(false);
   const [submitted, setSubmitted] = useState(null);
@@ -705,9 +1001,28 @@ export function ContactPage() {
     }
     return () => movement.current?.cancel();
   }, [complete]);
-  return <main ref={page} className={`contact-page contact-studio${complete ? ' is-complete' : ''}`}>
+  return <main ref={page} className={`contact-page contact-studio mx-auto w-full max-w-6xl flex-1${complete ? ' is-complete' : ''}`}>
     <section className="contact-room" aria-label={complete ? 'Message sent' : 'Contact'}>
-      <div className="contact-introduction" hidden={complete}><h1 id="contact-title">Contact</h1><p>A role, an idea, or just hello.</p></div>
+      <div className="contact-introduction" hidden={complete}>
+        <h1 id="contact-title">Contact</h1>
+        <p>A role, an idea, or just hello.</p>
+        {directChannels.length > 0 && (
+          <div className="contact-channels" aria-label="Direct contact links">
+            {directChannels.map(({ href, Icon, label, ariaLabel, external, primary, tone }) => (
+              <a
+                key={href}
+                href={href}
+                aria-label={ariaLabel}
+                className={`contact-channel-chip${primary ? ' is-primary' : ''}${tone === 'green' ? ' is-green' : ''}`}
+                {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+              >
+                <Icon aria-hidden="true" />
+                <span>{label}</span>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
       <div ref={bubble} className="contact-speech" hidden={!complete} tabIndex={-1} role="status">Thanks, I'll review and reach out.</div>
       <ContactScene activity={activity} />
       <div className="contact-completion-actions" hidden={!complete}>
