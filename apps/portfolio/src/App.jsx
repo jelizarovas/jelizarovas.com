@@ -1,5 +1,5 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Link, Outlet } from '@tanstack/react-router';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { GrGithub, GrLinkedin } from 'react-icons/gr';
 import {
   HiOutlineMoon,
@@ -7,6 +7,8 @@ import {
   HiArrowLeft,
   HiArrowRight,
   HiChevronDown,
+  HiChevronRight,
+  HiCheck,
   HiMail,
   HiOutlineBookOpen,
   HiOutlineAtSymbol,
@@ -22,6 +24,7 @@ import {
   HiOutlineQuestionMarkCircle,
   HiOutlineClock,
   HiOutlineCode,
+  HiOutlineDuplicate,
   HiOutlineDesktopComputer,
   HiOutlineDeviceMobile,
   HiOutlineGlobeAlt,
@@ -55,37 +58,343 @@ const STORY_CATEGORIES = portfolio.storyCategories;
 const emptyRequest = { name: '', email: '', company: '', role: '', reason: '', website: '' };
 const emptyContact = { name: '', contactInfo: '', company: '', subject: '', message: '', website: '' };
 
+const crumbSections = { projects: 'Projects', stories: 'Stories', contact: 'Contact' };
+const siteSections = [
+  { key: '', label: 'Home', to: '/', Icon: HiOutlineHome },
+  { key: 'projects', label: 'Projects', to: '/projects', Icon: HiOutlineViewGrid },
+  { key: 'stories', label: 'Stories', to: '/stories', Icon: HiOutlineBookOpen },
+  { key: 'contact', label: 'Contact', to: '/contact', Icon: HiOutlineMail }
+];
+
+// Header trail: name > section > item, derived from the current path.
+function useCrumbs() {
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  const [section, slug] = pathname.split('/').filter(Boolean);
+  const label = crumbSections[section];
+  if (!label) return [];
+  const crumbs = [{ label, to: `/${section}`, section, exact: !slug }];
+  const item = slug && (section === 'projects'
+    ? portfolio.projects.find(project => project.slug === slug)?.name
+    : section === 'stories' ? portfolio.stories.find(story => story.slug === slug)?.title : null);
+  if (item) crumbs.push({ label: item, detail: true });
+  return crumbs;
+}
+
+// Copies a value without closing the menu; the icon turns into a check for a moment.
+function CopyButton({ value, label }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(value); setCopied(true); } catch { /* clipboard blocked: leave the icon as is */ }
+  };
+  return <button type="button" className="contact-copy" onClick={copy} aria-label={copied ? `Copied ${label}` : `Copy ${label}`}>
+    {copied ? <HiCheck aria-hidden="true" /> : <HiOutlineDuplicate aria-hidden="true" />}
+  </button>;
+}
+
+// Phones have no footer: the header's phone button opens the same contact details.
+function ContactMenu() {
+  const { profile } = portfolio;
+  const phone = profile.phone?.replace(/[^+\d]/g, '');
+  const menuId = `contact-menu-${useId().replace(/[^a-z0-9]/gi, '')}`;
+  const menu = useRef(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const element = menu.current;
+    const onToggle = event => setOpen(event.newState === 'open');
+    element?.addEventListener('toggle', onToggle);
+    return () => element?.removeEventListener('toggle', onToggle);
+  }, []);
+  const close = () => { if (menu.current?.matches?.(':popover-open')) menu.current.hidePopover(); };
+  const handle = url => url.replace(/\/+$/, '').split('/').pop();
+  const items = [
+    // The phone icon already says "call"; texting is a second button on the same row.
+    phone && { href: `tel:${phone}`, Icon: HiOutlinePhone, label: profile.phone, ariaLabel: `Call ${profile.phone}`, sms: `sms:${phone}`, copy: profile.phone },
+    profile.email && { href: `mailto:${profile.email}`, Icon: HiMail, label: profile.email, copy: profile.email },
+    // The brand icon names the site, so only the handle is shown; copy gives the full URL.
+    profile.github && { href: profile.github, Icon: GrGithub, label: handle(profile.github), ariaLabel: `GitHub: ${handle(profile.github)}`, external: true, copy: profile.github },
+    profile.linkedin && { href: profile.linkedin, Icon: GrLinkedin, label: handle(profile.linkedin), ariaLabel: `LinkedIn: ${handle(profile.linkedin)}`, external: true, copy: profile.linkedin }
+  ].filter(Boolean);
+  return <>
+    <button type="button" className="header-social contact-toggle" popoverTarget={menuId} aria-controls={menuId} aria-expanded={open} aria-label="Contact details">
+      <HiOutlinePhone aria-hidden="true" className="contact-toggle-icon" /><HiChevronDown aria-hidden="true" className="contact-toggle-caret" />
+    </button>
+    <ul id={menuId} ref={menu} popover="auto" className="crumb-menu contact-menu" aria-label="Contact details">
+      {items.map(({ href, Icon, label, ariaLabel, external, sms, copy }) => <li key={href} className="contact-menu-split">
+        <a href={href} onClick={close} aria-label={ariaLabel} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+          <Icon aria-hidden="true" /><span>{label}</span>
+        </a>
+        {sms && <a href={sms} onClick={close} className="contact-sms" aria-label={`Text ${label}`}><HiOutlineChatAlt2 aria-hidden="true" /><span>SMS</span></a>}
+        {copy && <CopyButton value={copy} label={sms ? label : ariaLabel || label} />}
+      </li>)}
+    </ul>
+  </>;
+}
+
+// Section crumb doubles as a switcher: a native popover listing every section.
+function SectionSwitcher({ crumb }) {
+  const menuId = `crumb-menu-${useId().replace(/[^a-z0-9]/gi, '')}`;
+  const menu = useRef(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const element = menu.current;
+    const onToggle = event => setOpen(event.newState === 'open');
+    element?.addEventListener('toggle', onToggle);
+    return () => element?.removeEventListener('toggle', onToggle);
+  }, [crumb.exact]);
+  const close = () => { if (menu.current?.matches?.(':popover-open')) menu.current.hidePopover(); };
+  // Inside an item the crumb leads back to its list; on the list itself it switches sections.
+  if (!crumb.exact) return <Link to={crumb.to} className="crumb-switch"><span>{crumb.label}</span></Link>;
+  return <>
+    <button type="button" className={`crumb-switch${crumb.exact ? ' is-current' : ''}`} popoverTarget={menuId} aria-controls={menuId} aria-expanded={open}>
+      <span>{crumb.label}</span><HiChevronDown aria-hidden="true" />
+    </button>
+    <ul id={menuId} ref={menu} popover="auto" className="crumb-menu" aria-label="Site sections">
+      {siteSections.map(({ key, label, to, Icon }) => {
+        const current = key === crumb.section;
+        return <li key={label}><Link to={to} onClick={close} aria-current={current && crumb.exact ? 'page' : undefined} className={current ? 'is-current' : undefined}>
+          <Icon aria-hidden="true" /><span>{label}</span>{current && <HiCheck className="crumb-check" aria-hidden="true" />}
+        </Link></li>;
+      })}
+    </ul>
+  </>;
+}
+
+// Slide changed crumbs in from the side the user is moving toward.
+function useCrumbDirection(crumbs) {
+  const index = siteSections.findIndex(item => item.key === (crumbs[0]?.section || ''));
+  const previous = useRef(null);
+  const direction = previous.current === null || previous.current === index ? 0 : index > previous.current ? 1 : -1;
+  useEffect(() => { previous.current = index; }, [index]);
+  return direction;
+}
+
+// Keep the outgoing section label for one slide so old and new can move together.
+function useCrumbTicker(label, direction) {
+  const [state, setState] = useState({ label, leaving: null, direction: 1, count: 0 });
+  if (state.label !== label) {
+    // Only animate a swap between two sections; appearing or disappearing is handled by the list item.
+    setState({ label, leaving: state.label && label ? state.label : null, direction: direction || 1, count: state.label && label ? state.count + 1 : state.count });
+  }
+  useEffect(() => {
+    if (!state.leaving) return undefined;
+    const timer = setTimeout(() => setState(current => ({ ...current, leaving: null })), 360);
+    return () => clearTimeout(timer);
+  }, [state.leaving, state.count]);
+  return state;
+}
+
+// Remember a crumb that just disappeared long enough to animate it out.
+function useExitingLabel(label) {
+  const [exiting, setExiting] = useState(null);
+  const previous = useRef(label);
+  useLayoutEffect(() => {
+    if (!label && previous.current) setExiting(previous.current);
+    else if (label) setExiting(null);
+    previous.current = label;
+  }, [label]);
+  useEffect(() => {
+    if (!exiting) return undefined;
+    const timer = setTimeout(() => setExiting(null), 320);
+    return () => clearTimeout(timer);
+  }, [exiting]);
+  return label ? null : exiting;
+}
+
+// Fold the name to initials only when the trail would not fit with it written out.
+// "Fits" is always judged as if the name were full (adding back whatever is folded
+// and whatever the item title is cutting off), so folding never flips back and forth.
+function useCompactBrand(markRef, trailKey) {
+  const [compact, setCompact] = useState(false);
+  useLayoutEffect(() => {
+    const mark = markRef.current;
+    if (!mark) return undefined;
+    const list = mark.querySelector('ol');
+    const measure = () => {
+      const rests = [...mark.querySelectorAll('.brand-rest')];
+      let folded = 0;
+      for (const rest of rests) {
+        rest.style.setProperty('--rest-width', `${rest.scrollWidth}px`);
+        folded += rest.scrollWidth - rest.getBoundingClientRect().width;
+      }
+      const title = mark.querySelector('.crumb-detail .crumb-current');
+      const titleCut = title ? Math.max(0, title.scrollWidth - title.clientWidth) : 0;
+      // The list stretches to the bar, so measure its items' span rather than its own width.
+      const items = [...list.children];
+      const used = items.length ? items.at(-1).getBoundingClientRect().right - items[0].getBoundingClientRect().left : 0;
+      setCompact(used + folded + titleCut > mark.clientWidth + 1);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(mark);
+    // The section crumb swaps over ~0.35s; measure again once it has settled, and after fonts load.
+    const settle = setTimeout(measure, 420);
+    document.fonts?.ready.then(measure);
+    return () => { observer.disconnect(); clearTimeout(settle); };
+  }, [markRef, trailKey]);
+  return compact;
+}
+
 function BrandHeader() {
   const { profile } = portfolio;
+  const crumbs = useCrumbs();
+  const direction = useCrumbDirection(crumbs);
+  const [section, detail] = crumbs;
+  const ticker = useCrumbTicker(section?.label, direction);
+  const exitingSection = useExitingLabel(section?.label);
+  const exitingDetail = useExitingLabel(detail?.label);
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => 'light');
+  const markRef = useRef(null);
+  const compact = useCompactBrand(markRef, `${section?.label}|${detail?.label}`);
+  const words = profile.displayName.split(/\s+/);
   return <>
-    <header className="bg-gradient-to-r from-indigo-500 via-violet-500 to-pink-500 text-white">
+    <header className="site-header">
       <div className="brand-bar">
-        <Link to="/" className="leading-none">
-          <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-white/75">Portfolio of</span>
-          <span className="mt-1 block text-sm font-black uppercase tracking-wide md:text-xl">{profile.displayName}</span>
-        </Link>
+        <nav className="brand-mark" aria-label="Breadcrumb" ref={markRef} data-compact={compact ? 'true' : undefined}>
+          <ol>
+            <li><Link to="/" className="brand-name" aria-label={profile.displayName}>
+              {/* Each word keeps its initial; the rest folds away, so the name animates into "AJ". */}
+              {words.map((word, index) => <React.Fragment key={index}>
+                <span className="brand-initial" aria-hidden="true">{word[0]}</span>
+                <span className="brand-rest" aria-hidden="true">{word.slice(1)}{index < words.length - 1 ? ' ' : ''}</span>
+              </React.Fragment>)}
+            </Link></li>
+            {section && <li key="section" data-enter="">
+              <HiChevronRight className="crumb-separator" aria-hidden="true" />
+              <span className={`crumb-ticker crumb-ticker-${ticker.direction < 0 ? 'down' : 'up'}`}>
+                {ticker.leaving && <span className="crumb-ticker-out" aria-hidden="true"><span className="crumb-switch">{ticker.leaving}<HiChevronDown /></span></span>}
+                <span className={ticker.count ? 'crumb-ticker-in' : undefined} key={ticker.count}><SectionSwitcher crumb={section} /></span>
+              </span>
+            </li>}
+            {exitingSection && <li key="section-exit" className="crumb-exit" aria-hidden="true">
+              <HiChevronRight className="crumb-separator" />
+              <span className="crumb-switch">{exitingSection}<HiChevronDown /></span>
+            </li>}
+            {detail && <li key={detail.label} className="crumb-detail" data-enter="">
+              <HiChevronRight className="crumb-separator" aria-hidden="true" />
+              <span className="crumb-current" aria-current="page">{detail.label}</span>
+            </li>}
+            {exitingDetail && <li key="detail-exit" className="crumb-detail crumb-exit" aria-hidden="true">
+              <HiChevronRight className="crumb-separator" />
+              <span className="crumb-current">{exitingDetail}</span>
+            </li>}
+          </ol>
+        </nav>
         <nav className="desktop-nav" aria-label="Primary navigation">
-          <Link to="/projects" activeProps={{ className: 'is-active' }}><HiOutlineViewGrid />Projects</Link>
-          <Link to="/stories" activeProps={{ className: 'is-active' }}><HiOutlineBookOpen />Stories</Link>
-          <Link to="/contact" activeProps={{ className: 'is-active' }}><HiOutlineMail />Contact</Link>
+          <Link to="/" activeOptions={{ exact: true }} activeProps={{ className: 'is-active' }}><HiOutlineHome /><span>Home</span></Link>
+          <Link to="/projects" activeProps={{ className: 'is-active' }}><HiOutlineViewGrid /><span>Projects</span></Link>
+          <Link to="/stories" activeProps={{ className: 'is-active' }}><HiOutlineBookOpen /><span>Stories</span></Link>
+          <Link to="/contact" activeProps={{ className: 'is-active' }}><HiOutlineMail /><span>Contact</span></Link>
         </nav>
         <div className="brand-socials flex items-center gap-1.5">
-          <button type="button" className="header-social theme-toggle" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={theme === 'dark'} title={theme === 'dark' ? 'Switch to daylight' : 'Switch to moonlight'}>{theme === 'dark' ? <HiOutlineSun aria-hidden="true" /> : <HiOutlineMoon aria-hidden="true" />}</button>
-          {profile.phone && <a className="header-social" href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`} aria-label={`Call ${profile.phone}`} title={`Call ${profile.phone}`}><HiOutlinePhone /></a>}
-          {profile.phone && <a className="header-social" href={`sms:${profile.phone.replace(/[^+\d]/g, '')}`} aria-label={`Text ${profile.phone}`} title={`Text ${profile.phone}`}><HiOutlineChatAlt2 /></a>}
-          <Link className="header-social" to="/contact" aria-label={`Email ${profile.email}`} title={profile.email}><HiMail /></Link>
-          <a className="header-social" href={profile.github} target="_blank" rel="noreferrer" aria-label="Arnas Jelizarovas on GitHub" title="GitHub"><GrGithub /></a>
-          <a className="header-social" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="Arnas Jelizarovas on LinkedIn" title="LinkedIn"><GrLinkedin /></a>
+          <button type="button" className="header-social theme-toggle" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={theme === 'dark'}>{theme === 'dark' ? <HiOutlineSun aria-hidden="true" /> : <HiOutlineMoon aria-hidden="true" />}</button>
+          <ContactMenu />
         </div>
       </div>
     </header>
   </>;
 }
 
+// Contact channels live in the footer so the header stays navigation-only.
+const profileHandle = url => url.replace(/\/+$/, '').split('/').pop();
+
+// A footer contact link: click opens it; press and hold (~0.5s) copies the value
+// instead, the icon turning into a check for a moment. The click that ends a
+// long press is swallowed so the link doesn't also open.
+function FooterContact({ href, Icon, label, ariaLabel, copy, external }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(0), held = useRef(false);
+  useEffect(() => {
+    if (!copied) return undefined;
+    const reset = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(reset);
+  }, [copied]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const start = event => {
+    if (event.button !== 0) return;
+    held.current = false;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(async () => {
+      held.current = true;
+      try { await navigator.clipboard.writeText(copy); setCopied(true); } catch { /* clipboard blocked */ }
+    }, 500);
+  };
+  const cancel = () => clearTimeout(timer.current);
+  const ShownIcon = copied ? HiCheck : Icon;
+  return <li>
+    <a href={href} aria-label={ariaLabel} data-copied={copied ? 'true' : undefined}
+      onPointerDown={start} onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel}
+      onContextMenu={event => { if (held.current) event.preventDefault(); }}
+      onClick={event => { if (held.current) { event.preventDefault(); held.current = false; } }}
+      {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+      <ShownIcon aria-hidden="true" /><span>{label}</span>
+    </a>
+  </li>;
+}
+
+// Pinned below the scroll area on wide screens; at the end of the content on phones.
+function SiteFooter({ placement }) {
+  const { profile } = portfolio;
+  const phone = profile.phone?.replace(/[^+\d]/g, '');
+  return <footer className={`site-footer site-footer-${placement}`}>
+    <div className="site-footer-inner">
+      <p className="site-footer-copy">© {new Date().getFullYear()} <Link to="/">jelizarovas.com</Link></p>
+      <ul className="site-footer-links" aria-label="Contact details (press and hold to copy)">
+        {profile.email && <FooterContact href={`mailto:${profile.email}`} Icon={HiMail} label={profile.email} copy={profile.email} />}
+        {phone && <FooterContact href={`tel:${phone}`} Icon={HiOutlinePhone} label={profile.phone} ariaLabel={`Call ${profile.phone}`} copy={profile.phone} />}
+        {/* The brand icon names the site, so only the handle is shown; holding copies the full URL. */}
+        {profile.github && <FooterContact href={profile.github} Icon={GrGithub} label={profileHandle(profile.github)} ariaLabel={`GitHub: ${profileHandle(profile.github)}`} copy={profile.github} external />}
+        {profile.linkedin && <FooterContact href={profile.linkedin} Icon={GrLinkedin} label={profileHandle(profile.linkedin)} ariaLabel={`LinkedIn: ${profileHandle(profile.linkedin)}`} copy={profile.linkedin} external />}
+      </ul>
+    </div>
+  </footer>;
+}
+
+// LotPro's dock rule: scrolling down 3rem from where the direction last changed hides
+// the pill, scrolling up 1rem shows it, and near the top it always shows.
+const DOCK_HIDE_DOWN = 48, DOCK_SHOW_UP = 16;
+function nextDockHide(state, y) {
+  const last = state.last ?? y;
+  if (y <= DOCK_SHOW_UP) return { hidden: false, anchor: y, last: y };
+  const goingDown = y > last, goingUp = y < last;
+  const wasDown = last >= state.anchor;
+  const anchor = (goingDown && !wasDown) || (goingUp && wasDown) ? last : state.anchor;
+  if (!state.hidden && y - anchor >= DOCK_HIDE_DOWN) return { hidden: true, anchor: y, last: y };
+  if (state.hidden && anchor - y >= DOCK_SHOW_UP) return { hidden: false, anchor: y, last: y };
+  return { hidden: state.hidden, anchor, last: y };
+}
+
+function useDockHidden() {
+  const [hidden, setHidden] = useState(false);
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  useEffect(() => { setHidden(false); }, [pathname]);
+  useEffect(() => {
+    const scroller = document.querySelector('.site-scroll');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!scroller) return undefined;
+    let state = { hidden: false, anchor: scroller.scrollTop, last: scroller.scrollTop };
+    const onScroll = () => {
+      // Reduced motion: the dock never slides away.
+      state = reduced.matches ? { hidden: false, anchor: scroller.scrollTop, last: scroller.scrollTop } : nextDockHide(state, scroller.scrollTop);
+      setHidden(state.hidden);
+    };
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => scroller.removeEventListener('scroll', onScroll);
+  }, [pathname]);
+  return hidden;
+}
+
 function MobileNav() {
   const itemClass = 'mobile-nav-item';
-  return <nav className="mobile-nav md:hidden" aria-label="Primary navigation">
+  const hidden = useDockHidden();
+  const [focused, setFocused] = useState(false);
+  // Keyboard focus inside keeps it shown, so tabbing never lands on an off-screen link.
+  return <nav className="mobile-nav md:hidden" aria-label="Primary navigation" data-hidden={hidden && !focused ? 'true' : undefined}
+    onFocus={event => setFocused(event.target.matches(':focus-visible'))} onBlur={() => setFocused(false)}>
     <Link to="/" className={itemClass} activeOptions={{ exact: true }} activeProps={{ className: `${itemClass} is-active` }}><HiOutlineHome /><span>Home</span></Link>
     <Link to="/projects" className={itemClass} activeProps={{ className: `${itemClass} is-active` }}><HiOutlineViewGrid /><span>Projects</span></Link>
     <Link to="/stories" className={itemClass} activeProps={{ className: `${itemClass} is-active` }}><HiOutlineBookOpen /><span>Stories</span></Link>
@@ -94,7 +403,7 @@ function MobileNav() {
 }
 
 export function PortfolioLayout() {
-  return <div className="site-shell flex h-svh flex-col overflow-hidden bg-white text-slate-950"><RouteMotion /><BrandHeader /><div className="site-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" data-scroll-restoration-id="portfolio"><div className="route-page" data-page-motion=""><Outlet /></div></div><MobileNav /></div>;
+  return <div className="site-shell flex h-svh flex-col overflow-hidden bg-white text-slate-950"><RouteMotion /><BrandHeader /><div className="site-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" data-scroll-restoration-id="portfolio"><div className="route-page" data-page-motion=""><Outlet /></div></div><SiteFooter placement="pinned" /><MobileNav /></div>;
 }
 
 function WWWzard({ compact = false }) {
@@ -163,7 +472,7 @@ export function HomePage() {
           <h1>{portfolio.profile.homeHeadline}</h1>
           <p>{portfolio.profile.homeIntroduction}</p>
         </div>
-        <div className="mobile-hero-actions"><Link to="/projects">See my projects <HiArrowRight /></Link><Link to="/stories">Read the stories <HiArrowRight /></Link></div>
+        <div className="mobile-hero-actions"><Link to="/projects"><span>See my projects</span> <HiArrowRight /></Link><Link to="/stories"><span>Read the stories</span> <HiArrowRight /></Link></div>
       </div>
     </section>
     <section className="desktop-home-hero mx-auto hidden w-full max-w-6xl flex-1 items-center gap-12 px-5 md:grid md:grid-cols-[0.9fr_1.1fr] lg:px-8">
@@ -173,7 +482,7 @@ export function HomePage() {
       <div>
         <h1 className="max-w-2xl text-5xl font-black leading-[0.98] tracking-tight lg:text-6xl">{portfolio.profile.homeHeadline}</h1>
         <p className="mt-6 max-w-xl text-lg leading-8 text-slate-700">{portfolio.profile.homeIntroduction}</p>
-        <div className="mt-8 flex flex-wrap gap-3"><Link to="/projects" className="inline-flex h-12 items-center gap-2 bg-slate-950 px-5 text-sm font-black text-white hover:bg-violet-700">See my projects <HiArrowRight /></Link><Link to="/stories" className="inline-flex h-12 items-center gap-2 border border-slate-300 px-5 text-sm font-black hover:border-violet-500 hover:text-violet-700">Read the stories <HiArrowRight /></Link></div>
+        <div className="mt-8 flex flex-wrap gap-3"><Link to="/projects" className="inline-flex h-12 items-center gap-2 bg-slate-950 px-5 text-base font-black text-white hover:bg-violet-700"><span>See my projects</span> <HiArrowRight /></Link><Link to="/stories" className="hero-secondary inline-flex h-12 items-center gap-2 px-5 text-base font-black"><span>Read the stories</span> <HiArrowRight /></Link></div>
       </div>
     </section>
   </main>;
@@ -195,10 +504,9 @@ export function ProjectCaseStudyPage({ project }) {
   const nextProject = portfolio.projects[(currentIndex + 1) % portfolio.projects.length];
   const caseStudy = project.caseStudy || {};
   return <main className="case-study-page mx-auto w-full max-w-6xl flex-1">
-    <div className="case-back-row"><Link to="/projects"><HiArrowLeft />All projects</Link></div>
     <section className="case-hero">
       <ProjectVisual project={project} large />
-      <div><span>{project.status}</span><h1>{project.name}</h1><p>{project.shortDescription}</p><div className="case-links">{project.url && <a href={project.url} target="_blank" rel="noreferrer"><HiOutlineExternalLink />Open project</a>}{project.repo && <a href={project.repo} target="_blank" rel="noreferrer"><GrGithub />Source</a>}</div></div>
+      <div><span>{project.status}</span><h1>{project.name}</h1><p>{project.shortDescription}</p><div className="case-links">{project.url && <a href={project.url} target="_blank" rel="noreferrer"><HiOutlineExternalLink /><span>Open project</span></a>}{project.repo && <a href={project.repo} target="_blank" rel="noreferrer"><GrGithub /><span>Source</span></a>}</div></div>
     </section>
     <article className="case-study-content">
       <section><h2>The problem</h2><p>{caseStudy.problem || caseStudy.summary}</p></section>
@@ -221,19 +529,19 @@ function ResumeRequestForm() {
       setState({ saving: false, error: '', requestId: result.requestId }); setForm(emptyRequest);
     } catch (error) { setState({ saving: false, error: error.message || 'Your request could not be submitted.', requestId: '' }); }
   };
-  const field = (key, label, props = {}) => <label><span className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">{label}</span><input {...props} value={form[key]} onChange={event => setForm({ ...form, [key]: event.target.value })} className="h-11 w-full border border-slate-300 bg-white px-3 text-sm outline-none focus:border-violet-500" /></label>;
+  const field = (key, label, props = {}) => <label><span className="mb-1.5 block text-base font-black uppercase tracking-[0.14em] text-slate-500">{label}</span><input {...props} value={form[key]} onChange={event => setForm({ ...form, [key]: event.target.value })} className="h-11 w-full border border-slate-300 bg-white px-3 text-base outline-none focus:border-violet-500" /></label>;
   return <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">
     {field('name', 'Your name', { required: true, autoComplete: 'name' })}{field('email', 'Work email', { required: true, type: 'email', autoComplete: 'email' })}{field('company', 'Company', { required: true, autoComplete: 'organization' })}
-    <label><span className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Role or opening</span><input required value={form.role} onChange={event => setForm({ ...form, role: event.target.value })} className="h-11 w-full border border-slate-300 bg-white px-3 text-sm outline-none focus:border-violet-500" placeholder="Job title or posting link" /><span className="mt-1.5 block text-xs leading-5 text-slate-500">I tailor the résumé to the role, so a title or job link helps me send the right version.</span></label>
-    <label className="md:col-span-2"><span className="mb-1.5 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Any note you want to leave me?</span><textarea maxLength="1200" value={form.reason} onChange={event => setForm({ ...form, reason: event.target.value })} className="min-h-28 w-full border border-slate-300 bg-white p-3 text-sm leading-6 outline-none focus:border-violet-500" placeholder="Optional" /></label>
+    <label><span className="mb-1.5 block text-base font-black uppercase tracking-[0.14em] text-slate-500">Role or opening</span><input required value={form.role} onChange={event => setForm({ ...form, role: event.target.value })} className="h-11 w-full border border-slate-300 bg-white px-3 text-base outline-none focus:border-violet-500" placeholder="Job title or posting link" /><span className="mt-1.5 block text-base leading-5 text-slate-500">I tailor the résumé to the role, so a title or job link helps me send the right version.</span></label>
+    <label className="md:col-span-2"><span className="mb-1.5 block text-base font-black uppercase tracking-[0.14em] text-slate-500">Any note you want to leave me?</span><textarea maxLength="1200" value={form.reason} onChange={event => setForm({ ...form, reason: event.target.value })} className="min-h-28 w-full border border-slate-300 bg-white p-3 text-base leading-6 outline-none focus:border-violet-500" placeholder="Optional" /></label>
     <input aria-hidden="true" tabIndex="-1" autoComplete="off" value={form.website} onChange={event => setForm({ ...form, website: event.target.value })} className="hidden" />
-    {state.error && <p role="alert" className="border border-red-200 bg-red-50 p-3 text-sm text-red-800 md:col-span-2">{state.error}</p>}{state.requestId && <p className="border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 md:col-span-2">Request received. I will review it and send a private link with a separate reference number.</p>}
-    <button disabled={state.saving} className="h-12 bg-slate-950 px-5 text-sm font-black uppercase tracking-wide text-white hover:bg-violet-700 disabled:opacity-60 md:col-span-2">{state.saving ? 'Sending request…' : 'Request résumé'}</button>
+    {state.error && <p role="alert" className="border border-red-200 bg-red-50 p-3 text-base text-red-800 md:col-span-2">{state.error}</p>}{state.requestId && <p className="border border-emerald-200 bg-emerald-50 p-3 text-base text-emerald-900 md:col-span-2">Request received. I will review it and send a private link with a separate reference number.</p>}
+    <button disabled={state.saving} className="h-12 bg-slate-950 px-5 text-base font-black uppercase tracking-wide text-white hover:bg-violet-700 disabled:opacity-60 md:col-span-2"><span>{state.saving ? 'Sending request…' : 'Request résumé'}</span></button>
   </form>;
 }
 
 export function ResumeRequestPage() {
-  return <main className="border-b border-slate-200 bg-slate-50"><div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-[0.8fr_1.2fr] lg:px-8 lg:py-20"><div><HiOutlineDocumentText className="h-10 w-10 text-violet-600" /><p className="mt-6 text-[11px] font-black uppercase tracking-[0.18em] text-violet-700">Résumé requests</p><h1 className="mt-2 text-4xl font-black tracking-tight">Need a copy?</h1><p className="mt-5 max-w-md leading-7 text-slate-600">I keep my résumé off the public web. Send me the role and I will share a private link with the version that fits it best.</p><Link to="/projects" className="mt-7 inline-flex items-center gap-2 text-sm font-black text-violet-700">See my project work <HiArrowRight /></Link></div><ResumeRequestForm /></div></main>;
+  return <main className="border-b border-slate-200 bg-slate-50"><div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-[0.8fr_1.2fr] lg:px-8 lg:py-20"><div><HiOutlineDocumentText className="h-10 w-10 text-violet-600" /><p className="mt-6 text-base font-black uppercase tracking-[0.18em] text-violet-700">Résumé requests</p><h1 className="mt-2 text-4xl font-black tracking-tight">Need a copy?</h1><p className="mt-5 max-w-md leading-7 text-slate-600">I keep my résumé off the public web. Send me the role and I will share a private link with the version that fits it best.</p><Link to="/projects" className="mt-7 inline-flex items-center gap-2 text-base font-black text-violet-700">See my project work <HiArrowRight /></Link></div><ResumeRequestForm /></div></main>;
 }
 
 function formatStoryDate(value) {
@@ -295,7 +603,7 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
     </Link>)}</div>
     {filteredStories.length === 0 && <div className="story-empty"><HiOutlineSearch /><h2>No stories match those filters.</h2><button type="button" onClick={() => onSearchChange({ category: 'all', range: 'all', sort: 'newest' })}>Show every story</button></div>}
     <div ref={sentinel} className="story-sentinel" aria-hidden="true" />
-    {hasMore && <button type="button" className="story-load-more" onClick={() => setPage(current => current + 1)}>Load more stories</button>}
+    {hasMore && <button type="button" className="story-load-more" onClick={() => setPage(current => current + 1)}><span>Load more stories</span></button>}
   </main>;
 }
 
@@ -304,7 +612,7 @@ export function StoryPage({ story }) {
   return <main className="story-page mx-auto w-full max-w-6xl flex-1">
     <section className="story-hero">
       <StoryVisual story={story} />
-      <div><Link to="/stories" className="story-back"><HiArrowLeft />All stories</Link><p className="story-kicker">{category?.label || story.category}</p><h1>{story.title}</h1><div className="story-byline"><time dateTime={story.publishedAt}>{formatStoryDate(story.publishedAt)}</time><span>{story.readingMinutes || 4} min read</span></div></div>
+      <div><p className="story-kicker">{category?.label || story.category}</p><h1>{story.title}</h1><div className="story-byline"><time dateTime={story.publishedAt}>{formatStoryDate(story.publishedAt)}</time><span>{story.readingMinutes || 4} min read</span></div></div>
     </section>
     <article className="story-article">
       <p className="story-deck">{story.summary}</p>
@@ -347,17 +655,17 @@ function ContactForm({ onActivity, onComplete, restart }) {
       setState({ saving: false, error: '', sent: true }); onComplete(submitted);
     } catch (error) { setState({ saving: false, error: error.message || 'Your message could not be sent.', sent: false }); }
   };
-  const inputClass = 'contact-field w-full bg-transparent pr-3 text-sm outline-none';
+  const inputClass = 'contact-field w-full bg-transparent pr-3 text-base outline-none';
   return <form onSubmit={submit} onInvalid={()=>setState(current=>current.saving?current:{saving:false,error:"Please complete the required fields.",sent:false})} onInput={noteInput} onBlur={stopTyping} className="contact-form">
     <label><span className="form-label">Your name</span><span className="contact-control"><HiOutlineUser aria-hidden="true" /><input required autoComplete="name" value={form.name} onChange={update('name')} className={inputClass} placeholder="Your name" /></span></label>
     <label><span className="form-label">Contact info</span><span className="contact-control"><HiOutlineAtSymbol aria-hidden="true" /><input required autoComplete="email" value={form.contactInfo} onChange={update('contactInfo')} className={inputClass} placeholder="Email or phone" /></span></label>
     <label><span className="form-label">Company</span><span className="contact-control"><HiOutlineOfficeBuilding aria-hidden="true" /><input autoComplete="organization" value={form.company} onChange={update('company')} className={inputClass} placeholder="Company name" /></span></label>
     <label><span className="form-label">What is this about?</span><span className="contact-control"><HiOutlineQuestionMarkCircle aria-hidden="true" /><input required value={form.subject} onChange={update('subject')} className={inputClass} placeholder="A role, a project, or a quick hello" /></span></label>
-    <label className="contact-message-wrap"><span className="form-label">Message</span><span className="contact-control contact-control-message"><HiOutlinePencilAlt aria-hidden="true" /><textarea required maxLength="3000" value={form.message} onChange={update('message')} className="contact-message w-full bg-transparent pr-3 pt-2 text-sm leading-5 outline-none" placeholder="Write your message" /></span></label>
+    <label className="contact-message-wrap"><span className="form-label">Message</span><span className="contact-control contact-control-message"><HiOutlinePencilAlt aria-hidden="true" /><textarea required maxLength="3000" value={form.message} onChange={update('message')} className="contact-message w-full bg-transparent pr-3 pt-2 text-base leading-5 outline-none" placeholder="Write your message" /></span></label>
     <input aria-hidden="true" tabIndex="-1" autoComplete="off" value={form.website} onChange={update('website')} className="hidden" />
-    {state.error && <p role="alert" className="border border-red-200 bg-red-50 p-2 text-xs text-red-800">{state.error}</p>}
+    {state.error && <p role="alert" className="border border-red-200 bg-red-50 p-2 text-base text-red-800">{state.error}</p>}
     {restart?.reviewing && <p className="contact-edit-note">Your previous message was sent. Changes will be sent as a new message.</p>}
-    <button disabled={state.saving} className="contact-submit h-10 px-5 text-sm font-black text-white disabled:opacity-60">{state.saving ? 'Sending…' : <><span>{restart?.reviewing ? 'Send updated message' : 'Send message'}</span><HiOutlinePaperAirplane aria-hidden="true" /></>}</button>
+    <button disabled={state.saving} className="contact-submit h-10 px-5 text-base font-black text-white disabled:opacity-60">{state.saving ? <span>Sending…</span> : <><span>{restart?.reviewing ? 'Send updated message' : 'Send message'}</span><HiOutlinePaperAirplane aria-hidden="true" /></>}</button>
   </form>;
 }
 
@@ -403,8 +711,8 @@ export function ContactPage() {
       <div ref={bubble} className="contact-speech" hidden={!complete} tabIndex={-1} role="status">Thanks, I'll review and reach out.</div>
       <ContactScene activity={activity} />
       <div className="contact-completion-actions" hidden={!complete}>
-        <button type="button" onClick={() => compose(false)}>Send another one</button>
-        <button type="button" onClick={() => compose(true)}>Review and edit sent one</button>
+        <button type="button" onClick={() => compose(false)}><span>Send another one</span></button>
+        <button type="button" onClick={() => compose(true)}><span>Review and edit sent one</span></button>
       </div>
     </section>
     <section className="contact-desk" aria-label="Send a message" inert={complete} aria-hidden={complete || undefined}>
@@ -414,5 +722,5 @@ export function ContactPage() {
 }
 
 export function NotFoundPage() {
-  return <main className="mx-auto max-w-6xl px-5 py-24 text-center lg:px-8"><p className="text-[11px] font-black uppercase tracking-[0.18em] text-violet-700">404</p><h1 className="mt-3 text-4xl font-black">I do not have a page here.</h1><Link to="/" className="mt-7 inline-flex items-center gap-2 font-black text-violet-700"><HiArrowLeft />Return home</Link></main>;
+  return <main className="mx-auto max-w-6xl px-5 py-24 text-center lg:px-8"><p className="text-base font-black uppercase tracking-[0.18em] text-violet-700">404</p><h1 className="mt-3 text-4xl font-black">I do not have a page here.</h1><Link to="/" className="mt-7 inline-flex items-center gap-2 font-black text-violet-700"><HiArrowLeft />Return home</Link></main>;
 }
