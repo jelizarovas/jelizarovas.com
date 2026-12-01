@@ -1,22 +1,22 @@
 {
   "wwwzard-home.poster.svg": {
     "scene": "wwwzard.scene.json",
-    "sha256": "ed1132f0398a78e0ab5434f75caf6da018e6172ac6b5d93b1d9cbdfca2c4cd39",
+    "sha256": "edf0ad61405f4a33bd5c31a1ee761c2f250035a76bb9550bbc86a9eb4f26f70a",
     "gzipBytes": 9061
   },
   "wwwzard-projects.poster.svg": {
     "scene": "wwwzard-projects.scene.json",
-    "sha256": "9d71746621112072fa9af5f1eec276accf035760c52586f24d62103bb4330743",
+    "sha256": "8f6b74df8b4d1bc8c29ad4a41b37fdc42d6e181eed6b76a29846527f88e59892",
     "gzipBytes": 5293
   },
   "wwwzard-stories.poster.svg": {
     "scene": "wwwzard-stories.scene.json",
-    "sha256": "06bb0684d31470350720dd9a16ac08ba259be0b5caea1cb88fd78f2771311eaa",
+    "sha256": "397eb397ee2b1bcc93c9df353a42b579aa82592a4ad8cfb9d1313fa57ab8d80c",
     "gzipBytes": 3545
   },
   "wwwzard-contact.poster.svg": {
     "scene": "wwwzard-contact.scene.json",
-    "sha256": "96201e77d990c66b61d50e0a04116595e166365752548af8381c3bf57d825327",
+    "sha256": "93504d2c8d5ba0b071270009aea0c3478dc1f8b1845c146b28f1c43221470c25",
     "gzipBytes": 9607
   }
 }

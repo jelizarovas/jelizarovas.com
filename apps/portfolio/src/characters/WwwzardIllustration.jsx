@@ -5,10 +5,21 @@ import {handleThemeEvent} from '../theme';
 import {concealLive, posterMarkup, revealWhenSettled} from './posters';
 import ScenePoster from './ScenePoster';
 
-let homePromise=null;
+let homePromise=null,homeController=null;
+const STEP_RATE=240;
+// Built in idle time so the mount skips validating and compiling the rig (~11 ms -> ~4 ms).
+// Same scene object and providers as the mount; single use, the player owns and disposes it.
+function buildHomeController([{createIllustrationController},{default:scene},{applyMotionLayers}]){
+ const schedule=window.requestIdleCallback||(fn=>setTimeout(fn,200));
+ schedule(()=>{
+  if(homeController)return;
+  try{homeController=createIllustrationController(scene,{motionLayerSolver:applyMotionLayers,stepRate:STEP_RATE});}catch{homeController=null;}
+ });
+}
 // Shared with the router so Home's rig is warm before a visitor travels back to it.
 export function prewarmHome(){
  homePromise??=Promise.all([import('@posecraft/runtime'),import('./wwwzard.scene.json'),import('@posecraft/runtime/features')])
+  .then(loaded=>{buildHomeController(loaded);return loaded;})
   .catch(error=>{homePromise=null;throw error;});
  return homePromise;
 }
@@ -24,9 +35,14 @@ export default function WwwzardIllustration({compact=false}){
   async function load(){
    if(started)return;started=true;
    try{
-    const [{mountIllustration},{default:scene},{applyMotionLayers:motionLayerSolver}]=await prewarmHome();
+    const loaded=await prewarmHome();
+    const [{mountIllustration},{default:scene},{applyMotionLayers:motionLayerSolver}]=loaded;
     if(canceled)return;
-    player.current=mountIllustration(element,scene,{motionLayerSolver,stepRate:240,label:'Wwwzard working at his laptop',reducedMotion:'system',hostMotion:false,onEvent:handleThemeEvent,onError:()=>{unregister();player.current?.dispose();player.current=null;fail();}});
+    const options={motionLayerSolver,stepRate:STEP_RATE,label:'Wwwzard working at his laptop',reducedMotion:'system',hostMotion:false,onEvent:handleThemeEvent,onError:()=>{unregister();player.current?.dispose();player.current=null;fail();}};
+    const controller=homeController;homeController=null;
+    try{player.current=mountIllustration(element,scene,controller?{...options,controller}:options);}
+    catch(error){if(!controller)throw error;controller.dispose?.();player.current=mountIllustration(element,scene,options);}
+    buildHomeController(loaded); // ready for the next visit to Home
     unregister=registerIllustration(element,player.current,scene);
     // Same task as the mount: the rig's DOM equals the poster until its first frame.
     cancelReveal=revealWhenSettled(box,()=>setReady(true));
