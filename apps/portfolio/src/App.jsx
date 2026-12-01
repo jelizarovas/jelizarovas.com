@@ -318,7 +318,16 @@ function useSharedPageHeader(headerRef) {
       const art = over && phone.matches ? banner.querySelector('[data-merge-art]') : null;
       // Measured against the page, not the viewport: during a route change the page is still
       // sliding in (translateX), and a viewport reading would push the crumbs off screen.
-      const inset = art ? art.getBoundingClientRect().right - page.getBoundingClientRect().left + scroller.getBoundingClientRect().left - headerBox.left : 0;
+      let inset = art ? art.getBoundingClientRect().right - page.getBoundingClientRect().left + scroller.getBoundingClientRect().left - headerBox.left : 0;
+      // On narrow phones, keep the crumbs clear of the buttons: they may overlap his hat instead.
+      const items = art ? header.querySelectorAll('.brand-mark > ol > li:not(.crumb-exit)') : [];
+      const socials = header.querySelector('.brand-socials');
+      if (items.length && socials) {
+        const crumbs = items[items.length - 1].getBoundingClientRect().right - items[0].getBoundingClientRect().left;
+        const bar = getComputedStyle(header.querySelector('.brand-bar'));
+        const room = header.clientWidth - parseFloat(bar.paddingRight) - parseFloat(bar.columnGap || 0) - socials.offsetWidth - crumbs - 6;
+        inset = Math.min(inset, room);
+      }
       header.style.setProperty('--merge-inset', `${Math.max(0, inset)}px`);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -326,11 +335,19 @@ function useSharedPageHeader(headerRef) {
     resize.observe(header); resize.observe(scroller);
     const content = new MutationObserver(schedule);
     content.observe(page, { childList: true }); // page swaps only; scenes mutate every frame
+    // The crumbs change width as the name folds to "AJ" and labels swap; the inset follows.
+    const crumbs = new ResizeObserver(schedule), watchCrumbs = () => {
+      crumbs.disconnect();
+      header.querySelectorAll('.brand-mark > ol > li').forEach(item => crumbs.observe(item));
+    };
+    const crumbList = header.querySelector('.brand-mark > ol'), crumbItems = new MutationObserver(watchCrumbs);
+    if (crumbList) crumbItems.observe(crumbList, { childList: true });
+    watchCrumbs();
     scroller.addEventListener('scroll', schedule, { passive: true });
     phone.addEventListener('change', schedule);
     measure(); update();
     return () => {
-      cancelAnimationFrame(frame); resize.disconnect(); content.disconnect();
+      cancelAnimationFrame(frame); resize.disconnect(); content.disconnect(); crumbs.disconnect(); crumbItems.disconnect();
       scroller.removeEventListener('scroll', schedule); phone.removeEventListener('change', schedule);
     };
   }, [headerRef, pathname]);

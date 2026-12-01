@@ -2490,6 +2490,8 @@ body, .site-shell { background-color: var(--page); color: var(--ink); }
   }
   /* Contact: the desk scene gets the header row's height too. */
   .contact-room[data-merge-header] .contact-scene { align-self: stretch; height: auto; margin-top: calc(var(--merge-gap) - var(--header-h)); }
+  /* The studio clips sideways only, or it would cut off the room where it reaches up. */
+  .contact-studio:has(> .contact-room[data-merge-header]) { overflow-x: clip; overflow-y: visible; }
 }
 /* Categories always live in the picker joined to the search, on every width. */
 :is(.stories-page, .projects-page) .project-filter-pills { display: none; }
