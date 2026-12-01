@@ -33,7 +33,8 @@ test('YouTube embeds become click-to-load markers; other iframes are dropped', (
   assert.equal(richHtml('<div data-embed="youtube" data-url="https://youtu.be/dQw4w9WgXcQ" data-title="A&quot;B"></div>'),
     '<pf-embed data-type="youtube" data-id="dQw4w9WgXcQ" data-title="A&quot;B"></pf-embed>');
   assert.equal(richHtml('<iframe src="https://evil.example/frame">inner</iframe><p>After</p>'), '<p>After</p>');
-  assert.equal(richHtml('<pf-embed data-type="youtube" data-id="x" onclick="y"></pf-embed>'), '<pf-embed data-type="youtube" data-id="x"></pf-embed>');
+  assert.equal(richHtml('<pf-embed data-type="youtube" data-id="x" onclick="y"></pf-embed><p>ok</p>'), '<p>ok</p>');
+  assert.equal(richHtml('<pf-embed data-type="youtube" data-id="dQw4w9WgXcQ" onclick="y"></pf-embed>'), '<pf-embed data-type="youtube" data-id="dQw4w9WgXcQ"></pf-embed>');
 });
 
 test('videos: Ukis or site files only; autoplay clips are muted, inline and looping', () => {
@@ -71,4 +72,28 @@ test('Ukis media is downloaded into the build and references are rewritten; bad 
   assert.equal(snapshot.stories[0].contentHtml.match(/src="\/media\/[0-9a-f]{20}\.webm"/g).length, 2);
   const html = { stories: [{ contentHtml: richHtml(`<img src="${UKIS}">`) }], projects: [] };
   await assert.rejects(bundleMedia(html, { mediaDir: folder, fetchImpl: async () => new Response('<html>', { headers: { 'content-type': 'text/html' } }) }), /not allowed/);
+});
+
+test('Story Studio widgets: catalog types only, props rebuilt from known keys', () => {
+  const props = JSON.stringify({ tabs: [{ label: 'One', body: 'Body <b>x</b>', evil: 'y' }], onload: 'z' });
+  const html = richHtml(`<div data-embed="widget" data-widget="tabs" data-title="Walk" data-props='${props}'></div>`);
+  const marker = html.match(/<pf-embed data-type="widget" data-widget="tabs" data-title="Walk" data-props="([^"]*)"><\/pf-embed>/);
+  assert.ok(marker, html);
+  assert.deepEqual(JSON.parse(marker[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')), { tabs: [{ label: 'One', body: 'Body <b>x</b>' }] });
+  assert.equal(richHtml('<div data-embed="widget" data-widget="script" data-props="{}">inner</div><p>after</p>'), 'inner<p>after</p>');
+  assert.equal(richHtml(`<div data-embed="widget" data-widget="tabs" data-props="not json"></div>`), '');
+  const counter = richHtml(`<div data-embed="widget" data-widget="counter" data-props='{"min":5,"max":1,"initial":99,"step":-2}'></div>`);
+  assert.match(counter, /&quot;initial&quot;:5/);
+  assert.match(counter, /&quot;step&quot;:2/);
+});
+
+test('sandboxed sections: valid UTF-8 Base64 only, height clamped; hand-written markers are re-checked', () => {
+  const code = Buffer.from('<button>Hi ✓</button><script>1</script>').toString('base64');
+  assert.equal(richHtml(`<div data-embed="sandbox" data-title="Demo" data-height="5000" data-code="${code}"></div>`),
+    `<pf-embed data-type="sandbox" data-title="Demo" data-height="900" data-code="${code}"></pf-embed>`);
+  assert.equal(richHtml(`<pf-embed data-type="sandbox" data-code="${code}"></pf-embed>`), `<pf-embed data-type="sandbox" data-height="320" data-code="${code}"></pf-embed>`);
+  assert.equal(richHtml('<div data-embed="sandbox" data-code="not base64!"></div><p>x</p>'), '<p>x</p>');
+  assert.equal(richHtml(`<div data-embed="sandbox" data-code="${Buffer.from([0xff, 0xfe]).toString('base64')}"></div>`), '');
+  assert.equal(richHtml(`<div data-embed="sandbox" data-code="${Buffer.alloc(33000, 65).toString('base64')}"></div>`), '');
+  assert.equal(richHtml('<div data-placeholder="image" data-prompt="x"></div><p>y</p>'), '<p>y</p>');
 });

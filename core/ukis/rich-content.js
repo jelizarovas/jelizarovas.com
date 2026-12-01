@@ -67,8 +67,81 @@ function youtubeMarker({ id, title = '', start = '', poster = '' }) {
   return { tagName: 'pf-embed', attribs };
 }
 
+// ---- Ukis Story Studio blocks -------------------------------------------------------
+// Widgets: a fixed catalog rendered by the site's own React components. Props are parsed
+// and rebuilt here from known keys only (plain text and numbers), so nothing else passes.
+const WIDGET_TYPES = new Set(['counter', 'comparison', 'tabs', 'contact-form']);
+const clip = (value, max) => (typeof value === 'string' || typeof value === 'number' ? String(value).slice(0, max) : '');
+const num = (value, fallback) => (Number.isFinite(Number(value)) && value !== '' && value !== null ? Number(value) : fallback);
+const FIELD_TYPES = new Set(['text', 'email', 'tel', 'textarea']);
+function widgetProps(type, props) {
+  if (!props || typeof props !== 'object' || Array.isArray(props)) return null;
+  if (type === 'counter') {
+    const min = num(props.min, 0), max = Math.max(min, num(props.max, 100));
+    return { label: clip(props.label, 120), unit: clip(props.unit, 24), initial: Math.min(max, Math.max(min, num(props.initial, min))), step: Math.max(0.001, Math.abs(num(props.step, 1))), min, max };
+  }
+  if (type === 'comparison') {
+    const items = (Array.isArray(props.items) ? props.items : []).slice(0, 12)
+      .map(item => ({ label: clip(item?.label, 120), before: clip(item?.before, 60), after: clip(item?.after, 60), delta: clip(item?.delta, 40) }))
+      .filter(item => item.label);
+    return items.length ? { beforeLabel: clip(props.beforeLabel, 40) || 'Before', afterLabel: clip(props.afterLabel, 40) || 'After', items } : null;
+  }
+  if (type === 'tabs') {
+    const tabs = (Array.isArray(props.tabs) ? props.tabs : []).slice(0, 8)
+      .map(tab => ({ label: clip(tab?.label, 60), body: clip(tab?.body, 2000) }))
+      .filter(tab => tab.label);
+    return tabs.length ? { tabs } : null;
+  }
+  if (type === 'contact-form') {
+    const seen = new Set();
+    const fields = (Array.isArray(props.fields) ? props.fields : []).slice(0, 8)
+      .map(field => ({
+        name: clip(field?.name, 40).replace(/[^A-Za-z0-9_-]/g, ''), label: clip(field?.label, 80),
+        type: FIELD_TYPES.has(field?.type) ? field.type : 'text', placeholder: clip(field?.placeholder, 120), required: field?.required === true
+      }))
+      .filter(field => field.name && field.label && !seen.has(field.name) && seen.add(field.name));
+    return fields.length ? { description: clip(props.description, 400), submitLabel: clip(props.submitLabel, 40) || 'Send', successMessage: clip(props.successMessage, 200), fields } : null;
+  }
+  return null;
+}
+
+function widgetMarker(attribs) {
+  const type = attribs['data-widget'];
+  if (!WIDGET_TYPES.has(type) || (attribs['data-props'] || '').length > 16000) return null;
+  let props;
+  try { props = widgetProps(type, JSON.parse(attribs['data-props'] || '{}')); } catch { return null; }
+  if (!props) return null;
+  const out = { 'data-type': 'widget', 'data-widget': type };
+  if (attribs['data-title']) out['data-title'] = attribs['data-title'].slice(0, 200);
+  out['data-props'] = JSON.stringify(props);
+  return { tagName: 'pf-embed', attribs: out };
+}
+
+// Sandboxed sections: author HTML/CSS/JS as UTF-8 Base64. The site only ever puts it in an
+// iframe srcdoc with sandbox="allow-scripts" (no same-origin) and a no-network CSP.
+export const SANDBOX_LIMITS = { base64: 44000, bytes: 32768, minHeight: 120, maxHeight: 900, height: 320 };
+function sandboxMarker(attribs) {
+  const code = (attribs['data-code'] || '').trim();
+  if (!code || code.length > SANDBOX_LIMITS.base64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(code)) return null;
+  const bytes = Buffer.from(code, 'base64');
+  if (!bytes.length || bytes.length > SANDBOX_LIMITS.bytes) return null;
+  try { new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return null; }
+  const height = Math.round(Number(attribs['data-height']));
+  const out = { 'data-type': 'sandbox' };
+  if (attribs['data-title']) out['data-title'] = attribs['data-title'].slice(0, 200);
+  out['data-height'] = String(Number.isFinite(height) && height > 0 ? Math.min(SANDBOX_LIMITS.maxHeight, Math.max(SANDBOX_LIMITS.minHeight, height)) : SANDBOX_LIMITS.height);
+  out['data-code'] = bytes.toString('base64');
+  return { tagName: 'pf-embed', attribs: out };
+}
+
+// Marks an element for removal with its content; renaming to another tag confuses sanitize-html's closing tags.
+const DROP = tagName => ({ tagName, attribs: { 'data-pf-drop': '1' } });
+
 function embedFromDiv(tagName, attribs) {
   // Authors write <div data-embed="youtube" data-id="…" | data-url="…" data-title="…" data-start="…" data-poster="…">.
+  // An invalid block is dropped (a hand-written <pf-embed> with its content; a <div> is unwrapped like any div).
+  if (attribs['data-embed'] === 'widget') return widgetMarker(attribs) || DROP(tagName);
+  if (attribs['data-embed'] === 'sandbox') return sandboxMarker(attribs) || DROP(tagName);
   if (attribs['data-embed'] === 'youtube') {
     const id = youtubeId(attribs['data-id'] || attribs['data-url']);
     const start = startSeconds(attribs['data-start']) || startFromUrl(attribs['data-url']);
@@ -111,7 +184,7 @@ const SANITIZE = {
     td: ['colspan', 'rowspan', 'style'],
     p: ['style'], h2: ['style'], h3: ['style'], h4: ['style'], li: ['style'], blockquote: ['style'], ul: ['style'], ol: ['style'],
     code: ['class'],
-    'pf-embed': ['data-type', 'data-id', 'data-title', 'data-start', 'data-poster']
+    'pf-embed': ['data-type', 'data-id', 'data-title', 'data-start', 'data-poster', 'data-widget', 'data-props', 'data-height', 'data-code', 'data-pf-drop']
   },
   allowedStyles: {
     p: { ...ALIGN, ...INDENT }, h2: ALIGN, h3: ALIGN, h4: ALIGN, li: { ...ALIGN, ...INDENT }, blockquote: ALIGN,
@@ -127,6 +200,14 @@ const SANITIZE = {
   transformTags: {
     div: embedFromDiv,
     iframe: embedFromIframe,
+    // A marker written by hand goes through the same validation as the div it stands for.
+    'pf-embed': (tagName, attribs) => {
+      const type = attribs['data-type'];
+      const as = type === 'youtube' ? { 'data-embed': 'youtube', 'data-id': attribs['data-id'], 'data-title': attribs['data-title'], 'data-start': attribs['data-start'], 'data-poster': attribs['data-poster'] }
+        : type === 'widget' || type === 'sandbox' ? { ...attribs, 'data-embed': type } : {};
+      const result = embedFromDiv('div', as);
+      return result.tagName === 'pf-embed' ? result : DROP(tagName);
+    },
     // The page title is the only h1.
     h1: 'h2',
     // External links open in a new tab without handing over the page.
@@ -145,6 +226,7 @@ const SANITIZE = {
     }
   },
   exclusiveFilter: frame => {
+    if (frame.attribs['data-pf-drop']) return true;
     if (frame.tag === 'img') return !isAllowedMedia(frame.attribs.src);
     if (frame.tag === 'source') return !isAllowedMedia(frame.attribs.src) || !/^video\/(webm|mp4)$/.test(frame.attribs.type || 'video/webm');
     if (frame.tag === 'video') {

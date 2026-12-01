@@ -1276,7 +1276,6 @@ form button[type="submit"] { border-radius: 9999px; }
 .project-card-indicator > svg { width: 1rem; height: 1rem; }
 a.project-card-indicator:hover { background: color-mix(in srgb, var(--accent, #6d28d9) 14%, transparent); color: var(--accent, #6d28d9); }
 a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d9); outline-offset: 1px; }
-.project-card-indicator.is-building { color: #d97706; }
 .project-card-indicators .project-card-arrow { margin-left: 0.25rem; }
 
 .compact-project-summary {
@@ -1426,8 +1425,11 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
   min-width: 0;
 }
 
-.story-toolbar-right .project-search-group {
-  flex: 1 1 auto;
+/* Phones: the search fills the row. Desktop: same fixed width as on Projects. */
+@media (max-width: 767px) {
+  .story-toolbar-right .project-search-group {
+    flex: 1 1 auto;
+  }
 }
 
 .story-sort-pill {
@@ -2384,6 +2386,136 @@ body, .site-shell { background-color: var(--page); color: var(--ink); }
 :root[data-theme="dark"] :is(.desktop-home-hero .bg-slate-950,.mobile-hero-actions a:first-child) { background: #ddd0f6; color: #211832; }
 :root[data-theme="dark"] :is(.bg-red-50,[role="alert"]) { background: #421f30; border-color: #aa657d; color: #ffd5df; }
 :root[data-theme="dark"] .bg-emerald-50 { background: #193a32; border-color: #528675; color: #c5f7dc; }
+/* ---- Shared page header ------------------------------------------------------------
+   The header floats over the top of the scroll area; pages start below it (padding).
+   A banner marked [data-merge-header] reaches up behind the header so the two read as
+   one rounded card (Projects, Stories; Contact on phones only). useSharedPageHeader sets
+   --header-h / --scrollbar-w, the header's data-surface and, on phones, --merge-inset
+   (where the banner's Wwwzard column ends) so the crumbs sit beside him. */
+.site-shell { position: relative; --header-h: 76px; --merge-gap: 0.5rem; }
+.site-shell > .site-header {
+  position: absolute; top: 0; left: 0; right: var(--scrollbar-w, 0px); z-index: 30;
+  transition: background-color 0.25s ease;
+}
+.site-header[data-surface="banner"] { background: transparent; }
+.site-header .brand-bar { transition: padding 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.site-scroll { scroll-padding-top: var(--header-h); }
+.site-scroll > .route-page { padding-top: var(--header-h); }
+
+.route-page [data-merge-header=""] {
+  margin-top: calc(var(--merge-gap) - var(--header-h));
+  padding-top: calc(var(--header-h) - var(--merge-gap) + 0.15rem);
+}
+/* Desktop: the header row sits inside the card's edges, and the card is a third taller
+   than header + banner were, which goes to Wwwzard. The section crumb repeats the active
+   nav pill, so on a section's own page only the name is shown (detail pages keep
+   "Name › Projects › Item" as the way back). */
+@media (min-width: 768px) {
+  .site-header[data-surface="banner"] .brand-bar { padding-inline: 2.15rem; }
+  .brand-mark li.crumb-section.is-index,
+  .brand-mark li.crumb-exit:not(.crumb-detail) { display: none; }
+  .route-page .page-intro.projects-intro[data-merge-header] {
+    min-height: calc(var(--merge-gap) + var(--header-h) + 8.25rem);
+    align-items: end;
+    padding-bottom: 1.1rem;
+  }
+  /* Wwwzard's column runs from just under the name to the card's bottom edge; the scene
+     is sized so he shows from hat to desk instead of a cropped close-up. */
+  .page-intro.projects-intro .projects-intro-character {
+    align-self: stretch;
+    height: auto;
+    margin-top: -1.1rem;
+  }
+  /* Size and offset come from wwwzard-placement.json (tune with ?tune on the dev server). */
+  .page-intro.projects-intro .section-wwwzard { top: var(--ww-dy, 0rem); width: var(--ww-dw, 18rem); transform: translateX(calc(-50% + var(--ww-dx, 1rem))); }
+}
+
+/* Banner card follows the theme (it used to be dark in both). */
+.page-intro.projects-intro {
+  --chip-bg: color-mix(in srgb, var(--ink, #0f172a) 6%, transparent);
+  --chip-bg-hover: color-mix(in srgb, var(--ink, #0f172a) 11%, transparent);
+  --chip-ink: var(--copy, #334155);
+  --chip-count: var(--muted, #64748b);
+  --chip-active-bg: color-mix(in srgb, var(--accent, #6d28d9) 15%, transparent);
+  --chip-active-ink: var(--accent, #6d28d9);
+  background: radial-gradient(ellipse at 85% 15%, var(--accent-surface, #f5f3ff) 0%, transparent 60%), var(--surface, #f8fafc);
+  color: var(--ink, #0f172a);
+}
+:root[data-theme="dark"] .page-intro.projects-intro {
+  background: radial-gradient(ellipse at 85% 15%, #2f254b 0%, transparent 60%), var(--surface);
+}
+/* The page title is the "Projects ▾" / "Stories ▾" crumb above; keep it for screen readers. */
+.projects-intro .projects-intro-title {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.projects-intro .projects-intro-subtitle { color: var(--copy, #334155); }
+.projects-intro .project-filter-pill,
+.projects-intro .story-sort-pill { background: var(--chip-bg); color: var(--chip-ink); }
+.projects-intro .project-filter-pill small { color: var(--chip-count); }
+.projects-intro .project-filter-pill:hover,
+.projects-intro .story-sort-pill:hover { background: var(--chip-bg-hover); color: var(--ink, #0f172a); }
+.projects-intro .project-filter-pill.is-active { background: var(--chip-active-bg); color: var(--chip-active-ink); }
+.projects-intro .project-filter-pill.is-active small { color: var(--chip-active-ink); }
+.projects-intro .story-sort-pill svg { color: var(--accent, #6d28d9); }
+.projects-intro .project-search-box { background: var(--chip-bg); color: var(--muted, #64748b); }
+.projects-intro .project-search-box:focus-within { background: var(--chip-bg-hover); color: var(--accent, #6d28d9); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #6d28d9) 40%, transparent); }
+.projects-intro .project-search-box input { color: var(--ink, #0f172a); }
+.projects-intro .project-search-box input::placeholder { color: var(--muted, #64748b); }
+.projects-intro .project-filter-select { background: var(--chip-active-bg); color: var(--chip-active-ink); }
+.projects-intro .project-filter-select small { color: var(--chip-active-ink); }
+
+@media (max-width: 767px) {
+  .site-shell { --header-h: 60px; --merge-gap: 0.4rem; }
+  /* Phones: Wwwzard stands the full height of the card, header row included, and the
+     crumbs start beside him. */
+  .site-header[data-surface="banner"] .brand-bar {
+    padding-left: max(1.5rem, calc(var(--merge-inset, 0px) + 0.35rem));
+    padding-right: 1.35rem;
+  }
+  .route-page [data-merge-header] {
+    margin-top: calc(var(--merge-gap) - var(--header-h));
+    padding-top: calc(var(--header-h) - var(--merge-gap) + 0.1rem);
+  }
+  .page-intro.projects-intro { grid-template-columns: 8.25rem minmax(0, 1fr); }
+  .page-intro.projects-intro .projects-intro-character {
+    align-self: stretch;
+    height: auto;
+    margin-top: calc(var(--merge-gap) - var(--header-h) - 0.65rem);
+    margin-bottom: -0.75rem;
+  }
+  .page-intro.projects-intro .section-wwwzard.section-wwwzard {
+    top: var(--ww-my, -0.35rem);
+    width: var(--ww-mw, 16.5rem);
+    transform: translateX(calc(-50% + var(--ww-mx, 0.4rem)));
+  }
+  /* Contact: the desk scene gets the header row's height too. */
+  .contact-room[data-merge-header] .contact-scene { align-self: stretch; height: auto; margin-top: calc(var(--merge-gap) - var(--header-h)); }
+}
+/* Categories always live in the picker joined to the search, on every width. */
+:is(.stories-page, .projects-page) .project-filter-pills { display: none; }
+.stories-page .story-toolbar-right { flex: 1 1 auto; justify-content: flex-end; }
+.projects-page .project-search-group { margin-left: auto; }
+:is(.stories-page, .projects-page) .project-search-group > .project-search-box { border-radius: 9999px 0.35rem 0.35rem 9999px; }
+:is(.stories-page, .projects-page) .project-filter-select {
+  position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.25rem;
+  height: 2.15rem; padding: 0 0.6rem 0 0.7rem; border: 0; border-radius: 0.35rem 9999px 9999px 0.35rem;
+  font-size: 0.8rem; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer;
+}
+:is(.stories-page, .projects-page) .project-filter-select small { font-size: 0.72rem; }
+:is(.stories-page, .projects-page) .project-filter-select svg { width: 0.9rem; height: 0.9rem; transition: rotate 0.2s ease; }
+:is(.stories-page, .projects-page) .project-filter-select[aria-expanded="true"] svg { rotate: 180deg; }
+
+/* Chrome text is not selectable, so dragging over it (or Wwwzard) never highlights it. */
+.site-header, .section-wwwzard, .placement-tuner-target { -webkit-user-select: none; user-select: none; }
+
+/* Dev server only: switch for the Wwwzard placement tuner. */
+.tune-switch {
+  position: fixed; right: 0.75rem; bottom: 1rem; z-index: 60;
+  border-radius: 9999px; background: var(--surface-raised, #fff); color: var(--ink, #0f172a);
+  box-shadow: 0 8px 22px rgb(15 23 42 / 22%); padding: 0.45rem 0.85rem; font-size: 0.8rem; font-weight: 700;
+}
+.tune-switch.is-on { background: var(--accent, #6d28d9); color: #fff; }
+@media (max-width: 767px) { .tune-switch { bottom: calc(var(--dock-clearance, 6rem) - 0.5rem); } }
 @media(max-width:380px) {
   /* Very narrow phones: keep the pills intact, just tighten the gap and name. */
   .brand-socials { gap: 4px; }

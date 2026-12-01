@@ -4,6 +4,7 @@ import { DockNavIcon } from './dock-icons';
 import { GrGithub, GrLinkedin } from 'react-icons/gr';
 import { HiOutlineBugAnt, HiOutlineWrenchScrewdriver } from 'react-icons/hi2';
 import { MdConstruction } from 'react-icons/md';
+import { FaAndroid, FaChrome, FaWindows } from 'react-icons/fa';
 import {
   HiOutlineMoon,
   HiOutlineSun,
@@ -50,6 +51,7 @@ import ContactScene from './ContactScene';
 import CharacterArt from './characters/CharacterArt';
 import WwwzardIllustration from './characters/WwwzardIllustration';
 import RichContent from './content/RichContent';
+import wwwzardPlacement from './characters/wwwzard-placement.json';
 import { contactActivity, contactCompletion } from './characters/usage';
 import './contact-studio.css';
 import RouteMotion from './motion/RouteMotion';
@@ -285,6 +287,52 @@ function useCompactBrand(markRef, trailKey) {
   return compact;
 }
 
+// The header floats over the top of the scroll area. A page banner marked
+// [data-merge-header] reaches up behind it, so header and banner read as one card;
+// "mobile" merges only on phones. While the banner is under the header the header
+// is transparent (data-surface="banner"), and on phones its crumbs make room for the
+// banner's art ([data-merge-art]); once the banner scrolls away it turns solid again.
+function useSharedPageHeader(headerRef) {
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  useLayoutEffect(() => {
+    const header = headerRef.current, shell = header?.closest('.site-shell');
+    const scroller = shell?.querySelector('.site-scroll'), page = scroller?.querySelector('.route-page');
+    if (!header || !scroller || !page) return undefined;
+    const phone = matchMedia('(max-width: 767px)');
+    let frame = 0;
+    // Write only on change: these resize the header, which the observer below watches.
+    const set = (name, value) => { if (shell.style.getPropertyValue(name) !== value) shell.style.setProperty(name, value); };
+    const measure = () => {
+      set('--header-h', `${header.offsetHeight}px`);
+      set('--scrollbar-w', `${scroller.offsetWidth - scroller.clientWidth}px`);
+    };
+    const update = () => {
+      frame = 0;
+      const banner = page.querySelector('[data-merge-header]');
+      const merged = banner && (banner.dataset.mergeHeader !== 'mobile' || phone.matches);
+      const headerBox = header.getBoundingClientRect();
+      // Shared only at the top: as soon as the page scrolls, the header is solid again, so
+      // the card never slides behind see-through nav text.
+      const over = merged && scroller.scrollTop <= 2 && banner.getBoundingClientRect().bottom > headerBox.bottom + 4;
+      header.dataset.surface = over ? 'banner' : 'page';
+      const art = over && phone.matches ? banner.querySelector('[data-merge-art]') : null;
+      header.style.setProperty('--merge-inset', art ? `${Math.max(0, art.getBoundingClientRect().right - headerBox.left)}px` : '0px');
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const resize = new ResizeObserver(() => requestAnimationFrame(() => { measure(); schedule(); }));
+    resize.observe(header); resize.observe(scroller);
+    const content = new MutationObserver(schedule);
+    content.observe(page, { childList: true }); // page swaps only; scenes mutate every frame
+    scroller.addEventListener('scroll', schedule, { passive: true });
+    phone.addEventListener('change', schedule);
+    measure(); update();
+    return () => {
+      cancelAnimationFrame(frame); resize.disconnect(); content.disconnect();
+      scroller.removeEventListener('scroll', schedule); phone.removeEventListener('change', schedule);
+    };
+  }, [headerRef, pathname]);
+}
+
 function BrandHeader() {
   const { profile } = portfolio;
   const crumbs = useCrumbs();
@@ -294,11 +342,12 @@ function BrandHeader() {
   const exitingSection = useExitingLabel(section?.label);
   const exitingDetail = useExitingLabel(detail?.label);
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => 'light');
-  const markRef = useRef(null);
+  const markRef = useRef(null), headerRef = useRef(null);
   const compact = useCompactBrand(markRef, `${section?.label}|${detail?.label}`);
+  useSharedPageHeader(headerRef);
   const words = profile.displayName.split(/\s+/);
   return <>
-    <header className="site-header">
+    <header className="site-header" ref={headerRef}>
       <div className="brand-bar">
         <nav className="brand-mark" aria-label="Breadcrumb" ref={markRef} data-compact={compact ? 'true' : undefined}>
           <ol>
@@ -309,7 +358,7 @@ function BrandHeader() {
                 <span className="brand-rest" aria-hidden="true">{word.slice(1)}{index < words.length - 1 ? ' ' : ''}</span>
               </React.Fragment>)}
             </Link></li>
-            {section && <li key="section" data-enter="">
+            {section && <li key="section" data-enter="" className={section.exact ? 'crumb-section is-index' : 'crumb-section'}>
               <HiChevronRight className="crumb-separator" aria-hidden="true" />
               <span className={`crumb-ticker crumb-ticker-${ticker.direction < 0 ? 'down' : 'up'}`}>
                 {ticker.leaving && <span className="crumb-ticker-out" aria-hidden="true"><span className="crumb-switch">{ticker.leaving}<HiChevronDown /></span></span>}
@@ -470,19 +519,50 @@ function MobileNav() {
 }
 
 export function PortfolioLayout() {
-  return <div className="site-shell flex h-svh flex-col overflow-hidden bg-white text-slate-950"><RouteMotion /><BrandHeader /><div className="site-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" data-scroll-restoration-id="portfolio"><div className="route-page" data-page-motion=""><Outlet /></div></div><SiteFooter placement="pinned" /><MobileNav /></div>;
+  return <div className="site-shell flex h-svh flex-col overflow-hidden bg-white text-slate-950"><RouteMotion /><BrandHeader /><div className="site-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" data-scroll-restoration-id="portfolio"><div className="route-page" data-page-motion=""><Outlet /></div></div><SiteFooter placement="pinned" /><MobileNav />{import.meta.env.DEV && <TuneSwitch />}</div>;
 }
 
 function WWWzard({ compact = false }) {
   return <WwwzardIllustration compact={compact} />;
 }
 
-function SectionWWWzard({ section }) {
-  return <div className={`section-wwwzard section-wwwzard-${section}`} role="img" aria-label={`${section} wwwzard illustration`}>
-    <CharacterArt scene={section} />
-  </div>;
+// Dev server only: a "Place Wwwzard" switch (bottom-right) turns on the placement tuner:
+// scroll to resize, drag to move, Save writes wwwzard-placement.json. `?tune` also works.
+const PlacementTuner = import.meta.env.DEV ? React.lazy(() => import('./characters/PlacementTuner')) : null;
+const tuneKey = 'wwwzard-tune';
+const readTuning = () => { try { return localStorage.getItem(tuneKey) === '1'; } catch { return false; } };
+const subscribeTuning = callback => { window.addEventListener('wwwzard-tune', callback); return () => window.removeEventListener('wwwzard-tune', callback); };
+function setTuning(on) {
+  try { localStorage.setItem(tuneKey, on ? '1' : ''); } catch {}
+  window.dispatchEvent(new Event('wwwzard-tune'));
+}
+if (import.meta.env.DEV && typeof window !== 'undefined') {
+  const flag = new URLSearchParams(window.location.search).get('tune');
+  if (flag !== null) try { localStorage.setItem(tuneKey, flag === '0' ? '' : '1'); } catch {}
+}
+const useTuning = () => useSyncExternalStore(subscribeTuning, readTuning, () => false);
+
+function TuneSwitch() {
+  const on = useTuning();
+  return <button type="button" className={`tune-switch${on ? ' is-on' : ''}`} onClick={() => setTuning(!on)} aria-pressed={on}>
+    {on ? 'Done placing' : 'Place Wwwzard'}
+  </button>;
 }
 
+function SectionWWWzard({ section }) {
+  const box = useRef(null);
+  const tuning = import.meta.env.DEV && useTuning();
+  const placement = wwwzardPlacement[section];
+  // Size (width) and offset (x right, y down) per breakpoint, in rem, from wwwzard-placement.json.
+  const style = placement ? {
+    '--ww-dw': `${placement.desktop.width}rem`, '--ww-dx': `${placement.desktop.x}rem`, '--ww-dy': `${placement.desktop.y}rem`,
+    '--ww-mw': `${placement.mobile.width}rem`, '--ww-mx': `${placement.mobile.x}rem`, '--ww-my': `${placement.mobile.y}rem`
+  } : undefined;
+  return <div ref={box} className={`section-wwwzard section-wwwzard-${section}`} style={style} role="img" aria-label={`${section} wwwzard illustration`}>
+    <CharacterArt scene={section} />
+    {tuning && placement && <React.Suspense fallback={null}><PlacementTuner section={section} placement={placement} targetRef={box} /></React.Suspense>}
+  </div>;
+}
 const projectVisualIcons = {
   archive: HiOutlineDuplicate,
   audio: HiOutlineMicrophone,
@@ -576,6 +656,14 @@ const projectIconImages = {
 // Until Ukis carries an explicit flag, "in active development" is read from the status
 // ("Active private product", "Public early-stage project", …).
 const isInActiveDevelopment = project => /\b(active|early-stage|in development|beta)\b/i.test(project.status || '');
+
+// Platforms beside the website globe, read from the tech stack.
+const PLATFORM_INDICATORS = [
+  { key: 'windows', label: 'Windows app', Icon: FaWindows, match: /^windows$/i },
+  { key: 'android', label: 'Android app', Icon: FaAndroid, match: /^android$/i },
+  { key: 'chrome', label: 'Chrome extension', Icon: FaChrome, match: /^chrome extensions?$/i }
+];
+const projectPlatforms = project => PLATFORM_INDICATORS.filter(({ match }) => (project.techStack || []).some(tech => match.test(tech)));
 
 // The project's own icon or favicon: `iconImage` from Ukis (a site-hosted /images/... path)
 // wins, then the favicon above; otherwise the project's visual icon on its colour.
@@ -710,13 +798,12 @@ export function ProjectsPage() {
   }), [allProjects, featuredCount]);
 
   return <main className="compact-page projects-page mx-auto w-full max-w-6xl flex-1">
-    <section className="page-intro projects-intro">
-      <div className="projects-intro-character">
+    <section className="page-intro projects-intro" data-merge-header="">
+      <div className="projects-intro-character" data-merge-art="">
         <SectionWWWzard section="projects" />
       </div>
       <div className="projects-intro-main min-w-0">
         <h1 className="projects-intro-title">Projects</h1>
-        <p className="projects-intro-subtitle">Products, client work, experiments, and useful little tools.</p>
         <div className="project-toolbar" aria-label="Filter projects">
           <div className="project-filter-pills" role="tablist" aria-label="Project categories">
             {PROJECT_FILTERS.map(item => (
@@ -755,6 +842,7 @@ export function ProjectsPage() {
       {filtered.map(project => {
         const favicon = project.iconImage || projectIconImages[project.slug];
         const building = isInActiveDevelopment(project);
+        const platforms = projectPlatforms(project);
         // One two-line blurb under the title: what it is, carried straight into the hook.
         const blurb = [project.tagline, project.shortDescription]
           .filter((text, index, all) => text && all.indexOf(text) === index)
@@ -784,6 +872,11 @@ export function ProjectsPage() {
                       <HiOutlineGlobeAlt aria-hidden="true" />
                     </a>
                   )}
+                  {platforms.map(({ key, label, Icon }) => (
+                    <span key={key} className="project-card-indicator" role="img" aria-label={label} title={label}>
+                      <Icon aria-hidden="true" />
+                    </span>
+                  ))}
                   {building && (
                     <span className="project-card-indicator is-building" role="img" aria-label="In active development" title="In active development">
                       <MdConstruction aria-hidden="true" />
@@ -841,7 +934,7 @@ export function ProjectCaseStudyPage({ project }) {
       <section><h2>The problem</h2><p>{caseStudy.problem || caseStudy.summary}</p></section>
       <section><h2>What I built</h2><p>{caseStudy.solution || caseStudy.summary}</p></section>
       {caseStudy.highlights?.length > 0 && <section className="case-wide"><h2>What it handles</h2><ul>{caseStudy.highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul></section>}
-      {caseStudy.contentHtml && <section className="case-wide case-body"><RichContent className="story-content-html" html={caseStudy.contentHtml} /></section>}
+      {caseStudy.contentHtml && <section className="case-wide case-body"><RichContent className="story-content-html" html={caseStudy.contentHtml} context={project.name} /></section>}
       {project.proof && <section className="case-result case-wide"><h2>Result</h2><strong>{project.proof.metric.value}</strong><p>{project.proof.description}</p></section>}
       <section className="case-facts case-wide"><h2>Project details</h2><dl><div><dt>Role</dt><dd>{project.role}</dd></div><div><dt>Access</dt><dd>{project.visibility === 'private' ? 'Private source' : 'Public source'}</dd></div><div><dt>Built with</dt><dd>{project.techStack?.join(', ') || project.language || 'Web'}</dd></div>{project.updatedAt && <div><dt>Last reviewed work</dt><dd>{new Date(`${project.updatedAt}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</dd></div>}</dl></section>
     </article>
@@ -921,13 +1014,12 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
   const toggleSort = () => updateSearch({ sort: search.sort === 'oldest' ? 'newest' : 'oldest' });
 
   return <main className="compact-page stories-page mx-auto w-full max-w-6xl flex-1">
-    <section className="page-intro projects-intro stories-intro">
-      <div className="projects-intro-character">
+    <section className="page-intro projects-intro stories-intro" data-merge-header="">
+      <div className="projects-intro-character" data-merge-art="">
         <SectionWWWzard section="stories" />
       </div>
       <div className="projects-intro-main min-w-0">
         <h1 className="projects-intro-title">Stories</h1>
-        <p className="projects-intro-subtitle">The decisions, repairs, and odd problems behind the work.</p>
         <div className="project-toolbar" aria-label="Filter stories">
           <div className="project-filter-pills" role="tablist" aria-label="Story categories">
             <button
@@ -1058,7 +1150,7 @@ export function StoryPage({ story }) {
     </section>
     <article className="story-article">
       <p className="story-deck">{story.summary}</p>
-      <RichContent className="story-content-html" html={story.contentHtml} />
+      <RichContent className="story-content-html" html={story.contentHtml} context={story.title} />
       <Link to="/stories" className="story-end-link"><HiArrowLeft />Back to all stories</Link>
     </article>
   </main>;
@@ -1188,7 +1280,7 @@ export function ContactPage() {
     return () => movement.current?.cancel();
   }, [complete]);
   return <main ref={page} className={`contact-page contact-studio mx-auto w-full max-w-6xl flex-1${complete ? ' is-complete' : ''}`}>
-    <section className="contact-room" aria-label={complete ? 'Message sent' : 'Contact'}>
+    <section className="contact-room" data-merge-header="mobile" aria-label={complete ? 'Message sent' : 'Contact'}>
       <div className="contact-introduction" hidden={complete}>
         <h1 id="contact-title">Contact</h1>
         <p>A role, an idea, or just hello.</p>

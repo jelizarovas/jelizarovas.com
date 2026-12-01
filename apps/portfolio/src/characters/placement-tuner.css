@@ -1,0 +1,39 @@
+/* Dev-only placement tuner (PlacementTuner.jsx). */
+.placement-tuner-target {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  outline: 2px dashed color-mix(in srgb, var(--accent, #6d28d9) 70%, transparent);
+  outline-offset: -2px;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.placement-tuner-target:active { cursor: grabbing; }
+.placement-tuner-panel {
+  position: fixed;
+  left: 0.75rem;
+  bottom: 5.5rem;
+  z-index: 60;
+  display: grid;
+  gap: 0.3rem;
+  max-width: calc(100vw - 1.5rem);
+  border-radius: 0.9rem;
+  background: var(--surface-raised, #fff);
+  box-shadow: 0 12px 30px rgb(15 23 42 / 25%);
+  padding: 0.65rem 0.75rem;
+  color: var(--ink, #0f172a);
+  font-size: 0.85rem;
+}
+.placement-tuner-panel strong { text-transform: capitalize; }
+.placement-tuner-panel em { color: var(--muted, #64748b); font-style: normal; }
+.placement-tuner-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.placement-tuner-actions button {
+  min-width: 2rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--ink, #0f172a) 8%, transparent);
+  padding: 0.3rem 0.65rem;
+  font-weight: 700;
+}
+.placement-tuner-actions button.is-primary { background: var(--accent, #6d28d9); color: #fff; }
+@media (min-width: 768px) { .placement-tuner-panel { bottom: 1rem; } }
