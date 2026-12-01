@@ -97,7 +97,7 @@ a {
 /* Crumbs match the name beside them: 18px here, 20px on phones. */
 .crumb-link, .crumb-current { overflow: hidden; font-size: 18px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
 .crumb-link { color: var(--muted, #64748b); }
-.crumb-current { color: var(--accent, #6d28d9); }
+.crumb-current { color: var(--ink, #0f172a); } /* a label, not an action: the dock already marks the section */
 .brand-mark .crumb-detail { max-width: 22rem; }
 :is(.brand-name, .crumb-link):hover { color: var(--accent, #6d28d9); }
 
@@ -108,7 +108,7 @@ a {
   color: var(--muted, #64748b); font-size: 18px; font-weight: 700; white-space: nowrap;
   cursor: pointer;
 }
-.crumb-switch.is-current { color: var(--accent, #6d28d9); }
+.crumb-switch.is-current { color: var(--ink, #0f172a); }
 .crumb-switch:hover, .crumb-switch[aria-expanded="true"] { background: color-mix(in srgb, var(--ink, #0f172a) 7%, transparent); }
 .crumb-switch:focus-visible { outline: 2px solid var(--accent, #6d28d9); outline-offset: 2px; }
 .crumb-switch svg { width: 18px; height: 18px; flex-shrink: 0; transition: rotate .2s ease; }
@@ -1528,7 +1528,7 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
   object-fit: contain;
 }
 
-.story-thumbnail > svg { width: 2rem; height: 2rem; color: #7c3aed; }
+.story-thumbnail > svg { width: 2rem; height: 2rem; color: var(--accent, #6d28d9); }
 .story-category-features { background: #ede9fe; }
 .story-category-ideas { background: #fef3c7; }
 .story-category-solutions { background: #dcfce7; }
@@ -1658,6 +1658,11 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
   opacity: 0.38;
 }
 
+/* Card tints: each project/story keeps a hint of its own color, pulled toward the site violet
+   so the cards read as one family. */
+.compact-project-card .project-visual { --tint: color-mix(in oklab, var(--project-color, #7c3aed) 45%, #7c3aed); }
+.compact-story-card .story-thumbnail { --tint: color-mix(in oklab, var(--story-color, #7c3aed) 45%, #7c3aed); }
+
 /* Project cards read text-first: the copy sits on the left and the art panel on the right,
    every fade above mirrored (angles 52deg -> -52deg, "to right" -> "to left"). */
 .compact-project-card { padding: 0.95rem 10.25rem 0.95rem 1rem; }
@@ -1665,7 +1670,7 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
 .compact-project-card .project-visual {
   inset: 0 0 0 auto;
   justify-content: flex-end;
-  background: linear-gradient(235deg, color-mix(in srgb, var(--project-color) 28%, transparent) 0%, color-mix(in srgb, var(--project-color) 12%, transparent) 62%, transparent 100%);
+  background: linear-gradient(235deg, color-mix(in srgb, var(--tint) 28%, transparent) 0%, color-mix(in srgb, var(--tint) 12%, transparent) 62%, transparent 100%);
   -webkit-mask-image: linear-gradient(-52deg, #000 0%, #000 50%, rgb(0 0 0 / 55%) 59%, transparent 69%);
   mask-image: linear-gradient(-52deg, #000 0%, #000 50%, rgb(0 0 0 / 55%) 59%, transparent 69%);
 }
@@ -1705,12 +1710,12 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
 .compact-story-card .story-thumbnail {
   inset: 0 0 0 auto;
   justify-content: flex-end;
-  background: linear-gradient(235deg, color-mix(in srgb, var(--story-color, #7c3aed) 26%, transparent) 0%, color-mix(in srgb, var(--story-color, #7c3aed) 10%, transparent) 62%, transparent 100%);
+  background: linear-gradient(235deg, color-mix(in srgb, var(--tint) 26%, transparent) 0%, color-mix(in srgb, var(--tint) 10%, transparent) 62%, transparent 100%);
   -webkit-mask-image: linear-gradient(-52deg, #000 0%, #000 50%, rgb(0 0 0 / 55%) 59%, transparent 69%);
   mask-image: linear-gradient(-52deg, #000 0%, #000 50%, rgb(0 0 0 / 55%) 59%, transparent 69%);
 }
 :root[data-theme="dark"] .compact-story-card .story-thumbnail {
-  background: linear-gradient(235deg, color-mix(in srgb, var(--story-color, #7c3aed) 30%, transparent) 0%, color-mix(in srgb, var(--story-color, #7c3aed) 12%, transparent) 62%, transparent 100%);
+  background: linear-gradient(235deg, color-mix(in srgb, var(--tint) 30%, transparent) 0%, color-mix(in srgb, var(--tint) 12%, transparent) 62%, transparent 100%);
 }
 .compact-story-card .story-thumbnail.has-art {
   -webkit-mask-image: linear-gradient(to left, #000 calc(var(--art-w) * 0.5), rgb(0 0 0 / 60%) var(--art-w), rgb(0 0 0 / 22%) 70%, transparent 100%);
@@ -1746,20 +1751,20 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
   height: 0.9rem;
 }
 
-/* Solid opaque category chips on story cards. */
-.project-tech-chip.story-cat-chip.is-features { background: #e9e0ff; color: #5b21b6; }
-.project-tech-chip.story-cat-chip.is-solutions { background: #d5f5e6; color: #047857; }
-.project-tech-chip.story-cat-chip.is-fixes { background: #fee2e2; color: #b91c1c; }
-.project-tech-chip.story-cat-chip.is-tooling { background: #dbeafe; color: #1d4ed8; }
-.project-tech-chip.story-cat-chip.is-ideas { background: #fef3c7; color: #b45309; }
-.project-tech-chip.story-cat-chip.is-insights { background: #fce7f3; color: #be185d; }
+/* Category chips share the neutral chip; only the icon/text carries the category hue. */
+.project-tech-chip.story-cat-chip.is-features { color: #5b21b6; }
+.project-tech-chip.story-cat-chip.is-solutions { color: #047857; }
+.project-tech-chip.story-cat-chip.is-fixes { color: #b91c1c; }
+.project-tech-chip.story-cat-chip.is-tooling { color: #1d4ed8; }
+.project-tech-chip.story-cat-chip.is-ideas { color: #b45309; }
+.project-tech-chip.story-cat-chip.is-insights { color: #be185d; }
 
-:root[data-theme="dark"] .project-tech-chip.story-cat-chip.is-features { background: #332550; color: #d8c5ff; }
-:root[data-theme="dark"] .project-tech-chip.story-cat-chip.is-solutions { background: #163b34; color: #6ee7b7; }
-:root[data-theme="dark"] .project-tech-chip.story-cat-chip.is-fixes { background: #441f2a; color: #fca5a5; }
-:root[data-theme="dark"] .project-tech-chip.story-cat-chip.is-tooling { background: #1e3154; color: #93c5fd; }
-:root[data-theme="dark"] .project-tech-chip.story-cat-chip.is-ideas { background: #42301a; color: #fcd34d; }
-:root[data-theme="dark"] .project-tech-chip.story-cat-chip.is-insights { background: #441f3a; color: #f9a8d4; }
+:root[data-theme="dark"] .project-tech-chip.story-cat-chip.is-features { color: #d8c5ff; }
+:root[data-theme="dark"] .project-tech-chip.story-cat-chip.is-solutions { color: #6ee7b7; }
+:root[data-theme="dark"] .project-tech-chip.story-cat-chip.is-fixes { color: #fca5a5; }
+:root[data-theme="dark"] .project-tech-chip.story-cat-chip.is-tooling { color: #93c5fd; }
+:root[data-theme="dark"] .project-tech-chip.story-cat-chip.is-ideas { color: #fcd34d; }
+:root[data-theme="dark"] .project-tech-chip.story-cat-chip.is-insights { color: #f9a8d4; }
 
 .story-filter-shell {
   display: grid;
@@ -1789,13 +1794,13 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
 .story-select-control { position: relative; }
 .story-select-control select { position: absolute; inset: 0; width: 100%; cursor: pointer; opacity: 0; }
 .story-select-control > svg:first-child,
-.story-recent-menu > summary > svg:first-child { color: #7c3aed; }
+.story-recent-menu > summary > svg:first-child { color: var(--accent, #6d28d9); }
 .story-select-control > svg:last-child,
 .story-recent-menu > summary > svg:last-child { justify-self: end; }
 .story-recent-menu { position: relative; }
 .story-recent-menu > summary { list-style: none; cursor: pointer; }
 .story-recent-menu > summary::-webkit-details-marker { display: none; }
-.story-recent-menu[open] > summary { background: #f5f3ff; color: #6d28d9; }
+.story-recent-menu[open] > summary { background: var(--accent-surface, #f5f3ff); color: var(--accent, #6d28d9); }
 
 .story-recent-panel {
   position: absolute;
@@ -1815,7 +1820,7 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
 .story-recent-panel legend { width: 100%; padding: 0.25rem 0.3rem 0.35rem; color: #64748b; font-size: 1rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; }
 .story-recent-panel button { display: block; width: 100%; padding: 0.45rem 0.5rem; text-align: left; color: #334155; font-size: 1rem; font-weight: 700; }
 .story-recent-panel button:hover,
-.story-recent-panel button.is-selected { background: #ede9fe; color: #5b21b6; }
+.story-recent-panel button.is-selected { background: var(--accent-surface, #ede9fe); color: var(--accent, #5b21b6); }
 
 .story-result-count {
   display: grid;
@@ -1831,18 +1836,18 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
 .story-load-more {
   width: calc(100% - 1.5rem);
   margin: 0 0.75rem 0.75rem;
-  border: 1px solid #c4b5fd;
+  border: 1px solid color-mix(in srgb, var(--accent, #6d28d9) 40%, transparent);
   padding: 0.65rem;
-  color: #6d28d9;
+  color: var(--accent, #6d28d9);
   font-size: 1rem;
   font-weight: 900;
   text-transform: uppercase;
 }
 
 .story-empty { display: grid; place-items: center; gap: 0.5rem; padding: 3rem 1rem; text-align: center; }
-.story-empty > svg { width: 2rem; height: 2rem; color: #7c3aed; }
+.story-empty > svg { width: 2rem; height: 2rem; color: var(--accent, #6d28d9); }
 .story-empty h2 { font-size: 1.15rem; font-weight: 900; }
-.story-empty button { color: #6d28d9; font-size: 1rem; font-weight: 900; }
+.story-empty button { color: var(--accent, #6d28d9); font-size: 1rem; font-weight: 900; }
 
 .compact-story-card > svg {
   width: 1.2rem;
@@ -1941,9 +1946,9 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
 .story-content-html ul { list-style: square; }
 .story-content-html ol { list-style: decimal; }
 .story-content-html blockquote { margin-top: 1rem; border-left: 4px solid #c4b5fd; background: #f5f3ff; padding: 0.75rem; color: #4c1d95; }
-.story-content-html a { color: #6d28d9; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.story-content-html a { color: var(--accent, #6d28d9); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
-.story-end-link { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 1.25rem; color: #6d28d9; font-size: 1rem; font-weight: 900; text-transform: uppercase; }
+.story-end-link { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 1.25rem; color: var(--accent, #6d28d9); font-size: 1rem; font-weight: 900; text-transform: uppercase; }
 
 .story-detail-grid {
   display: grid;
@@ -1956,7 +1961,7 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
 }
 
 .story-detail-grid h2 {
-  color: #6d28d9;
+  color: var(--muted, #64748b);
   font-size: 1rem;
   font-weight: 900;
   letter-spacing: 0.05em;
@@ -2201,7 +2206,7 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
   padding: 1rem 1.1rem;
 }
 
-.case-study-content h2 { color: #6d28d9; }
+.case-study-content h2 { color: var(--muted, #64748b); }
 
 .case-study-content section > p,
 .case-study-content li,
@@ -2242,7 +2247,7 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
 .case-result strong {
   display: block;
   margin-top: 0.35rem;
-  color: #5b21b6;
+  color: var(--ink, #0f172a);
   font-size: 1.5rem;
   font-weight: 900;
 }
@@ -2406,9 +2411,9 @@ a.project-card-indicator:focus-visible { outline: 2px solid var(--accent, #6d28d
 /* Website surfaces follow the same day/night intent as the illustration inputs.
    Color changes are CSS transitions; no layout work runs on the theme clock. */
 :root {
-  --page: #ffffff; --surface: #f8fafc; --surface-raised: #ffffff;
+  --page: #ffffff; --surface: #f4f1fd; --surface-raised: #ffffff;
   --ink: #0f172a; --copy: #334155; --muted: #64748b;
-  --line: #dbe3ef; --accent: #6d28d9; --accent-surface: #f5f3ff;
+  --line: #e0d9f3; --accent: #6d28d9; --accent-surface: #ece6fd;
 }
 :root[data-theme="dark"] {
   --page: #121220; --surface: #1b1b30; --surface-raised: #24233a;
@@ -2430,7 +2435,7 @@ body, .site-shell { background-color: var(--page); color: var(--ink); }
 :root[data-theme="dark"] :is(.compact-project-card,.compact-story-card):hover { background: var(--accent-surface); }
 :root[data-theme="dark"] :is(.mobile-nav-item,.form-label,.story-card-meta,.story-result-count,.story-back,.story-recent-panel legend,.story-content-html figcaption,.story-sources strong,.case-back-row a,.case-facts dt,.contact-edit-note) { color: var(--muted); }
 :root[data-theme="dark"] :is(.compact-project-summary,.compact-story-copy > p,.mobile-hero-full p:last-child,.story-deck,.story-content-html,.story-content-html h2,.story-detail-grid section > div,.case-study-content section > p,.case-study-content li,.case-facts dd,.story-recent-panel button) { color: var(--copy); }
-:root[data-theme="dark"] :is(.story-card-meta span,.story-load-more,.story-empty button,.story-empty > svg,.story-content-html a,.story-sources a,.story-end-link,.story-detail-grid h2,.case-study-content h2,.case-result strong) { color: var(--accent); }
+:root[data-theme="dark"] :is(.story-card-meta span,.story-load-more,.story-empty button,.story-empty > svg,.story-content-html a,.story-sources a,.story-end-link) { color: var(--accent); }
 :root[data-theme="dark"] :is(.story-select-control,.story-recent-menu > summary) { color: var(--ink); border-color: var(--line); }
 :root[data-theme="dark"] :is(.mobile-nav-item.is-active,.story-recent-menu[open] > summary,.story-recent-panel button:hover,.story-recent-panel button.is-selected,.story-content-html blockquote,.story-detail-grid .story-result,.case-result) { background: var(--accent-surface); color: var(--accent); border-color: #785990; }
 :root[data-theme="dark"] :is(.case-back-row,.story-sources,.story-detail-grid section,.case-study-content section,.story-recent-panel fieldset + fieldset) { border-color: var(--line); }
@@ -2514,7 +2519,7 @@ body, .site-shell { background-color: var(--page); color: var(--ink); }
   --chip-count: var(--muted, #64748b);
   --chip-active-bg: color-mix(in srgb, var(--accent, #6d28d9) 15%, transparent);
   --chip-active-ink: var(--accent, #6d28d9);
-  background: radial-gradient(ellipse at 85% 15%, var(--accent-surface, #f5f3ff) 0%, transparent 60%), var(--surface, #f8fafc);
+  background: radial-gradient(ellipse at 85% 15%, #e2d8fc 0%, transparent 60%), var(--accent-surface, #ece6fd);
   color: var(--ink, #0f172a);
 }
 :root[data-theme="dark"] .page-intro.projects-intro {
