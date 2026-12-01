@@ -13,6 +13,10 @@ const scenes={
 };
 
 const prewarmCache=new Map();
+// One fresh controller per scene, built in idle time: mounting with it skips validating and
+// compiling the rig, so the arriving page can mount while it waits to slide in.
+const controllers=new Map();
+const STEP_RATE=240;
 let runtimePromise=null;
 let featuresPromise=null;
 
@@ -26,6 +30,20 @@ function loadFeatures(){
   return featuresPromise;
 }
 
+// The providers a scene mounts with; the prebuilt controller must use the same ones.
+function sceneProviders(scene,{runtime,features}){
+  return {...(features?{motionLayerSolver:features.applyMotionLayers}:{}),...(scene==='contact'?{actorBehaviorFactory:runtime.ActorBehaviorRuntime}:{})};
+}
+
+function buildController(scene,loaded){
+  const schedule=window.requestIdleCallback||(fn=>setTimeout(fn,200));
+  schedule(()=>{
+    if(controllers.has(scene))return;
+    try{controllers.set(scene,loaded.runtime.createIllustrationController(loaded.document,{...sceneProviders(scene,loaded),stepRate:STEP_RATE}));}
+    catch{controllers.delete(scene);}
+  });
+}
+
 export function prewarmCharacter(scene){
   if(!scenes[scene])return null;
   void loadPoster(scene);
@@ -33,7 +51,9 @@ export function prewarmCharacter(scene){
   if(!pending){
     pending=Promise.all([loadRuntime(),scenes[scene]()]).then(async([runtime,{default:document}])=>{
       const features=document.motionLayers?.length?await loadFeatures():null;
-      return{runtime,document,features};
+      const loaded={runtime,document,features};
+      buildController(scene,loaded);
+      return loaded;
     }).catch(error=>{
       prewarmCache.delete(scene);
       throw error;
@@ -70,12 +90,15 @@ export default function PortfolioCharacter({scene,activity}){
       try{
         const loaded=await prewarmCharacter(scene);
         if(canceled||!loaded)return;
-        const {runtime:{mountIllustration,ActorBehaviorRuntime},document,features:motionFeatures}=loaded;
+        const {runtime:{mountIllustration},document}=loaded;
         const mount=()=>{
           if(canceled)return;
           try{
-            const features={...(motionFeatures?{motionLayerSolver:motionFeatures.applyMotionLayers}:{}),...(scene==='contact'?{actorBehaviorFactory:ActorBehaviorRuntime}:{})};
-            player.current=mountIllustration(element,document,{...features,stepRate:240,label:`Wwwzard ${scene} illustration`,reducedMotion:'system',hostMotion:false,onEvent:handleThemeEvent,onError:fail});
+            const options={...sceneProviders(scene,loaded),stepRate:STEP_RATE,label:`Wwwzard ${scene} illustration`,reducedMotion:'system',hostMotion:false,onEvent:handleThemeEvent,onError:fail};
+            const controller=controllers.get(scene);controllers.delete(scene);
+            try{player.current=mountIllustration(element,document,controller?{...options,controller}:options);}
+            catch(error){if(!controller)throw error;controller.dispose?.();player.current=mountIllustration(element,document,options);}
+            buildController(scene,loaded); // ready for the next visit
             element.querySelector('svg')?.setAttribute('preserveAspectRatio','xMidYMid meet');
             if(scene==='contact'&&intent.current){player.current.dispatch(intent.current);sent.current=intent.current;}
             unregister=registerIllustration(element,player.current,document);
@@ -84,8 +107,10 @@ export default function PortfolioCharacter({scene,activity}){
             cancelReveal=revealWhenSettled(box,()=>setReady(true));
           }catch{fail();}
         };
-        // Never compile a cold rig mid-slide; glide with the poster and mount on settle.
-        if(isRouteTransitionActive())cancelDeferred=onRouteTransitionFinish(mount);
+        // Mount now, so the arriving Wwwzard takes his travel pose while the page waits to slide in.
+        // Only a cold rig (no prebuilt controller yet) waits for the slide to end: compiling
+        // it mid-slide would drop frames, so the poster glides in instead.
+        if(isRouteTransitionActive()&&!controllers.has(scene))cancelDeferred=onRouteTransitionFinish(mount);
         else mount();
       }catch{fail();}
     }

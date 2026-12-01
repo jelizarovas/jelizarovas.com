@@ -4,7 +4,9 @@ import {routeDirection} from './route-direction';
 import {cloneIllustrations, clearIllustrations, pageIllustrationsReady, setRouteTransitionActive, updateIllustrations} from '../characters/transport';
 import './route-motion.css';
 
-const duration = 440, travelEnd = .82, maxReadyWait = 150;
+// One 600 ms sequence: the page travels for the first 360 ms (travelEnd), and the
+// characters brace, overshoot and settle over the rest (scene-authored).
+const duration = 600, travelEnd = .6, maxReadyWait = 150;
 const travelEasing = 'cubic-bezier(0.32, 0.72, 0, 1)';
 let current = null;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,11 +44,17 @@ function enter() {
   const motion = current;
   if (!motion || motion.started) return;
   motion.started = true;
+  // Arrival starts braced: renderers that mount while the page waits (offscreen) pick up
+  // this progress-0 sample on registration, so no neutral frame is ever shown.
+  motion.illustrations?.update({phase:'depart',direction:motion.direction,progress:0});
+  updateIllustrations(motion.page,{phase:'arrive',direction:motion.direction,progress:0});
   const waitingSince = performance.now();
   function wait(now) {
     if (current !== motion) return;
     if (!pageIllustrationsReady(motion.page) && now-waitingSince < maxReadyWait) {motion.raf=requestAnimationFrame(wait);return;}
     clearTimeout(motion.timeout);
+    // Backstop: if frames stop arriving (a throttled tab), still clean up the departing copy.
+    motion.timeout = setTimeout(finish, duration + 400);
     setRouteTransitionActive(true);
     motion.page.style.opacity = ''; motion.page.style.willChange = 'transform';
     motion.page.dataset.routeMoving = String(motion.direction);
@@ -66,8 +74,9 @@ function enter() {
     function tick(time) {
       if (current !== motion) return;
       if (reduced() || document.hidden) {finish();return;}
-      const elapsed = useWaapi && typeof motion.pageAnim?.currentTime === 'number' ? motion.pageAnim.currentTime : time - start;
-      const progress = Math.min(1, elapsed / duration);
+      // The sequence clock, not the page animation's: that one ends (and its currentTime
+      // stops) at travelEnd, which would hold progress there and never finish.
+      const progress = Math.min(1, Math.max(0, time - start) / duration);
       if (!useWaapi) {
         const p = Math.min(1, progress / travelEnd);
         const travel = p * p * (3 - 2 * p);
