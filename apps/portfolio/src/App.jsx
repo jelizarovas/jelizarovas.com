@@ -290,8 +290,7 @@ function useCompactBrand(markRef, trailKey) {
 // The header floats over the top of the scroll area. A page banner marked
 // [data-merge-header] reaches up behind it, so header and banner read as one card;
 // "mobile" merges only on phones. While the banner is under the header the header
-// is transparent (data-surface="banner"), and on phones its crumbs make room for the
-// banner's art ([data-merge-art]); once the banner scrolls away it turns solid again.
+// is transparent (data-surface="banner"); once the banner scrolls away it turns solid again.
 function useSharedPageHeader(headerRef) {
   const pathname = useRouterState({ select: state => state.location.pathname });
   useLayoutEffect(() => {
@@ -310,44 +309,21 @@ function useSharedPageHeader(headerRef) {
       frame = 0;
       const banner = page.querySelector('[data-merge-header]');
       const merged = banner && (banner.dataset.mergeHeader !== 'mobile' || phone.matches);
-      const headerBox = header.getBoundingClientRect();
       // Shared only at the top: as soon as the page scrolls, the header is solid again, so
       // the card never slides behind see-through nav text.
-      const over = merged && scroller.scrollTop <= 2 && banner.getBoundingClientRect().bottom > headerBox.bottom + 4;
+      const over = merged && scroller.scrollTop <= 2 && banner.getBoundingClientRect().bottom > header.getBoundingClientRect().bottom + 4;
       header.dataset.surface = over ? 'banner' : 'page';
-      const art = over && phone.matches ? banner.querySelector('[data-merge-art]') : null;
-      // Measured against the page, not the viewport: during a route change the page is still
-      // sliding in (translateX), and a viewport reading would push the crumbs off screen.
-      let inset = art ? art.getBoundingClientRect().right - page.getBoundingClientRect().left + scroller.getBoundingClientRect().left - headerBox.left : 0;
-      // On narrow phones, keep the crumbs clear of the buttons: they may overlap his hat instead.
-      const items = art ? header.querySelectorAll('.brand-mark > ol > li:not(.crumb-exit)') : [];
-      const socials = header.querySelector('.brand-socials');
-      if (items.length && socials) {
-        const crumbs = items[items.length - 1].getBoundingClientRect().right - items[0].getBoundingClientRect().left;
-        const bar = getComputedStyle(header.querySelector('.brand-bar'));
-        const room = header.clientWidth - parseFloat(bar.paddingRight) - parseFloat(bar.columnGap || 0) - socials.offsetWidth - crumbs - 6;
-        inset = Math.min(inset, room);
-      }
-      header.style.setProperty('--merge-inset', `${Math.max(0, inset)}px`);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const resize = new ResizeObserver(() => requestAnimationFrame(() => { measure(); schedule(); }));
     resize.observe(header); resize.observe(scroller);
     const content = new MutationObserver(schedule);
     content.observe(page, { childList: true }); // page swaps only; scenes mutate every frame
-    // The crumbs change width as the name folds to "AJ" and labels swap; the inset follows.
-    const crumbs = new ResizeObserver(schedule), watchCrumbs = () => {
-      crumbs.disconnect();
-      header.querySelectorAll('.brand-mark > ol > li').forEach(item => crumbs.observe(item));
-    };
-    const crumbList = header.querySelector('.brand-mark > ol'), crumbItems = new MutationObserver(watchCrumbs);
-    if (crumbList) crumbItems.observe(crumbList, { childList: true });
-    watchCrumbs();
     scroller.addEventListener('scroll', schedule, { passive: true });
     phone.addEventListener('change', schedule);
     measure(); update();
     return () => {
-      cancelAnimationFrame(frame); resize.disconnect(); content.disconnect(); crumbs.disconnect(); crumbItems.disconnect();
+      cancelAnimationFrame(frame); resize.disconnect(); content.disconnect();
       scroller.removeEventListener('scroll', schedule); phone.removeEventListener('change', schedule);
     };
   }, [headerRef, pathname]);
@@ -539,39 +515,28 @@ function MobileNav() {
 }
 
 export function PortfolioLayout() {
-  return <div className="site-shell flex h-svh flex-col overflow-hidden bg-white text-slate-950"><RouteMotion /><BrandHeader /><div className="site-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" data-scroll-restoration-id="portfolio"><div className="route-page" data-page-motion=""><Outlet /></div></div><SiteFooter placement="pinned" /><MobileNav />{import.meta.env.DEV && <TuneSwitch />}</div>;
+  return <div className="site-shell flex h-svh flex-col overflow-hidden bg-white text-slate-950"><RouteMotion /><BrandHeader /><div className="site-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" data-scroll-restoration-id="portfolio"><div className="route-page" data-page-motion=""><Outlet /></div></div><SiteFooter placement="pinned" /><MobileNav /></div>;
 }
 
 function WWWzard({ compact = false }) {
   return <WwwzardIllustration compact={compact} />;
 }
 
-// Dev server only: a "Place Wwwzard" switch (bottom-right) turns on the placement tuner:
-// scroll to resize, drag to move, Save writes wwwzard-placement.json. `?tune` also works.
+// Dev server only: `?tune` turns on the placement tuner (`?tune=0` turns it off):
+// scroll to resize, drag to move, Save writes wwwzard-placement.json.
 const PlacementTuner = import.meta.env.DEV ? React.lazy(() => import('./characters/PlacementTuner')) : null;
-const tuneKey = 'wwwzard-tune';
-const readTuning = () => { try { return localStorage.getItem(tuneKey) === '1'; } catch { return false; } };
-const subscribeTuning = callback => { window.addEventListener('wwwzard-tune', callback); return () => window.removeEventListener('wwwzard-tune', callback); };
-function setTuning(on) {
-  try { localStorage.setItem(tuneKey, on ? '1' : ''); } catch {}
-  window.dispatchEvent(new Event('wwwzard-tune'));
-}
-if (import.meta.env.DEV && typeof window !== 'undefined') {
-  const flag = new URLSearchParams(window.location.search).get('tune');
-  if (flag !== null) try { localStorage.setItem(tuneKey, flag === '0' ? '' : '1'); } catch {}
-}
-const useTuning = () => useSyncExternalStore(subscribeTuning, readTuning, () => false);
-
-function TuneSwitch() {
-  const on = useTuning();
-  return <button type="button" className={`tune-switch${on ? ' is-on' : ''}`} onClick={() => setTuning(!on)} aria-pressed={on}>
-    {on ? 'Done placing' : 'Place Wwwzard'}
-  </button>;
-}
+// Lasts for the tab's session only, so it never sticks on.
+const tuning = import.meta.env.DEV && typeof window !== 'undefined' && (() => {
+  try {
+    localStorage.removeItem('wwwzard-tune'); // from the old on-screen switch
+    const flag = new URLSearchParams(window.location.search).get('tune');
+    if (flag !== null) sessionStorage.setItem('wwwzard-tune', flag === '0' ? '' : '1');
+    return sessionStorage.getItem('wwwzard-tune') === '1';
+  } catch { return false; }
+})();
 
 function SectionWWWzard({ section }) {
   const box = useRef(null);
-  const tuning = import.meta.env.DEV && useTuning();
   const placement = wwwzardPlacement[section];
   // Size (width) and offset (x right, y down) per breakpoint, in rem, from wwwzard-placement.json.
   const style = placement ? {
@@ -819,7 +784,7 @@ export function ProjectsPage() {
 
   return <main className="compact-page projects-page mx-auto w-full max-w-6xl flex-1">
     <section className="page-intro projects-intro" data-merge-header="">
-      <div className="projects-intro-character" data-merge-art="">
+      <div className="projects-intro-character">
         <SectionWWWzard section="projects" />
       </div>
       <div className="projects-intro-main min-w-0">
@@ -1035,7 +1000,7 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
 
   return <main className="compact-page stories-page mx-auto w-full max-w-6xl flex-1">
     <section className="page-intro projects-intro stories-intro" data-merge-header="">
-      <div className="projects-intro-character" data-merge-art="">
+      <div className="projects-intro-character">
         <SectionWWWzard section="stories" />
       </div>
       <div className="projects-intro-main min-w-0">
@@ -1115,7 +1080,9 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
                 </Link>
               </h2>
               <p className="compact-project-summary">{story.summary}</p>
-              <div className="project-tech-row">
+            </div>
+            {/* Its own row across the whole card, over the art; the arrow ends it. */}
+            <div className="project-tech-row story-card-footer">
                 <StoryCategoryChip category={story.category} label={categoryLabel} />
                 {formattedDate && <span className="project-tech-chip">{formattedDate}</span>}
                 {story.readingMinutes && <span className="project-tech-chip">{story.readingMinutes} min</span>}
@@ -1125,7 +1092,6 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
                     <span>Source</span>
                   </a>
                 )}
-              </div>
             </div>
             <HiArrowRight className="project-card-arrow" aria-hidden="true" />
           </article>
