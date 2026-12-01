@@ -316,7 +316,10 @@ function useSharedPageHeader(headerRef) {
       const over = merged && scroller.scrollTop <= 2 && banner.getBoundingClientRect().bottom > headerBox.bottom + 4;
       header.dataset.surface = over ? 'banner' : 'page';
       const art = over && phone.matches ? banner.querySelector('[data-merge-art]') : null;
-      header.style.setProperty('--merge-inset', art ? `${Math.max(0, art.getBoundingClientRect().right - headerBox.left)}px` : '0px');
+      // Measured against the page, not the viewport: during a route change the page is still
+      // sliding in (translateX), and a viewport reading would push the crumbs off screen.
+      const inset = art ? art.getBoundingClientRect().right - page.getBoundingClientRect().left + scroller.getBoundingClientRect().left - headerBox.left : 0;
+      header.style.setProperty('--merge-inset', `${Math.max(0, inset)}px`);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const resize = new ResizeObserver(() => requestAnimationFrame(() => { measure(); schedule(); }));
