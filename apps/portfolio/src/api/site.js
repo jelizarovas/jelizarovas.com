@@ -1,7 +1,12 @@
-import snapshot from './portfolio.json';
+import snapshot, { details } from 'virtual:portfolio/catalog';
 
-// The tracked snapshot omits the phone number (public repo). `npm run sync:portfolio`
-// writes it to the gitignored contact.local.json, which is bundled when present.
 const [contact = {}] = Object.values(import.meta.glob('./contact.local.json', { eager: true, import: 'default' }));
 
-export default { ...snapshot, profile: { ...snapshot.profile, ...contact } };
+export async function withDetail(kind, item) {
+  const load = details[kind + '/' + item.slug];
+  if (!load) return item;
+  const { default: content } = await load();
+  return { ...item, [kind === 'stories' ? 'contentHtml' : 'caseStudy']: content };
+}
+
+export default { ...snapshot, profile: { ...snapshot.profile, ...(snapshot.delivery ? contact : {}) } };

@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
 import { createRootRoute, createRoute, createRouter, notFound, redirect, useNavigate } from '@tanstack/react-router';
-import portfolio from './api/site';
-import { ContactPage, HomePage, NotFoundPage, PortfolioLayout, ProjectCaseStudyPage, ProjectsPage, ResumeRequestPage, StoriesPage, StoryPage } from './App';
+import portfolio, { withDetail } from './api/site';
+import { ContactPage, HomePage, NotFoundPage, PortfolioLayout, ProjectCaseStudyPage, ProjectsPage, StoriesPage, StoryPage } from './App';
 import { prewarmCharacter } from './characters/PortfolioCharacter';
 import { prewarmHome } from './characters/WwwzardIllustration';
 import { loadPoster } from './characters/posters';
@@ -27,7 +27,7 @@ const projectsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/projects',
   // Wait only for the small poster so the character box is never empty; the rig follows.
-  loader: () => { void prewarmCharacter('projects'); return loadPoster('projects'); },
+  loader: () => { if (!portfolio.projects.length) return null; void prewarmCharacter('projects'); return loadPoster('projects'); },
   component: ProjectsPage
 });
 
@@ -36,7 +36,7 @@ const storiesRoute = createRoute({
   path: '/stories',
   validateSearch: search => normalizeStorySearch(search, portfolio.storyCategories),
   // Wait only for the small poster so the character box is never empty; the rig follows.
-  loader: () => { void prewarmCharacter('stories'); return loadPoster('stories'); },
+  loader: () => { if (!portfolio.stories.length) return null; void prewarmCharacter('stories'); return loadPoster('stories'); },
   component: StoriesRoute
 });
 
@@ -58,7 +58,7 @@ const storyRoute = createRoute({
   loader: ({ params }) => {
     const story = storyBySlug.get(params.storySlug);
     if (!story) throw notFound();
-    return story;
+    return withDetail('stories', story);
   },
   component: () => <StoryPage story={storyRoute.useLoaderData()} />
 });
@@ -77,15 +77,9 @@ const projectRoute = createRoute({
   loader: ({ params }) => {
     const project = projectBySlug.get(params.projectSlug);
     if (!project) throw notFound();
-    return project;
+    return withDetail('projects', project);
   },
   component: () => <ProjectCaseStudyPage project={projectRoute.useLoaderData()} />
-});
-
-const resumeRequestRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/request-resume',
-  component: ResumeRequestPage
 });
 
 const animationLabRoute = createRoute({
@@ -94,7 +88,7 @@ const animationLabRoute = createRoute({
   component: () => <Suspense fallback={<p className="p-6">Loading motion lab...</p>}><AnimationLab /></Suspense>
 });
 
-const routeTree = rootRoute.addChildren([homeRoute, projectsRoute, projectRoute, storiesRoute, storyRoute, formerBlogRoute, contactRoute, resumeRequestRoute, animationLabRoute]);
+const routeTree = rootRoute.addChildren([homeRoute, projectsRoute, projectRoute, storiesRoute, storyRoute, formerBlogRoute, contactRoute, animationLabRoute]);
 
 export const portfolioRouter = createRouter({
   routeTree,
@@ -103,13 +97,3 @@ export const portfolioRouter = createRouter({
   scrollRestorationBehavior: 'instant',
   scrollToTopSelectors: ['.site-scroll']
 });
-
-if (typeof window !== 'undefined' && !navigator.connection?.saveData) {
-  const schedule = window.requestIdleCallback || (fn => setTimeout(fn, 1200));
-  schedule(() => {
-    void prewarmHome().catch(() => {});
-    void prewarmCharacter('projects');
-    void prewarmCharacter('stories');
-    void prewarmCharacter('contact');
-  });
-}

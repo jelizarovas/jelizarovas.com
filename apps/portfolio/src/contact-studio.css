@@ -349,7 +349,9 @@
     text-align: right;
   }
   /* "Contact" is already shown in the breadcrumb bar above on mobile; direct links live in the dropup below the form. */
-  .contact-introduction h1 { display: none; }
+  .contact-introduction h1 {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
   .contact-room .contact-channels { display: none; }
   .contact-introduction p {
     margin: 0 0 0 auto;
@@ -625,4 +627,30 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .contact-studio .contact-desk { transition: none; }
+}
+
+@media (max-width: 767px) {
+  .contact-room[data-merge-header]::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--header-h);
+    pointer-events: none;
+    background: linear-gradient(var(--surface) 62%, transparent);
+    z-index: 1;
+  }
+  .contact-room[data-merge-header] { grid-template-columns: minmax(0, 1fr) minmax(8.6rem, 1.12fr); }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .contact-studio:not(.is-complete) .studio-wwwzard {
+    top: -.65rem;
+    width: 13rem;
+    height: 13rem;
+    left: 46%;
+  }
+  .contact-studio:not(.is-complete) .contact-room { min-height: 9.25rem; }
+}
+@media (max-width: 767px) and (orientation: portrait) and (max-height: 760px) {
+  .contact-studio:not(.is-complete) .studio-wwwzard { top: .2rem; width: 10.2rem; height: 10.2rem; }
+  .contact-studio:not(.is-complete) .contact-room { min-height: 8rem; }
 }

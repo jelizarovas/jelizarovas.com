@@ -4,7 +4,9 @@ import {
   DOCK_BAR, InputControl, MenuRadioGroup, MenuRadioItem, Pressable, TextareaControl,
   nextScrollHide, reducedMotion, useMediaQuery
 } from '../vendor/jel-ui.js';
-import { siteSections } from './motion/route-direction.js';
+import { siteSections as allSections } from './motion/route-direction.js';
+import { projectCatalog } from '../../../core/domain/project-catalog.js';
+import { pageInfo } from '../../../core/domain/page-info.js';
 import SiteMenu from './SiteMenu';
 import { DockNavIcon } from './dock-icons';
 import { GrGithub, GrLinkedin } from 'react-icons/gr';
@@ -50,7 +52,7 @@ import {
   HiOutlineViewGrid
 } from 'react-icons/hi';
 import portfolio from './api/site';
-import { submitCareerRequest } from './career.js';
+import { submitContact } from './career.js';
 import {getTheme, subscribeTheme, toggleTheme} from './theme';
 import ContactScene from './ContactScene';
 import CharacterArt from './characters/CharacterArt';
@@ -68,9 +70,12 @@ import {
   visibleStoryPage
 } from '../../../core/domain/story-catalog';
 
-const STORY_CATEGORIES = portfolio.storyCategories;
+const STORY_CATEGORIES = portfolio.storyCategories.filter(category =>
+  portfolio.stories.some(story => story.category === category.id));
+const siteSections = allSections.filter(({ key }) =>
+  (key !== 'projects' || portfolio.projects.length) && (key !== 'stories' || portfolio.stories.length));
+const catalog = projectCatalog(portfolio.projects);
 
-const emptyRequest = { name: '', email: '', company: '', role: '', reason: '', website: '' };
 const emptyContact = { name: '', contactInfo: '', company: '', message: '', website: '' };
 
 function SectionLinks({ className = '' }) {
@@ -86,7 +91,7 @@ function SectionLinks({ className = '' }) {
 function useCrumbs() {
   const pathname = useRouterState({ select: state => state.location.pathname });
   const [section, slug] = pathname.split('/').filter(Boolean);
-  const label = siteSections.find(item => item.key === section)?.label;
+  const label = allSections.find(item => item.key === section)?.label;
   if (!label) return [];
   const crumbs = [{ label, to: `/${section}`, section, exact: !slug }];
   const item = slug && (section === 'projects'
@@ -160,7 +165,7 @@ function ContactMenu() {
 }
 
 function SectionSwitcher({ crumb }) {
-  if (!crumb.exact) return <Link to={crumb.to} className="crumb-switch"><span>{crumb.label}</span></Link>;
+  if (!crumb.exact || !siteSections.some(item => item.key === crumb.section)) return <Link to={crumb.to} className="crumb-switch"><span>{crumb.label}</span></Link>;
   return <SiteMenu label="Site sections" triggerClass="crumb-switch is-current"
     trigger={<><span>{crumb.label}</span><HiChevronDown aria-hidden="true" /></>}>
     {close => siteSections.map(({ key, label, to }) => {
@@ -469,14 +474,40 @@ function MobileNav() {
   const hidden = useDockHidden();
   const [focused, setFocused] = useState(false);
   // Keyboard focus inside keeps it shown, so tabbing never lands on an off-screen link.
-  return <nav className="mobile-nav md:hidden" aria-label="Primary navigation" data-hidden={hidden && !focused ? 'true' : undefined}
+  return <nav className="mobile-nav md:hidden" aria-label="Primary navigation" style={{ '--sections': siteSections.length }} data-hidden={hidden && !focused ? 'true' : undefined}
     onFocus={event => setFocused(event.target.matches(':focus-visible'))} onBlur={() => setFocused(false)}>
     <SectionLinks className="mobile-nav-item" />
   </nav>;
 }
 
 export function PortfolioLayout() {
-  return <div className="site-shell flex h-svh flex-col overflow-hidden bg-white text-slate-950"><RouteMotion /><BrandHeader /><div className="site-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" data-scroll-restoration-id="portfolio"><div className="route-page" data-page-motion=""><Outlet /></div></div><SiteFooter placement="pinned" /><MobileNav /></div>;
+  const path = useRouterState({ select: state => state.resolvedLocation?.pathname || state.location.pathname });
+  const last = useRef(path);
+  const content = useRef(null);
+  useLayoutEffect(() => {
+    const info = pageInfo(path, portfolio);
+    document.title = info.title;
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const url = new URL(info.canonical, 'https://jelizarovas.com').href;
+    if (canonical) canonical.href = url;
+    for (const [property, value] of Object.entries({ title: info.title, description: info.description, url, type: info.type })) {
+      document.querySelector('meta[property="og:' + property + '"]')?.setAttribute('content', value);
+    }
+    document.querySelector('meta[name="description"]')?.setAttribute('content', info.description);
+    document.querySelector('meta[name="robots"]')?.setAttribute('content', info.noindex ? 'noindex' : 'index');
+    if (last.current !== path) content.current?.focus({ preventScroll: true });
+    last.current = path;
+  }, [path]);
+  return <div className="site-shell flex h-svh flex-col overflow-hidden bg-white text-slate-950">
+    <Pressable className="skip-content" onClick={() => content.current?.focus()}>Skip to content</Pressable>
+    <RouteMotion />
+    <BrandHeader />
+    <div className="site-scroll flex min-h-0 flex-1 flex-col overflow-y-auto" data-scroll-restoration-id="portfolio">
+      <div className="route-page" id="page-content" ref={content} tabIndex={-1} data-page-motion=""><Outlet /></div>
+    </div>
+    <SiteFooter placement="pinned" />
+    <MobileNav />
+  </div>;
 }
 
 function WWWzard({ compact = false }) {
@@ -534,25 +565,13 @@ const projectVisualIcons = {
 
 const projectVisualColors = {
   archive: '#64748b', audio: '#db2777', auto: '#2563eb', browser: '#7c3aed', career: '#c026d3',
-  desktop: '#0891b2', family: '#ea580c', learning: '#64748b', logistics: '#0f766e', lotpro: '#6d28d9',
+  desktop: '#0891b2', family: '#ea580c', learning: '#64748b', logistics: '#0f766e',
   mobile: '#16a34a', moving: '#dc2626', network: '#0284c7', operations: '#6366f1', portfolio: '#9333ea',
   queue: '#ca8a04', service: '#0d9488', software: '#7c3aed', tooling: '#4f46e5', venpro: '#0f766e', web: '#db2777', writing: '#be123c'
 };
 
-const projectCoverImages = {
-  lotpro: '/images/projects/lotpro-v1.webp',
-  venpro: '/images/projects/venpro-v1.webp',
-  desktop: '/images/stories/swivel-rotation-v1.webp',
-  career: '/images/stories/career-reference-v1.webp',
-  browser: '/images/stories/companion-context-v1.webp',
-  mobile: '/images/stories/phone-pairing-v1.webp',
-  audio: '/images/stories/local-transcriber-v1.webp',
-  queue: '/images/stories/queue-ticket-v1.webp',
-  family: '/images/stories/kids-touch-v1.webp'
-};
 
 const projectArtFocus = {
-  lotpro: { pos: '50% 42%' },
   venpro: { pos: '48% 30%' },
   desktop: { y: '-48%' },
   career: { y: '-48%' },
@@ -563,41 +582,24 @@ const projectArtFocus = {
   family: { y: '-48%' }
 };
 
-function ProjectVisual({ project, large = false }) {
+function ProjectVisual({ project, large = false, eager = false }) {
   const Icon = projectVisualIcons[project.visualKey] || HiOutlineLightningBolt;
-  const coverImage = project.coverImage || projectCoverImages[project.visualKey];
-  const fullBleed = project.visualKey === 'lotpro' || project.visualKey === 'venpro';
+  const coverImage = project.coverImage;
+  const fullBleed = project.visualKey === 'venpro';
   const focus = projectArtFocus[project.visualKey] || {};
   return <div
     className={`project-visual${large ? ' project-visual-large' : ''}${coverImage ? ' has-art' : ' is-fallback'}${fullBleed ? ' is-bleed' : ''}`}
     style={{
       '--project-color': projectVisualColors[project.visualKey] || '#7c3aed',
-      ...(coverImage ? { '--art': `url("${coverImage}")` } : {}),
       ...(focus.pos ? { '--art-pos': focus.pos } : {}),
       ...(focus.y ? { '--art-y': focus.y } : {})
     }}
     aria-hidden="true"
   >
-    {coverImage ? <img src={coverImage} alt="" loading="lazy" decoding="async" /> : <Icon />}
+    {coverImage ? <img src={coverImage} alt="" onLoad={revealBackdrop} loading={large || eager ? "eager" : "lazy"} decoding="async" /> : <Icon />}
   </div>;
 }
 
-// Favicons taken from each project's own website or repository (128px WebP, or the original SVG).
-const projectIconImages = {
-  'coles-handyman': '/images/projects/icons/coles-handyman-v1.webp',
-  formhassle: '/images/projects/icons/formhassle-v1.webp',
-  'hair-by-margo': '/images/projects/icons/hair-by-margo-v1.webp',
-  'kids-games': '/images/projects/icons/kids-games-v1.svg',
-  'leaf-autos': '/images/projects/icons/leaf-autos-v1.webp',
-  'legacy-portfolio': '/images/projects/icons/legacy-portfolio-v1.webp',
-  lotpro: '/images/projects/icons/lotpro-v1.webp',
-  'niemen-glass': '/images/projects/icons/niemen-glass-v1.webp',
-  rao: '/images/projects/icons/rao-v1.webp',
-  swivel: '/images/projects/icons/swivel-v1.svg',
-  ukis: '/images/projects/icons/ukis-v1.webp',
-  venpro: '/images/projects/icons/venpro-v1.webp',
-  'venpro-join': '/images/projects/icons/venpro-join-v1.webp'
-};
 
 // Until Ukis carries an explicit flag, "in active development" is read from the status
 // ("Active private product", "Public early-stage project", …).
@@ -615,7 +617,7 @@ const projectPlatforms = project => PLATFORM_INDICATORS.filter(({ match }) => (p
 // wins, then the favicon above; otherwise the project's visual icon on its colour.
 function ProjectIcon({ project }) {
   const Icon = projectVisualIcons[project.visualKey] || HiOutlineLightningBolt;
-  const image = project.iconImage || projectIconImages[project.slug];
+  const image = project.iconImage;
   return <span className={`project-icon${image ? ' has-image' : ''}`} style={{ '--project-color': projectVisualColors[project.visualKey] || '#7c3aed' }} aria-hidden="true">
     {image ? <img src={image} alt="" decoding="async" /> : <Icon />}
   </span>;
@@ -651,31 +653,43 @@ function StoryCategoryChip({ category, label, withLabel = false }) {
   </span>;
 }
 
-const storyArtFocus = {
-  'moving-phone-pairing-behind-https': { y: '-52%' },
-  'the-duplicate-export-that-needed-a-ci-check': { y: '-50%' },
-  'teaching-a-local-transcriber-the-words-from-work': { y: '-50%' },
-  'turning-a-vin-list-into-a-recall-loop': { y: '-49%' },
-  'connected-products-should-not-share-a-database': { y: '-48%' }
-};
+// Only apply the decorative CSS backdrop after the browser has loaded the lazy image.
+function revealBackdrop(event) {
+  const image = event.currentTarget;
+  image.parentElement.style.setProperty('--art', 'url("' + image.currentSrc + '")');
+}
 
 function StoryVisual({ story }) {
-  const focus = storyArtFocus[story.slug] || {};
   return <div
     className={`story-thumbnail story-category-${story.category}${story.coverImage ? ' has-art' : ' is-fallback'}`}
     style={{
       '--story-color': storyCategoryColors[story.category] || '#7c3aed',
-      ...(story.coverImage ? { '--art': `url("${story.coverImage}")` } : {}),
-      ...(focus.y ? { '--art-y': focus.y } : {})
+      '--art-y': story.artY
     }}
     aria-hidden="true"
   >
-    {story.coverImage ? <img src={story.coverImage} alt="" loading="lazy" decoding="async" /> : <HiOutlineBookOpen aria-hidden="true" />}
+    {story.coverImage ? <img src={story.coverImage} alt="" onLoad={revealBackdrop} loading="lazy" decoding="async" /> : <HiOutlineBookOpen aria-hidden="true" />}
   </div>;
 }
 
 function PageIntro({ section, title, children }) {
   return <section className="page-intro"><SectionWWWzard section={section} /><div><h1>{title}</h1>{children && <div className="page-intro-copy">{children}</div>}</div></section>;
+}
+
+function HomeActions({ mobile = false }) {
+  const hasProjects = portfolio.projects.length > 0;
+  const hasStories = portfolio.stories.length > 0;
+  const work = hasProjects ? ['/projects', 'See my projects'] : hasStories ? ['/stories', 'Read my stories'] : null;
+  const primary = work || ['/contact', 'Get in touch'];
+  const style = 'inline-flex h-12 items-center gap-2 px-5 text-base font-black';
+  return <div className={mobile ? 'mobile-hero-actions' : 'mt-8 flex flex-wrap gap-3'}>
+    <Link to={primary[0]} className={mobile ? '' : style + ' bg-slate-950 text-white hover:bg-violet-700'}>
+      <span>{primary[1]}</span> <HiArrowRight aria-hidden="true" />
+    </Link>
+    {work && <Link to="/contact" className={mobile ? '' : style + ' hero-secondary'}>
+      <span>Get in touch</span> <HiArrowRight aria-hidden="true" />
+    </Link>}
+  </div>;
 }
 
 export function HomePage() {
@@ -687,7 +701,7 @@ export function HomePage() {
           <h1>{portfolio.profile.homeHeadline}</h1>
           <p>{portfolio.profile.homeIntroduction}</p>
         </div>
-        <div className="mobile-hero-actions"><Link to="/projects"><span>See my projects</span> <HiArrowRight /></Link><Link to="/stories"><span>Read the stories</span> <HiArrowRight /></Link></div>
+        <HomeActions mobile />
       </div>
     </section>
     <section className="desktop-home-hero mx-auto hidden w-full max-w-6xl flex-1 items-center gap-12 px-5 md:grid md:grid-cols-[0.9fr_1.1fr] lg:px-8">
@@ -697,51 +711,27 @@ export function HomePage() {
       <div>
         <h1 className="max-w-2xl text-5xl font-black leading-[0.98] tracking-tight lg:text-6xl">{portfolio.profile.homeHeadline}</h1>
         <p className="mt-6 max-w-xl text-lg leading-8 text-slate-700">{portfolio.profile.homeIntroduction}</p>
-        <div className="mt-8 flex flex-wrap gap-3"><Link to="/projects" className="inline-flex h-12 items-center gap-2 bg-slate-950 px-5 text-base font-black text-white hover:bg-violet-700"><span>See my projects</span> <HiArrowRight /></Link><Link to="/stories" className="hero-secondary inline-flex h-12 items-center gap-2 px-5 text-base font-black"><span>Read the stories</span> <HiArrowRight /></Link></div>
+        <HomeActions />
       </div>
     </section>
   </main>;
 }
 
-const PROJECT_FILTERS = [
-  { id: 'featured', label: 'Featured' },
-  { id: 'live', label: 'Products' },
-  { id: 'opensource', label: 'Open source' },
-  { id: 'all', label: 'All' }
-];
+function EmptyCollection({ label }) {
+  return <main className="collection-empty">
+    <h1>{label}</h1>
+    <p>I’m putting together a new selection. If you’d like to see work relevant to your project, get in touch.</p>
+    <Link to="/contact">Get in touch <HiArrowRight aria-hidden="true" /></Link>
+  </main>;
+}
 
 export function ProjectsPage() {
-  const [filter, setFilter] = useState('featured');
+  const [filter, setFilter] = useState(catalog.initial);
   const [query, setQuery] = useState('');
   const allProjects = portfolio.projects;
-  const featuredCount = useMemo(() => allProjects.filter(p => !p.inventoryOnly).length, [allProjects]);
-  const archiveCount = allProjects.length - featuredCount;
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return allProjects.filter(project => {
-      if (filter === 'featured' && project.inventoryOnly) return false;
-      if (filter === 'live') {
-        const s = (project.status || '').toLowerCase();
-        if (!s.includes('live') && !s.includes('working') && !s.includes('active')) return false;
-      }
-      if (filter === 'opensource' && !project.repo) return false;
-      if (!q) return true;
-      const haystack = [project.name, project.tagline, project.shortDescription, project.status, project.language, ...(project.techStack || [])]
-        .filter(Boolean).join(' ').toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [allProjects, filter, query]);
-
-  const counts = useMemo(() => ({
-    featured: featuredCount,
-    live: allProjects.filter(p => {
-      const s = (p.status || '').toLowerCase();
-      return s.includes('live') || s.includes('working') || s.includes('active');
-    }).length,
-    opensource: allProjects.filter(p => Boolean(p.repo)).length,
-    all: allProjects.length
-  }), [allProjects, featuredCount]);
+  const archiveCount = allProjects.filter(project => project.inventoryOnly).length;
+  const filtered = useMemo(() => catalog.results(filter, query), [filter, query]);
+  if (!allProjects.length) return <EmptyCollection label="Projects" />;
 
   return <main className="compact-page projects-page mx-auto w-full max-w-6xl flex-1">
     <section className="page-intro projects-intro" data-merge-header="">
@@ -763,27 +753,24 @@ export function ProjectsPage() {
               />
             </label>
             <FilterMenu label="Project category" value={filter} onChange={setFilter}
-              options={PROJECT_FILTERS.map(item => ({ id: item.id, label: item.label, count: counts[item.id] }))} />
+              options={catalog.options} />
           </div>
         </div>
       </div>
     </section>
+    <span role="status" className="sr-only">{filtered.length} {filtered.length === 1 ? 'project' : 'projects'}</span>
     <div className="compact-content compact-project-grid">
-      {filtered.map(project => {
-        const favicon = project.iconImage || projectIconImages[project.slug];
+      {filtered.map((project, index) => {
+        const favicon = project.iconImage;
         const building = isInActiveDevelopment(project);
         const platforms = projectPlatforms(project);
-        // One two-line blurb under the title: what it is, carried straight into the hook.
-        const blurb = [project.tagline, project.shortDescription]
-          .filter((text, index, all) => text && all.indexOf(text) === index)
-          .map(text => text.trim().replace(/[.!?]?$/, match => match || '.'))
-          .join(' ');
+        const blurb = project.tagline || project.shortDescription;
         return (
           <article
             key={project.id}
             className={`compact-project-card${project.inventoryOnly ? ' is-archive-row' : ''}`}
           >
-            <ProjectVisual project={project} />
+            <ProjectVisual project={project} eager={index < 2} />
             <div className="project-card-body min-w-0">
               <div className="project-card-title">
                 {favicon && <img className="project-card-favicon" src={favicon} alt="" loading="lazy" decoding="async" />}
@@ -829,14 +816,14 @@ export function ProjectsPage() {
     {filtered.length === 0 && (
       <div className="story-empty">
         <HiOutlineSearch />
-        <h2>No projects match "{query}".</h2>
+        <h2>{query.trim() ? `No projects match “${query.trim()}”.` : 'No projects in this category.'}</h2>
         <Pressable onClick={() => { setQuery(''); setFilter('all'); }}>Show all {allProjects.length} projects</Pressable>
       </div>
     )}
     {filter === 'featured' && !query && archiveCount > 0 && (
       <div className="project-archive-cta">
         <Pressable onClick={() => setFilter('all')}>
-          <span>Browse all {archiveCount} indexed archive repositories</span>
+          <span>View all {allProjects.length} projects</span>
           <HiArrowRight aria-hidden="true" />
         </Pressable>
       </div>
@@ -853,7 +840,7 @@ export function ProjectCaseStudyPage({ project }) {
         <div className="case-hero-title"><ProjectIcon project={project} /><h1>{project.name}</h1></div>
         {project.shortDescription && <p className="case-hero-deck">{project.shortDescription}</p>}
         <div className="case-hero-meta">
-          {project.status && <span className="project-tech-chip"><HiOutlineLightningBolt aria-hidden="true" /><span>{project.status}</span></span>}
+          {project.status && <span className="project-tech-chip"><HiOutlineLightningBolt aria-hidden="true" /><span>{project.status === 'Private indexed repository' ? 'Private source' : project.status}</span></span>}
           {project.updatedAt && <span className="project-tech-chip"><HiOutlineCalendar aria-hidden="true" /><time dateTime={project.updatedAt}>{new Date(`${project.updatedAt}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</time></span>}
           {project.url && <a href={project.url} target="_blank" rel="noreferrer" className="project-tech-chip"><HiOutlineGlobeAlt aria-hidden="true" /><span>Website</span><HiOutlineExternalLink aria-hidden="true" /></a>}
           {project.repo && <a href={project.repo} target="_blank" rel="noreferrer" className="project-tech-chip is-source-chip"><GrGithub aria-hidden="true" /><span>Source</span><HiOutlineExternalLink aria-hidden="true" /></a>}
@@ -869,31 +856,6 @@ export function ProjectCaseStudyPage({ project }) {
       <section className="case-facts case-wide"><h2>Project details</h2><dl><div><dt>Role</dt><dd>{project.role}</dd></div><div><dt>Access</dt><dd>{project.visibility === 'private' ? 'Private source' : 'Public source'}</dd></div><div><dt>Built with</dt><dd>{project.techStack?.join(', ') || project.language || 'Web'}</dd></div>{project.updatedAt && <div><dt>Last reviewed work</dt><dd>{new Date(`${project.updatedAt}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</dd></div>}</dl></section>
     </article>
   </main>;
-}
-
-function ResumeRequestForm() {
-  const [form, setForm] = useState(emptyRequest);
-  const [state, setState] = useState({ saving: false, error: '', requestId: '' });
-  const submit = async event => {
-    event.preventDefault(); setState({ saving: true, error: '', requestId: '' });
-    try {
-      const result = await submitCareerRequest('resume', form);
-      setState({ saving: false, error: '', requestId: result.requestId }); setForm(emptyRequest);
-    } catch (error) { setState({ saving: false, error: error.message || 'Your request could not be submitted.', requestId: '' }); }
-  };
-  const field = (key, label, props = {}) => <label><span className="mb-1.5 block text-base font-black uppercase tracking-[0.14em] text-slate-500">{label}</span><InputControl {...props} value={form[key]} onChange={event => setForm({ ...form, [key]: event.target.value })} className="h-11 w-full border border-slate-300 bg-white px-3 text-base outline-none focus:border-violet-500" /></label>;
-  return <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">
-    {field('name', 'Your name', { required: true, autoComplete: 'name' })}{field('email', 'Work email', { required: true, type: 'email', autoComplete: 'email' })}{field('company', 'Company', { required: true, autoComplete: 'organization' })}
-    <label><span className="mb-1.5 block text-base font-black uppercase tracking-[0.14em] text-slate-500">Role or opening</span><InputControl required value={form.role} onChange={event => setForm({ ...form, role: event.target.value })} className="h-11 w-full border border-slate-300 bg-white px-3 text-base outline-none focus:border-violet-500" placeholder="Job title or posting link" /><span className="mt-1.5 block text-base leading-5 text-slate-500">I tailor the résumé to the role, so a title or job link helps me send the right version.</span></label>
-    <label className="md:col-span-2"><span className="mb-1.5 block text-base font-black uppercase tracking-[0.14em] text-slate-500">Any note you want to leave me?</span><TextareaControl maxLength="1200" value={form.reason} onChange={event => setForm({ ...form, reason: event.target.value })} className="min-h-28 w-full border border-slate-300 bg-white p-3 text-base leading-6 outline-none focus:border-violet-500" placeholder="Optional" /></label>
-    <input aria-hidden="true" tabIndex="-1" autoComplete="off" value={form.website} onChange={event => setForm({ ...form, website: event.target.value })} className="hidden" />
-    {state.error && <p role="alert" className="border border-red-200 bg-red-50 p-3 text-base text-red-800 md:col-span-2">{state.error}</p>}{state.requestId && <p className="border border-emerald-200 bg-emerald-50 p-3 text-base text-emerald-900 md:col-span-2">Request received. I will review it and send a private link with a separate reference number.</p>}
-    <Pressable type="submit" disabled={state.saving} className="h-12 bg-slate-950 px-5 text-base font-black uppercase tracking-wide text-white hover:bg-violet-700 disabled:opacity-60 md:col-span-2"><span>{state.saving ? 'Sending request…' : 'Request résumé'}</span></Pressable>
-  </form>;
-}
-
-export function ResumeRequestPage() {
-  return <main className="border-b border-slate-200 bg-slate-50"><div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-[0.8fr_1.2fr] lg:px-8 lg:py-20"><div><HiOutlineDocumentText className="h-10 w-10 text-violet-600" /><p className="mt-6 text-base font-black uppercase tracking-[0.18em] text-violet-700">Résumé requests</p><h1 className="mt-2 text-4xl font-black tracking-tight">Need a copy?</h1><p className="mt-5 max-w-md leading-7 text-slate-600">I keep my résumé off the public web. Send me the role and I will share a private link with the version that fits it best.</p><Link to="/projects" className="mt-7 inline-flex items-center gap-2 text-base font-black text-violet-700">See my project work <HiArrowRight /></Link></div><ResumeRequestForm /></div></main>;
 }
 
 function formatStoryDate(value) {
@@ -943,6 +905,7 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
   const updateSearch = patch => onSearchChange({ ...search, ...patch });
   const toggleSort = () => updateSearch({ sort: search.sort === 'oldest' ? 'newest' : 'oldest' });
 
+  if (!portfolio.stories.length) return <EmptyCollection label="Stories" />;
   return <main className="compact-page stories-page mx-auto w-full max-w-6xl flex-1">
     <section className="page-intro projects-intro stories-intro" data-merge-header="">
       <div className="projects-intro-character">
@@ -980,6 +943,7 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
         </div>
       </div>
     </section>
+    <span role="status" className="sr-only">{filteredStories.length} {filteredStories.length === 1 ? 'story' : 'stories'}</span>
     <div className="compact-content compact-story-grid">
       {visibleStories.map(story => {
         const categoryLabel = STORY_CATEGORIES.find(category => category.id === story.category)?.label || story.category;
@@ -1089,7 +1053,7 @@ function ContactForm({ onActivity, onComplete, restart }) {
     const submitted = { ...form };
     stopTyping(); setState({ saving: true, error: '', sent: false });
     try {
-      await submitCareerRequest('contact', submitted);
+      await submitContact(submitted);
       setState({ saving: false, error: '', sent: true }); onComplete(submitted);
     } catch (error) { setState({ saving: false, error: error.message || 'Your message could not be sent.', sent: false }); }
   };
@@ -1188,7 +1152,7 @@ export function ContactPage() {
     <section className="contact-room" data-merge-header="mobile" aria-label={complete ? 'Message sent' : 'Contact'}>
       <div className="contact-introduction" hidden={complete}>
         <h1 id="contact-title">Contact</h1>
-        <p>A role, an idea, or just hello.</p>
+        <p>Hiring or planning a project? Get in touch.</p>
         {directChannels.length > 0 && (
           <div className="contact-channels" aria-label="Direct contact links">
             {directChannels.map(({ href, Icon, label, ariaLabel, external, primary, tone }) => (
@@ -1206,11 +1170,11 @@ export function ContactPage() {
           </div>
         )}
       </div>
-      <div ref={bubble} className="contact-speech" hidden={!complete} tabIndex={-1} role="status">Thanks, I'll review and reach out.</div>
+      <div ref={bubble} className="contact-speech" hidden={!complete} tabIndex={-1} role="status">Thanks for your message. I’ll be in touch.</div>
       <ContactScene activity={activity} />
       <div className="contact-completion-actions" hidden={!complete}>
-        <Pressable onClick={() => compose(false)}><span>Send another one</span></Pressable>
-        <Pressable onClick={() => compose(true)}><span>Review and edit sent one</span></Pressable>
+        <Pressable onClick={() => compose(false)}><span>Write another message</span></Pressable>
+        <Pressable onClick={() => compose(true)}><span>Use my last message as a draft</span></Pressable>
       </div>
     </section>
     <section className="contact-desk" aria-label="Send a message" inert={complete} aria-hidden={complete || undefined}>

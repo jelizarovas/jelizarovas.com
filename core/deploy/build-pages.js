@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pageInfo } from '../domain/page-info.js';
+import { splitRichContent, decodeBase64Utf8 } from '../../apps/portfolio/src/content/rich-segments.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -16,35 +18,57 @@ function escapeHtml(value) {
     .replaceAll('"', '&quot;');
 }
 
-function withMeta(shellHtml, { title, description } = {}) {
-  let html = shellHtml;
-  if (title) {
-    html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`);
+const origin = 'https://jelizarovas.com';
+
+function contentPolicy(portfolio) {
+  // srcdoc embeds inherit the parent's policy. Allow only the inline scripts in
+  // already-reviewed sandbox blocks. The sandbox itself blocks network access.
+  const hashes = new Set();
+  const bodies = [
+    ...portfolio.stories.map(story => story.contentHtml),
+    ...portfolio.projects.map(project => project.caseStudy?.contentHtml)
+  ];
+  for (const html of bodies) {
+    for (const segment of splitRichContent(html || '')) {
+      if (segment.type !== 'sandbox') continue;
+      const body = decodeBase64Utf8(segment.code).replace(/\r\n?/g, '\n');
+      for (const match of body.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
+        hashes.add("'sha256-" + createHash('sha256').update(match[1]).digest('base64') + "'");
+      }
+    }
   }
-  if (description) {
-    html = html.replace(
-      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
-      `<meta name="description" content="${escapeHtml(description)}" />`
-    );
-  }
-  return html;
+  const api = portfolio.delivery?.functionsBase ? new URL(portfolio.delivery.functionsBase).origin : '';
+  return [
+    "default-src 'self'", "base-uri 'none'", "object-src 'none'", "form-action 'self'",
+    ["script-src 'self'", ...hashes].join(' '), "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:", "font-src 'self' data:", "media-src 'self' data:",
+    "frame-src 'self' https://www.youtube-nocookie.com", "connect-src 'self' " + api
+  ].join('; ');
 }
 
-const RESUME_REDIRECT_HTML = `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="referrer" content="no-referrer" />
-    <meta http-equiv="refresh" content="0;url=/request-resume" />
-    <link rel="canonical" href="/request-resume" />
-    <title>Request Résumé | Arnas Jelizarovas</title>
-  </head>
-  <body>
-    <p>Redirecting to <a href="/request-resume">/request-resume</a>…</p>
-    <script>window.location.replace('/request-resume');</script>
-  </body>
-</html>
-`;
+function withMeta(shell, info, policy) {
+  const title = escapeHtml(info.title);
+  const description = escapeHtml(info.description);
+  const url = escapeHtml(origin + info.canonical);
+  const metadata = [
+    '<title>' + title + '</title>',
+    '<meta name="description" content="' + description + '" />',
+    '<link rel="canonical" href="' + url + '" />',
+    '<meta property="og:type" content="' + info.type + '" />',
+    '<meta property="og:url" content="' + url + '" />',
+    '<meta property="og:title" content="' + title + '" />',
+    '<meta property="og:description" content="' + description + '" />',
+    '<meta property="og:image" content="' + origin + '/images/share-v1.webp" />',
+    '<meta property="og:image:alt" content="Arnas Jelizarovas, full-stack engineer" />',
+    '<meta name="twitter:card" content="summary_large_image" />',
+    '<meta name="robots" content="' + (info.noindex ? 'noindex' : 'index') + '" />'
+  ];
+  return shell
+    .replace(/<title>[^<]*<\/title>/, '')
+    .replace(/<meta\s+name="description"[^>]*>/, '')
+    .replace(/<head>/, () => '<head>\n    <meta http-equiv="Content-Security-Policy" content="' + escapeHtml(policy) + '" />')
+    .replace('</head>', () => '  ' + metadata.join('\n    ') + '\n  </head>');
+}
 
 async function writeRouteHtml(distDir, relativeHtmlPath, content) {
   const fullPath = path.join(distDir, relativeHtmlPath);
@@ -54,7 +78,7 @@ async function writeRouteHtml(distDir, relativeHtmlPath, content) {
 
 export async function buildPages({
   distDir = path.join(root, 'apps/portfolio/dist'),
-  portfolioPath = path.join(root, 'apps/portfolio/src/api/portfolio.json'),
+  portfolioPath,
   sourceCommit = process.env.PORTFOLIO_SOURCE_COMMIT || process.env.GITHUB_SHA || '',
   runId = process.env.PORTFOLIO_RUN_ID || process.env.GITHUB_RUN_ID || '',
   runAttempt = process.env.PORTFOLIO_RUN_ATTEMPT || process.env.GITHUB_RUN_ATTEMPT || '1',
@@ -63,51 +87,31 @@ export async function buildPages({
 } = {}) {
   const indexPath = path.join(distDir, 'index.html');
   const shellHtml = await fs.readFile(indexPath, 'utf8');
-  const portfolioRaw = await fs.readFile(portfolioPath, 'utf8');
+  const api = path.join(root, 'apps/portfolio/src/api');
+  const portfolioRaw = portfolioPath ? await fs.readFile(portfolioPath, 'utf8')
+    : await fs.readFile(path.join(api, 'portfolio.local.json'), 'utf8').catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return fs.readFile(path.join(api, 'portfolio.json'), 'utf8');
+    });
   const portfolio = JSON.parse(portfolioRaw);
-  const displayName = portfolio?.profile?.displayName || 'Arnas Jelizarovas';
-
-  const staticRoutes = [
-    { file: 'projects.html', title: `Projects | ${displayName}`, description: portfolio?.profile?.summary },
-    { file: 'stories.html', title: `Stories | ${displayName}`, description: portfolio?.profile?.summary },
-    { file: 'blog.html', title: `Stories | ${displayName}`, description: portfolio?.profile?.summary },
-    { file: 'contact.html', title: `Contact | ${displayName}`, description: `Contact ${displayName}.` },
-    { file: 'request-resume.html', title: `Request Résumé | ${displayName}`, description: `Request a copy of ${displayName}'s résumé.` },
-    { file: 'lab/wwwzard.html', title: `Wwwzard Lab | ${displayName}`, description: 'Interactive character animation lab.' },
-    { file: '404.html', title: `${displayName}`, description: portfolio?.profile?.summary },
+  const policy = contentPolicy(portfolio);
+  const routes = [
+    '/', '/projects', '/stories', '/blog', '/contact', '/lab/wwwzard', '/404',
+    ...portfolio.projects.map(project => '/projects/' + project.slug),
+    ...portfolio.stories.map(story => '/stories/' + story.slug)
   ];
-
-  for (const route of staticRoutes) {
-    await writeRouteHtml(distDir, route.file, withMeta(shellHtml, route));
+  const urls = [];
+  for (const route of routes) {
+    const info = pageInfo(route, portfolio);
+    const file = route === '/' ? 'index.html' : route.slice(1) + '.html';
+    await writeRouteHtml(distDir, file, withMeta(shellHtml, info, policy));
+    if (!info.noindex) urls.push('  <url><loc>' + escapeHtml(origin + route) + '</loc></url>');
   }
-
-  for (const project of portfolio.projects || []) {
-    if (!project?.slug) continue;
-    await writeRouteHtml(
-      distDir,
-      `projects/${project.slug}.html`,
-      withMeta(shellHtml, {
-        title: `${project.name} | ${displayName}`,
-        description: project.tagline || project.shortDescription || portfolio?.profile?.summary,
-      })
-    );
-  }
-
-  for (const story of portfolio.stories || []) {
-    if (!story?.slug) continue;
-    await writeRouteHtml(
-      distDir,
-      `stories/${story.slug}.html`,
-      withMeta(shellHtml, {
-        title: `${story.title} | ${displayName}`,
-        description: story.summary || portfolio?.profile?.summary,
-      })
-    );
-  }
-
-  // Forward legacy /resume visits to /request-resume.
-  await writeRouteHtml(distDir, 'resume.html', RESUME_REDIRECT_HTML);
-  await writeRouteHtml(distDir, 'resume/index.html', RESUME_REDIRECT_HTML);
+  await writeRouteHtml(distDir, 'sitemap.xml', [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, '</urlset>', ''
+  ].join('\n'));
+  await writeRouteHtml(distDir, 'robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n');
 
   const snapshotSha256 = createHash('sha256').update(portfolioRaw, 'utf8').digest('hex');
   const normalizedRequestId = String(requestId || '').trim().toLowerCase();

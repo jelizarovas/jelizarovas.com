@@ -11,6 +11,22 @@ import { callCareer } from './call.js';
 const source = JSON.parse(await fs.readFile(new URL('./portfolio.fixture.json', import.meta.url)));
 const site = () => ({ ...structuredClone(source), schemaVersion: 1 });
 
+test('unpublished rows and standalone proof never leak into the public snapshot', () => {
+  const input = site();
+  input.proof = [{ title: 'Unlisted result' }];
+  for (const row of [...input.projects, ...input.stories]) row.hidden = true;
+  const empty = normalizeSite(input);
+  assert.deepEqual(empty.projects, []);
+  assert.deepEqual(empty.stories, []);
+  assert.equal(empty.proof, undefined);
+  for (const kind of ['stories', 'projects']) {
+    input[kind][0].hidden = false;
+    const result = normalizeSite(input);
+    assert.deepEqual(result[kind].map(row => row.id), [input[kind][0].id]);
+    input[kind][0].hidden = true;
+  }
+});
+
 test('published content strips private metadata and active HTML', () => {
   const input = site();
   input.ownerId = 'private';

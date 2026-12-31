@@ -19,7 +19,7 @@ test('query, hash and trailing slash changes leave the current scene mounted', (
 });
 
 test('pages outside the dock travel forward and return home in reverse', () => {
-  assert.equal(routeDirection('/', '/request-resume'), -1);
-  assert.equal(routeDirection('/request-resume', '/'), 1);
+  assert.equal(routeDirection('/', '/lab/wwwzard'), -1);
+  assert.equal(routeDirection('/lab/wwwzard', '/'), 1);
   assert.equal(routeDirection('/lab/wwwzard', '/'), 1);
 });

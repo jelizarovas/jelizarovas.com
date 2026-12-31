@@ -9,7 +9,7 @@ import { verifyLiveRelease } from './release.js';
 const REQUEST_ID = '11111111-2222-4333-8444-555555555555';
 const COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
-test('buildPages generates route shells, /resume forward, 404.html, and per-request marker', async t => {
+test('buildPages generates route shells, 404.html, and per-request marker', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pages-build-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
 
@@ -38,10 +38,22 @@ test('buildPages generates route shells, /resume forward, 404.html, and per-requ
   assert.match(projectHtml, /<title>Public App \| Fixture Engineer<\/title>/);
 
   const storyHtml = await fs.readFile(path.join(dir, 'stories/shipping-static.html'), 'utf8');
+  assert.ok(storyHtml.includes('rel="canonical" href="https://jelizarovas.com/stories/shipping-static"'));
+  assert.ok(storyHtml.includes('property="og:type" content="article"'));
+  assert.ok(storyHtml.includes('property="og:image"'));
+  assert.ok(storyHtml.includes('Content-Security-Policy'));
+  assert.ok(storyHtml.includes("base-uri 'none'"));
+  const sitemap = await fs.readFile(path.join(dir, 'sitemap.xml'), 'utf8');
+  assert.ok(sitemap.includes('https://jelizarovas.com/projects/public-app'));
+  assert.ok(sitemap.includes('https://jelizarovas.com/stories/shipping-static'));
+  assert.doesNotMatch(sitemap, /\/lab\/|\/blog|\/404/);
+  assert.match(await fs.readFile(path.join(dir, 'robots.txt'), 'utf8'), /sitemap\.xml/);
   assert.match(storyHtml, /<title>Shipping Static \| Fixture Engineer<\/title>/);
 
-  const resumeHtml = await fs.readFile(path.join(dir, 'resume.html'), 'utf8');
-  assert.match(resumeHtml, /url=\/request-resume/);
+  for (const removed of ['resume.html', 'resume/index.html', 'request-resume.html']) {
+    await assert.rejects(fs.access(path.join(dir, removed)), { code: 'ENOENT' });
+  }
+  assert.doesNotMatch(sitemap, /resume/);
 
   for (const required of ['404.html', 'blog.html', 'lab/wwwzard.html', 'deployment.json', `deployment/${REQUEST_ID}.json`]) {
     await fs.access(path.join(dir, required));

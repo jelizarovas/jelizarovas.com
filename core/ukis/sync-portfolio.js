@@ -11,7 +11,7 @@ async function writeAtomic(file, value) {
   await fs.writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`);
   await fs.rename(temporary, file);
 }
-export async function syncPortfolio({ handle, functionsBase, output = path.join(root, 'apps/portfolio/src/api/portfolio.json'), mediaDir = path.join(root, 'apps/portfolio/public/media'), fetchImpl } = {}) {
+export async function syncPortfolio({ handle, functionsBase, output = path.join(root, 'apps/portfolio/src/api/portfolio.local.json'), mediaDir = path.join(root, 'apps/portfolio/public/media'), fetchImpl } = {}) {
   if (!/^[a-z0-9][a-z0-9-]{2,59}$/.test(handle || '')) throw new Error('Set UKIS_CAREER_HANDLE to your saved public Career handle.');
   if (!functionsBase) throw new Error('Set UKIS_CAREER_FUNCTIONS_BASE to the Ukis callable endpoint base.');
   const response = await callCareer(functionsBase, 'careerPublicHandle', { handle }, { fetchImpl });
@@ -24,7 +24,7 @@ export async function syncPortfolio({ handle, functionsBase, output = path.join(
   await bundleMedia(snapshot, { mediaDir: staging, fetchImpl });
   await highlightSnapshot(snapshot);
   snapshot.delivery = { handle, functionsBase };
-  // The repository is public: the tracked snapshot never holds the phone number.
+  // Keep the public contact channel separate from the content snapshot.
   // It goes to a gitignored sidecar that the app merges in at build time.
   const contact = { phone: snapshot.profile.phone || '' };
   snapshot.profile.phone = '';

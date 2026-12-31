@@ -157,7 +157,7 @@ function embedFromIframe(tagName, attribs) {
   return youtubeMarker({ id, title: attribs.title, start: startFromUrl(attribs.src) });
 }
 
-// Layout styles only, matching what the LotPro wiki editor (serializeWikiToHtml) writes.
+// Layout styles only, matching the rich text editor output.
 // Author text and background colours are dropped so both site themes stay readable;
 // table-cell colours are kept, since they usually carry meaning.
 const LENGTH = /^\d{1,4}(?:\.\d+)?(?:px|rem|em|%)$/;

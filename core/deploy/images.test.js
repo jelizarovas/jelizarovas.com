@@ -12,16 +12,6 @@ const imagesDir = path.join(publicDir, 'images');
 
 const BUDGET_KB = { dock: 12, default: 80 };
 
-// Temporary exceptions. Remove each entry when its follow-up lands.
-const PENDING = new Map([
-  // Ukis story records still point at these PNGs (shrunk to 480px meanwhile). Switch the two
-  // coverImage paths in Ukis to /images/stories/{quoting,warehouse}-wwwzard-v1.webp, sync, delete.
-  ['images/story-quoting-wwwzard-v1.png', 'ukis-cover'],
-  ['images/story-warehouse-wwwzard-v1.png', 'ukis-cover'],
-  ['images/stories/quoting-wwwzard-v1.webp', 'ukis-cover'],
-  ['images/stories/warehouse-wwwzard-v1.webp', 'ukis-cover']
-]);
-
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const full = path.join(dir, entry.name);
@@ -48,12 +38,12 @@ function referencedImages() {
 }
 
 test('shipped images are WebP or SVG', () => {
-  const offenders = shipped.filter(file => !/\.(webp|svg)$/.test(file) && !PENDING.has(file));
+  const offenders = shipped.filter(file => !/\.(webp|svg)$/.test(file));
   assert.deepEqual(offenders, [], 'Convert these to WebP (see AGENTS.md "Images").');
 });
 
 test('shipped images fit their size budget', () => {
-  const offenders = shipped.filter(file => !PENDING.has(file)).flatMap(file => {
+  const offenders = shipped.flatMap(file => {
     const kb = fs.statSync(path.join(publicDir, file)).size / 1024;
     const budget = file.startsWith('images/dock/') ? BUDGET_KB.dock : BUDGET_KB.default;
     return kb > budget ? [`${file} is ${Math.round(kb)} KB (budget ${budget} KB)`] : [];
@@ -66,6 +56,6 @@ test('every referenced image exists and every shipped image is referenced', () =
   const missing = [...refs].filter(ref => !fs.existsSync(path.join(publicDir, ref)));
   assert.deepEqual(missing, [], 'Referenced images are missing from apps/portfolio/public.');
   // Dock icons are referenced through a template path in dock-icons.jsx.
-  const orphans = shipped.filter(file => !refs.has(file) && !file.startsWith('images/dock/') && !PENDING.has(file));
+  const orphans = shipped.filter(file => !refs.has(file) && !file.startsWith('images/dock/'));
   assert.deepEqual(orphans, [], 'Delete unreferenced images, or reference them.');
 });

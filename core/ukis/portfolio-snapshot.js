@@ -1,4 +1,5 @@
 import { richHtml } from './rich-content.js';
+import { projectCoverImages, projectIconImages, storyArtY, storyCovers } from '../domain/artwork.js';
 
 const text = value => {
   if (value == null) return '';
@@ -9,6 +10,9 @@ const fields = (row, names) => Object.fromEntries(names.split(' ').map(key => [k
 function list(value, map, limit = 200) {
   if (!Array.isArray(value) || value.length > limit) throw new Error('Invalid portfolio collection.');
   return value.map(map);
+}
+function published(rows) {
+  return list(rows, row => row).filter(row => row.hidden !== true);
 }
 function link(value, local = false) {
   if (!value) return '';
@@ -44,11 +48,12 @@ export function normalizeSite(site) {
       github: link(site.profile.github), linkedin: link(site.profile.linkedin),
     },
     storyCategories: list(site.storyCategories, row => fields(row, 'id label description'), 30),
-    projects: uniqueRoutes(list(site.projects, row => ({
+    projects: uniqueRoutes(published(site.projects).map(row => ({
       ...fields(row, 'id slug name tagline shortDescription role status visualKey createdAt updatedAt language'),
       visibility: row.visibility === 'private' ? 'private' : 'public',
       inventoryOnly: row.inventoryOnly === true,
-      iconImage: localImage(row.iconImage),
+      iconImage: localImage(row.iconImage) || projectIconImages[row.slug] || '',
+      coverImage: localImage(row.coverImage) || projectCoverImages[row.visualKey] || '',
       url: link(row.url), repo: row.visibility === 'private' ? null : link(row.repo),
       techStack: list(row.techStack || [], text, 50),
       caseStudy: row.caseStudy ? {
@@ -59,13 +64,13 @@ export function normalizeSite(site) {
       } : null,
       proof: row.proof?.metric ? { ...fields(row.proof, 'title description'), metric: metric(row.proof.metric) } : null,
     }))),
-    stories: uniqueRoutes(list(site.stories, row => ({
+    stories: uniqueRoutes(published(site.stories).map(row => ({
       ...fields(row, 'id relatedProjectId slug title summary category publishedAt updatedAt'),
       readingMinutes: Math.max(1, Math.min(120, Number(row.readingMinutes) || 1)),
-      coverImage: link(row.coverImage, true),
+      artY: storyArtY[row.slug],
+      coverImage: link(row.coverImage || storyCovers[row.slug], true),
       contentHtml: richHtml(text(row.contentHtml)),
       sourceLinks: list(row.sourceLinks || [], source => ({ label: text(source.label), url: link(source.url) }), 30),
     }))),
-    proof: list(site.proof || [], row => ({ ...fields(row, 'id title'), metric: metric(row.metric) })),
   };
 }

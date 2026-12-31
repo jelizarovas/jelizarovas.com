@@ -15,7 +15,7 @@ This is a static, frontend-only repository deployed to **GitHub Pages**. Reviewe
 ## Development
 
 ```bash
-npm install
+npm ci
 npm test
 npm run dev
 ```
@@ -32,11 +32,11 @@ npm test
 npm run build:pages
 ```
 
-Keep the private archive outside this repository. Check the section and category menus with keyboard and touch, the dock with reduced motion, and both forms with simulated delivery before releasing.
+Keep the private archive outside this repository. Check the section and category menus with keyboard and touch, the dock with reduced motion, and the contact form with simulated delivery before releasing.
 
 ## Portfolio content
 
-`apps/portfolio/src/api/portfolio.json` is committed as a minimal placeholder so local dev and tests run without live credentials or personal data. To sync the latest reviewed snapshot from Ukis locally, set `UKIS_CAREER_HANDLE` and `UKIS_CAREER_FUNCTIONS_BASE` in `.env.local` (gitignored) and run:
+`apps/portfolio/src/api/portfolio.json` is committed as a minimal placeholder so local dev and tests run without live credentials or personal data. A sync writes the public build input to ignored `portfolio.local.json`. Unpublished items stay in Ukis Career. Publish individual items in Career and use Deploy website to refresh the public site. To override the default source locally, set `UKIS_CAREER_HANDLE` and `UKIS_CAREER_FUNCTIONS_BASE` in `.env.local` (gitignored) and run:
 
 ```bash
 npm run build
@@ -49,5 +49,5 @@ Deployments run via `.github/workflows/deploy.yml` (`workflow_dispatch` with `re
 1. Verifies the checked-out commit matches `expected_sha`.
 2. Runs `npm ci`, `npm run test:ukis`, and `npm run test:pages`.
 3. Fetches the reviewed public snapshot from Ukis (`npm run sync:portfolio`).
-4. Builds `apps/portfolio/dist` with per-route HTML shells (`*.html`), `/resume` → `/request-resume` forwarding, `404.html`, `deployment.json`, and `deployment/<requestId>.json`.
-5. Publishes to GitHub Pages and verifies the live per-request release marker.
+4. Builds `apps/portfolio/dist` with per-route HTML shells (`*.html`), `404.html`, `deployment.json`, and `deployment/<requestId>.json`.
+5. Publishes to GitHub Pages with a per-request marker for live verification.

@@ -16,8 +16,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -25,25 +23,30 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Verify pinned commit SHA
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
-          if [ "${GITHUB_SHA}" != "${{ inputs.expected_sha }}" ]; then
-            echo "Commit mismatch: expected ${{ inputs.expected_sha }}, got ${GITHUB_SHA}" >&2
+          if [ "${GITHUB_SHA}" != "$EXPECTED_SHA" ]; then
+            echo "Commit mismatch: expected $EXPECTED_SHA, got ${GITHUB_SHA}" >&2
             exit 1
           fi
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
 
       - name: Install dependencies
-        run: rm -f package-lock.json && npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Run Ukis importer & Pages build tests
         run: |
@@ -65,14 +68,18 @@ jobs:
         run: npm run build:pages
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: apps/portfolio/dist
 
   deploy:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     needs: build
     environment:
       name: github-pages
@@ -81,4 +88,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

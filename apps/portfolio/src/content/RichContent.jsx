@@ -3,7 +3,7 @@ import { HiPlay } from 'react-icons/hi';
 import { InputControl, Pressable, TextareaControl, reducedMotion, stepNav, tabKey } from '../../vendor/jel-ui.js';
 import { decodeBase64Utf8, sandboxDocument, splitRichContent } from './rich-segments';
 import { getTheme, subscribeTheme } from '../theme';
-import { submitCareerRequest } from '../career.js';
+import { submitContact } from '../career.js';
 import './rich-content.css';
 
 // Story and case-study bodies. The HTML was sanitized and highlighted at build time
@@ -144,7 +144,7 @@ function ContactFormWidget({ description, submitLabel, successMessage, fields, c
       .join('\n\n').slice(0, 3000);
     setState({ saving: true, sent: false, error: '' });
     try {
-      await submitCareerRequest('contact', {
+      await submitContact({
         name: (values[nameField?.name] || '').trim().slice(0, 120), contactInfo: (values[contactField?.name] || '').trim().slice(0, 254),
         company: '', message, ...(context ? { subject: `Re: ${context}`.slice(0, 500) } : {}), website: values.website || ''
       });
