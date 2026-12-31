@@ -20,6 +20,22 @@ npm test
 npm run dev
 ```
 
+## JEL controls
+
+The site uses a small browser build of `@jel/ui 0.3.0-rc.1` for menus, native form controls, tab keys, dock visibility and route direction. The portfolio owns its styles, TanStack Router links, and Posecraft timing. The checked-in module runs with the app's React installation. Local development and Pages builds need no private repository access.
+
+To refresh the module, use a verified UI archive in a JEL checkout with its dependencies installed. Update the version and SHA-256 in `apps/portfolio/scripts/build-jel-ui.mjs` together, check the MIT notice in `apps/portfolio/public/licenses/jel-ui.txt`, and run the following from the repository root.
+
+```bash
+node apps/portfolio/scripts/build-jel-ui.mjs /path/to/jel/.artifacts/candidate/jel-ui-0.3.0-rc.1.tgz
+npm test
+npm run build:pages
+```
+
+Keep the private archive outside this repository. Check the section and category menus with keyboard and touch, the dock with reduced motion, and both forms with simulated delivery before releasing.
+
+## Portfolio content
+
 `apps/portfolio/src/api/portfolio.json` is committed as a minimal placeholder so local dev and tests run without live credentials or personal data. To sync the latest reviewed snapshot from Ukis locally, set `UKIS_CAREER_HANDLE` and `UKIS_CAREER_FUNCTIONS_BASE` in `.env.local` (gitignored) and run:
 
 ```bash

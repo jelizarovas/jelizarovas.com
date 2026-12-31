@@ -1,10 +1,17 @@
-export const menuOrder = ['/', '/projects', '/stories', '/contact'];
-const section = path => menuOrder.findIndex(base => base === '/' ? path === '/' : path === base || path.startsWith(base + '/'));
+import { classifyRouteDirection } from '../../vendor/jel-ui.js';
+
+export const siteSections = [
+  { key: '', label: 'Home', to: '/' },
+  { key: 'projects', label: 'Projects', to: '/projects' },
+  { key: 'stories', label: 'Stories', to: '/stories' },
+  { key: 'contact', label: 'Contact', to: '/contact' }
+];
+export const menuOrder = siteSections.map(section => section.to);
+
+// Posecraft takes the sign of the outgoing page's travel. Secondary pages
+// outside the dock still travel forward on entry and back on return home.
 export function routeDirection(from, to) {
-  if (!from || !to || from === to) return 0;
-  const a = section(from), b = section(to);
-  if (a >= 0 && b >= 0 && a !== b) return b > a ? -1 : 1;
-  if (to.startsWith(from.replace(/\/$/, '') + '/')) return -1;
-  if (from.startsWith(to.replace(/\/$/, '') + '/')) return 1;
-  return -1;
+  const direction = classifyRouteDirection(from, to, { destinations: menuOrder });
+  if (!direction) return 0;
+  return direction === 'dock-prev' || direction === 'drill-out' || to === '/' ? 1 : -1;
 }

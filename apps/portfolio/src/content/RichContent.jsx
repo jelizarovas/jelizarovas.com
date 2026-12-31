@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { HiPlay } from 'react-icons/hi';
+import { InputControl, Pressable, TextareaControl, reducedMotion, stepNav, tabKey } from '../../vendor/jel-ui.js';
 import { decodeBase64Utf8, sandboxDocument, splitRichContent } from './rich-segments';
 import { getTheme, subscribeTheme } from '../theme';
 import { submitCareerRequest } from '../career.js';
@@ -13,7 +14,7 @@ export default function RichContent({ html, className = '', context = '' }) {
   const segments = useMemo(() => (html ? splitRichContent(html) : []), [html]);
   useEffect(() => {
     // Autoplaying clips hold still for visitors who ask for reduced motion.
-    if (!root.current || !matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!root.current || !reducedMotion()) return;
     for (const video of root.current.querySelectorAll('video[autoplay]')) {
       video.removeAttribute('autoplay'); video.pause(); video.controls = true;
     }
@@ -40,12 +41,12 @@ function YouTubeEmbed({ id, title, start, poster }) {
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
     </div>;
   }
-  return <button type="button" className="rich-youtube is-facade" onClick={() => setPlaying(true)} aria-label={`Play video: ${label}`}>
+  return <Pressable className="rich-youtube is-facade" onClick={() => setPlaying(true)} aria-label={`Play video: ${label}`}>
     {poster && <img src={poster} alt="" loading="lazy" decoding="async" />}
     <span className="rich-youtube-play" aria-hidden="true"><HiPlay /></span>
     <span className="rich-youtube-title">{label}</span>
     <span className="rich-youtube-note">Plays from YouTube</span>
-  </button>;
+  </Pressable>;
 }
 
 // Custom author code runs only in an opaque-origin sandbox (scripts, nothing else: no
@@ -85,9 +86,9 @@ function CounterWidget({ label, unit, initial, step, min, max }) {
     {label && <span className="rich-counter-label">{text(label)}</span>}
     <output className="rich-counter-value" aria-live="polite">{value}{unit ? <small> {text(unit)}</small> : null}</output>
     <div className="rich-counter-controls">
-      <button type="button" onClick={() => set(value - by)} disabled={value <= low} aria-label={`Decrease by ${by}`}>−{by}</button>
-      <button type="button" onClick={() => setValue(start)}>Reset</button>
-      <button type="button" className="is-primary" onClick={() => set(value + by)} disabled={value >= high} aria-label={`Increase by ${by}`}>+{by}</button>
+      <Pressable onClick={() => set(value - by)} disabled={value <= low} aria-label={`Decrease by ${by}`}>−{by}</Pressable>
+      <Pressable onClick={() => setValue(start)}>Reset</Pressable>
+      <Pressable className="is-primary" onClick={() => set(value + by)} disabled={value >= high} aria-label={`Increase by ${by}`}>+{by}</Pressable>
     </div>
   </div>;
 }
@@ -108,18 +109,18 @@ function TabsWidget({ tabs }) {
   const [active, setActive] = useState(0);
   const id = useId();
   const keyDown = event => {
-    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-    if (!step) return;
+    const action = tabKey(event);
+    if (!action) return;
     event.preventDefault();
-    const next = (active + step + list.length) % list.length;
+    const next = stepNav(action.move, active, list.length);
     setActive(next);
     event.currentTarget.parentElement.children[next]?.focus();
   };
   if (!list.length) return null;
   return <div className="rich-tabs">
     <div role="tablist" className="rich-tabs-list">
-      {list.map((tab, index) => <button key={index} type="button" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-panel`}
-        aria-selected={index === active} tabIndex={index === active ? 0 : -1} onClick={() => setActive(index)} onKeyDown={keyDown}>{text(tab?.label)}</button>)}
+      {list.map((tab, index) => <Pressable key={index} type="button" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-panel`}
+        aria-selected={index === active} tabIndex={index === active ? 0 : -1} onClick={() => setActive(index)} onKeyDown={keyDown}>{text(tab?.label)}</Pressable>)}
     </div>
     <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`} className="rich-tabs-panel">{text(list[active]?.body)}</div>
   </div>;
@@ -161,12 +162,12 @@ function ContactFormWidget({ description, submitLabel, successMessage, fields, c
       const props = { id: `${id}-${field.name}`, name: field.name, required: field.required === true, placeholder: text(field.placeholder), value: values[field.name] || '', onChange: event => setValues(current => ({ ...current, [field.name]: event.target.value })) };
       return <label key={field.name} htmlFor={props.id}>
         <span>{text(field.label)}{field.required ? '' : ' (optional)'}</span>
-        {field.type === 'textarea' ? <textarea rows={4} maxLength={4000} {...props} /> : <input type={['email', 'tel'].includes(field.type) ? field.type : 'text'} maxLength={300} {...props} />}
+        {field.type === 'textarea' ? <TextareaControl rows={4} maxLength={4000} {...props} /> : <InputControl type={['email', 'tel'].includes(field.type) ? field.type : 'text'} maxLength={300} {...props} />}
       </label>;
     })}
     {/* Spam trap, as on the contact page. */}
     <input className="rich-form-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" value={values.website || ''} onChange={event => setValues(current => ({ ...current, website: event.target.value }))} />
     {state.error && <p className="rich-form-error" role="alert">{state.error}</p>}
-    <button type="submit" disabled={state.saving}>{state.saving ? 'Sending…' : text(submitLabel) || 'Send'}</button>
+    <Pressable type="submit" disabled={state.saving}>{state.saving ? 'Sending…' : text(submitLabel) || 'Send'}</Pressable>
   </form>;
 }

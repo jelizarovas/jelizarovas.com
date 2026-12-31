@@ -136,7 +136,7 @@ a {
   display: flex; align-items: center; gap: 12px; padding: 10px 18px;
   color: var(--copy, #334155); font-size: 16px; font-weight: 600;
 }
-.crumb-menu > li > a:only-child {
+.crumb-menu > a {
   flex: 1 1 auto;
   width: 100%;
 }
@@ -146,6 +146,11 @@ a {
 .crumb-menu a.is-current { background: var(--accent-surface, #f5f3ff); color: var(--accent, #6d28d9); }
 .crumb-menu a:focus-visible { outline: 2px solid var(--accent, #6d28d9); outline-offset: -2px; }
 .crumb-menu .crumb-check { margin-inline-start: auto; }
+.crumb-menu[role="menu"] {
+  max-block-size: calc(100dvh - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 /* Category picker rows: buttons styled like the section switcher's links. */
 .filter-menu button {
   display: flex; flex: 1 1 auto; align-items: center; gap: 10px; width: 100%; padding: 10px 16px;
@@ -613,7 +618,8 @@ form button[type="submit"] { border-radius: 9999px; }
   max-height: min(96vw, 24.5rem);
   max-width: min(96vw, 24.5rem);
   aspect-ratio: 1;
-  margin-inline: auto;
+  /* Let the flex parent center the square even when it spans both gutters. */
+  margin-inline: 0;
   margin-block: -0.75rem -0.9rem;
 }
 
@@ -865,49 +871,6 @@ form button[type="submit"] { border-radius: 9999px; }
   }
 }
 
-.project-filter-pills {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.32rem;
-}
-
-.project-filter-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  flex: 0 0 auto;
-  padding: 0.36rem 0.72rem;
-  border: 0;
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 10%);
-  color: #e2e8f0;
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1;
-  transition: background-color 160ms ease, color 160ms ease;
-}
-
-.project-filter-pill small {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #94a3b8;
-}
-
-.project-filter-pill:hover {
-  background: rgb(255 255 255 / 18%);
-  color: #ffffff;
-}
-
-.project-filter-pill.is-active {
-  background: rgb(198 172 255 / 26%);
-  color: #ede9fe;
-}
-
-.project-filter-pill.is-active small {
-  color: #ddd6fe;
-}
-
 .project-search-box {
   display: flex;
   align-items: center;
@@ -964,10 +927,6 @@ form button[type="submit"] { border-radius: 9999px; }
 }
 
 @media (max-width: 767px) {
-  .project-filter-pills {
-    display: none;
-  }
-
   .story-toolbar-right .story-sort-pill {
     width: 2.15rem;
     justify-content: center;
@@ -2516,7 +2475,6 @@ body, .site-shell { background-color: var(--page); color: var(--ink); }
   --chip-bg: color-mix(in srgb, var(--ink, #0f172a) 6%, transparent);
   --chip-bg-hover: color-mix(in srgb, var(--ink, #0f172a) 11%, transparent);
   --chip-ink: var(--copy, #334155);
-  --chip-count: var(--muted, #64748b);
   --chip-active-bg: color-mix(in srgb, var(--accent, #6d28d9) 15%, transparent);
   --chip-active-ink: var(--accent, #6d28d9);
   background: radial-gradient(ellipse at 85% 15%, #e2d8fc 0%, transparent 60%), var(--accent-surface, #ece6fd);
@@ -2525,18 +2483,27 @@ body, .site-shell { background-color: var(--page); color: var(--ink); }
 :root[data-theme="dark"] .page-intro.projects-intro {
   background: radial-gradient(ellipse at 85% 15%, #2f254b 0%, transparent 60%), var(--surface);
 }
+/* Keep the light theme's dark navigation legible over the moving hat. */
+.page-intro.projects-intro::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: min(19rem, 100%);
+  height: var(--header-h);
+  pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--accent-surface) 68%, transparent) 45%, transparent 96%);
+  mask-image: linear-gradient(to right, black 54%, transparent);
+  transition: opacity 1.6s ease;
+}
+:root[data-theme="dark"] .page-intro.projects-intro::after { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .page-intro.projects-intro::after { transition: none; } }
 /* The page title is the "Projects ▾" / "Stories ▾" crumb above; keep it for screen readers. */
 .projects-intro .projects-intro-title {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 .projects-intro .projects-intro-subtitle { color: var(--copy, #334155); }
-.projects-intro .project-filter-pill,
 .projects-intro .story-sort-pill { background: var(--chip-bg); color: var(--chip-ink); }
-.projects-intro .project-filter-pill small { color: var(--chip-count); }
-.projects-intro .project-filter-pill:hover,
 .projects-intro .story-sort-pill:hover { background: var(--chip-bg-hover); color: var(--ink, #0f172a); }
-.projects-intro .project-filter-pill.is-active { background: var(--chip-active-bg); color: var(--chip-active-ink); }
-.projects-intro .project-filter-pill.is-active small { color: var(--chip-active-ink); }
 .projects-intro .story-sort-pill svg { color: var(--accent, #6d28d9); }
 .projects-intro .project-search-box { background: var(--chip-bg); color: var(--muted, #64748b); }
 .projects-intro .project-search-box:focus-within { background: var(--chip-bg-hover); color: var(--accent, #6d28d9); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #6d28d9) 40%, transparent); }
@@ -2572,7 +2539,6 @@ body, .site-shell { background-color: var(--page); color: var(--ink); }
   .contact-studio:has(> .contact-room[data-merge-header]) { overflow-x: clip; overflow-y: visible; }
 }
 /* Categories always live in the picker joined to the search, on every width. */
-:is(.stories-page, .projects-page) .project-filter-pills { display: none; }
 .stories-page .story-toolbar-right { flex: 1 1 auto; justify-content: flex-end; }
 .projects-page .project-search-group { margin-left: auto; }
 :is(.stories-page, .projects-page) .project-search-group > .project-search-box { border-radius: 9999px 0.35rem 0.35rem 9999px; }

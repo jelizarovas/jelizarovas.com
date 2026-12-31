@@ -1,5 +1,6 @@
 import {useLayoutEffect, useRef} from 'react';
 import {useLocation, useRouter} from '@tanstack/react-router';
+import {reducedMotion} from '../../vendor/jel-ui.js';
 import {routeDirection} from './route-direction';
 import {cloneIllustrations, clearIllustrations, pageIllustrationsReady, setRouteTransitionActive, updateIllustrations} from '../characters/transport';
 import './route-motion.css';
@@ -9,7 +10,6 @@ import './route-motion.css';
 const duration = 600, travelEnd = .6, maxReadyWait = 150;
 const travelEasing = 'cubic-bezier(0.32, 0.72, 0, 1)';
 let current = null;
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function finish() {
   const motion = current; current = null;
   if (!motion) return;
@@ -24,7 +24,7 @@ function finish() {
 function capture(from, to) {
   finish();
   const direction = routeDirection(from, to);
-  if (!direction || reduced()) return;
+  if (!direction || reducedMotion()) return;
   const page = document.querySelector('[data-page-motion]'), viewport = document.querySelector('.site-scroll');
   if (!page || !viewport) return;
   const box = viewport.getBoundingClientRect(), clone = page.cloneNode(true), layer = document.createElement('div');
@@ -73,7 +73,7 @@ function enter() {
     }
     function tick(time) {
       if (current !== motion) return;
-      if (reduced() || document.hidden) {finish();return;}
+      if (reducedMotion() || document.hidden) {finish();return;}
       // The sequence clock, not the page animation's: that one ends (and its currentTime
       // stops) at travelEnd, which would hold progress there and never finish.
       const progress = Math.min(1, Math.max(0, time - start) / duration);

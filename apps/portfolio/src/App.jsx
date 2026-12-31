@@ -1,5 +1,11 @@
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
+import {
+  DOCK_BAR, InputControl, MenuRadioGroup, MenuRadioItem, Pressable, TextareaControl,
+  nextScrollHide, reducedMotion, useMediaQuery
+} from '../vendor/jel-ui.js';
+import { siteSections } from './motion/route-direction.js';
+import SiteMenu from './SiteMenu';
 import { DockNavIcon } from './dock-icons';
 import { GrGithub, GrLinkedin } from 'react-icons/gr';
 import { HiOutlineBugAnt, HiOutlineWrenchScrewdriver } from 'react-icons/hi2';
@@ -20,7 +26,6 @@ import {
   HiOutlineDocumentText,
   HiOutlineExternalLink,
   HiOutlineHome,
-  HiOutlineMail,
   HiOutlineOfficeBuilding,
   HiOutlinePaperAirplane,
   HiOutlinePhone,
@@ -68,19 +73,20 @@ const STORY_CATEGORIES = portfolio.storyCategories;
 const emptyRequest = { name: '', email: '', company: '', role: '', reason: '', website: '' };
 const emptyContact = { name: '', contactInfo: '', company: '', message: '', website: '' };
 
-const crumbSections = { projects: 'Projects', stories: 'Stories', contact: 'Contact' };
-const siteSections = [
-  { key: '', label: 'Home', to: '/', Icon: HiOutlineHome },
-  { key: 'projects', label: 'Projects', to: '/projects', Icon: HiOutlineViewGrid },
-  { key: 'stories', label: 'Stories', to: '/stories', Icon: HiOutlineBookOpen },
-  { key: 'contact', label: 'Contact', to: '/contact', Icon: HiOutlineMail }
-];
+function SectionLinks({ className = '' }) {
+  return siteSections.map(({ key, label, to }) => (
+    <Link key={to} to={to} className={className} activeOptions={{ exact: to === '/' }}
+      activeProps={{ className: 'is-active' }}>
+      <DockNavIcon name={key || 'home'} /><span>{label}</span>
+    </Link>
+  ));
+}
 
 // Header trail: name > section > item, derived from the current path.
 function useCrumbs() {
   const pathname = useRouterState({ select: state => state.location.pathname });
   const [section, slug] = pathname.split('/').filter(Boolean);
-  const label = crumbSections[section];
+  const label = siteSections.find(item => item.key === section)?.label;
   if (!label) return [];
   const crumbs = [{ label, to: `/${section}`, section, exact: !slug }];
   const item = slug && (section === 'projects'
@@ -101,9 +107,9 @@ function CopyButton({ value, label }) {
   const copy = async () => {
     try { await navigator.clipboard.writeText(value); setCopied(true); } catch { /* clipboard blocked: leave the icon as is */ }
   };
-  return <button type="button" className="contact-copy" onClick={copy} aria-label={copied ? `Copied ${label}` : `Copy ${label}`}>
+  return <Pressable className="contact-copy" onClick={copy} aria-label={copied ? `Copied ${label}` : `Copy ${label}`}>
     {copied ? <HiCheck aria-hidden="true" /> : <HiOutlineDuplicate aria-hidden="true" />}
-  </button>;
+  </Pressable>;
 }
 
 function getContactMenuItems() {
@@ -146,70 +152,41 @@ function ContactMenu() {
   }, []);
   const close = () => { if (menu.current?.matches?.(':popover-open')) menu.current.hidePopover(); };
   return <>
-    <button type="button" className="header-social contact-toggle" popoverTarget={menuId} aria-controls={menuId} aria-expanded={open} aria-label="Contact details">
+    <Pressable className="header-social contact-toggle" popoverTarget={menuId} aria-controls={menuId} aria-expanded={open} aria-label="Contact details">
       <HiOutlinePhone aria-hidden="true" className="contact-toggle-icon" /><HiChevronDown aria-hidden="true" className="contact-toggle-caret" />
-    </button>
+    </Pressable>
     <ContactMenuList id={menuId} menuRef={menu} onClose={close} />
   </>;
 }
 
-// Section crumb doubles as a switcher: a native popover listing every section.
 function SectionSwitcher({ crumb }) {
-  const menuId = `crumb-menu-${useId().replace(/[^a-z0-9]/gi, '')}`;
-  const menu = useRef(null);
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const element = menu.current;
-    const onToggle = event => setOpen(event.newState === 'open');
-    element?.addEventListener('toggle', onToggle);
-    return () => element?.removeEventListener('toggle', onToggle);
-  }, [crumb.exact]);
-  const close = () => { if (menu.current?.matches?.(':popover-open')) menu.current.hidePopover(); };
-  // Inside an item the crumb leads back to its list; on the list itself it switches sections.
   if (!crumb.exact) return <Link to={crumb.to} className="crumb-switch"><span>{crumb.label}</span></Link>;
-  return <>
-    <button type="button" className={`crumb-switch${crumb.exact ? ' is-current' : ''}`} popoverTarget={menuId} aria-controls={menuId} aria-expanded={open}>
-      <span>{crumb.label}</span><HiChevronDown aria-hidden="true" />
-    </button>
-    <ul id={menuId} ref={menu} popover="auto" className="crumb-menu" aria-label="Site sections">
-      {siteSections.map(({ key, label, to }) => {
-        const current = key === crumb.section;
-        return <li key={label}><Link to={to} onClick={close} aria-current={current && crumb.exact ? 'page' : undefined} className={current ? 'is-current' : undefined}>
-          <DockNavIcon name={key || 'home'} /><span>{label}</span>{current && <HiCheck className="crumb-check" aria-hidden="true" />}
-        </Link></li>;
-      })}
-    </ul>
-  </>;
+  return <SiteMenu label="Site sections" triggerClass="crumb-switch is-current"
+    trigger={<><span>{crumb.label}</span><HiChevronDown aria-hidden="true" /></>}>
+    {close => siteSections.map(({ key, label, to }) => {
+      const current = key === crumb.section;
+      return <Link key={to} to={to} role="menuitem" tabIndex={-1} onClick={close}
+        activeOptions={{ exact: true }} aria-current={current ? 'page' : undefined} className={current ? 'is-current' : undefined}>
+        <DockNavIcon name={key || 'home'} /><span>{label}</span>{current && <HiCheck className="crumb-check" aria-hidden="true" />}
+      </Link>;
+    })}
+  </SiteMenu>;
 }
 
-// Mobile category picker joined to the search box: the same popover menu as the section
-// switcher (LotPro dropdown look), never the browser's native <select> list.
 function FilterMenu({ label, value, options, onChange }) {
-  const menuId = `filter-menu-${useId().replace(/[^a-z0-9]/gi, '')}`;
-  const menu = useRef(null);
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const element = menu.current;
-    const onToggle = event => setOpen(event.newState === 'open');
-    element?.addEventListener('toggle', onToggle);
-    return () => element?.removeEventListener('toggle', onToggle);
-  }, []);
   const current = options.find(option => option.id === value) || options[0];
-  const choose = id => { onChange(id); if (menu.current?.matches?.(':popover-open')) menu.current.hidePopover(); };
-  return <>
-    <button type="button" className="project-filter-select" popoverTarget={menuId} aria-controls={menuId} aria-expanded={open} aria-label={`${label}: ${current.label}`}>
-      <span>{current.label} <small>{current.count}</small></span>
-      <HiChevronDown aria-hidden="true" />
-    </button>
-    <ul id={menuId} ref={menu} popover="auto" className="crumb-menu filter-menu" aria-label={label}>
-      {options.map(({ id, label: name, count, icon: Icon }) => {
-        const selected = id === value;
-        return <li key={id}><button type="button" onClick={() => choose(id)} aria-pressed={selected} className={selected ? 'is-current' : undefined}>
-          {Icon && <Icon aria-hidden="true" />}<span>{name}</span><small>{count}</small>{selected && <HiCheck className="crumb-check" aria-hidden="true" />}
-        </button></li>;
-      })}
-    </ul>
-  </>;
+  return <SiteMenu label={label} className="filter-menu" triggerClass="project-filter-select"
+    triggerLabel={`${label}: ${current.label}`}
+    trigger={<><span>{current.label} <small>{current.count}</small></span><HiChevronDown aria-hidden="true" /></>}>
+    {close => <MenuRadioGroup value={current.id} onValueChange={id => { onChange(id); close(); }}>
+      {options.map(({ id, label: name, count, icon: Icon }) => (
+        <MenuRadioItem key={id} value={id} className={id === current.id ? 'is-current' : undefined}>
+          {Icon && <Icon aria-hidden="true" />}<span>{name}</span><small>{count}</small>
+          {id === current.id && <HiCheck className="crumb-check" aria-hidden="true" />}
+        </MenuRadioItem>
+      ))}
+    </MenuRadioGroup>}
+  </SiteMenu>;
 }
 
 // Slide changed crumbs in from the side the user is moving toward.
@@ -253,6 +230,17 @@ function useExitingLabel(label) {
   return label ? null : exiting;
 }
 
+// Reading scroll geometry or changing widths in a ResizeObserver callback
+// can trigger another layout during delivery in WebKit.
+function observeSize(measure, ...elements) {
+  let frame = 0;
+  const observer = new ResizeObserver(() => {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; measure(); });
+  });
+  for (const element of elements) if (element) observer.observe(element);
+  return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+}
+
 // Fold the name to initials only when the trail would not fit with it written out.
 // "Fits" is always judged as if the name were full (adding back whatever is folded
 // and whatever the item title is cutting off), so folding never flips back and forth.
@@ -277,12 +265,11 @@ function useCompactBrand(markRef, trailKey) {
       setCompact(used + folded + titleCut > mark.clientWidth + 1);
     };
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(mark);
+    const stop = observeSize(measure, mark);
     // The section crumb swaps over ~0.35s; measure again once it has settled, and after fonts load.
     const settle = setTimeout(measure, 420);
     document.fonts?.ready.then(measure);
-    return () => { observer.disconnect(); clearTimeout(settle); };
+    return () => { stop(); clearTimeout(settle); };
   }, [markRef, trailKey]);
   return compact;
 }
@@ -315,15 +302,14 @@ function useSharedPageHeader(headerRef) {
       header.dataset.surface = over ? 'banner' : 'page';
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    const resize = new ResizeObserver(() => requestAnimationFrame(() => { measure(); schedule(); }));
-    resize.observe(header); resize.observe(scroller);
+    const stop = observeSize(() => { measure(); schedule(); }, header, scroller);
     const content = new MutationObserver(schedule);
     content.observe(page, { childList: true }); // page swaps only; scenes mutate every frame
     scroller.addEventListener('scroll', schedule, { passive: true });
     phone.addEventListener('change', schedule);
     measure(); update();
     return () => {
-      cancelAnimationFrame(frame); resize.disconnect(); content.disconnect();
+      cancelAnimationFrame(frame); stop(); content.disconnect();
       scroller.removeEventListener('scroll', schedule); phone.removeEventListener('change', schedule);
     };
   }, [headerRef, pathname]);
@@ -376,13 +362,10 @@ function BrandHeader() {
           </ol>
         </nav>
         <nav className="desktop-nav" aria-label="Primary navigation">
-          <Link to="/" activeOptions={{ exact: true }} activeProps={{ className: 'is-active' }}><DockNavIcon name="home" /><span>Home</span></Link>
-          <Link to="/projects" activeProps={{ className: 'is-active' }}><DockNavIcon name="projects" /><span>Projects</span></Link>
-          <Link to="/stories" activeProps={{ className: 'is-active' }}><DockNavIcon name="stories" /><span>Stories</span></Link>
-          <Link to="/contact" activeProps={{ className: 'is-active' }}><DockNavIcon name="contact" /><span>Contact</span></Link>
+          <SectionLinks />
         </nav>
         <div className="brand-socials flex items-center gap-1.5">
-          <button type="button" className="header-social theme-toggle" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={theme === 'dark'}>{theme === 'dark' ? <HiOutlineSun aria-hidden="true" /> : <HiOutlineMoon aria-hidden="true" />}</button>
+          <Pressable className="header-social theme-toggle" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={theme === 'dark'}>{theme === 'dark' ? <HiOutlineSun aria-hidden="true" /> : <HiOutlineMoon aria-hidden="true" />}</Pressable>
           <ContactMenu />
         </div>
       </div>
@@ -445,72 +428,50 @@ function SiteFooter({ placement }) {
   </footer>;
 }
 
-// LotPro's dock rule: scrolling down 3rem from where the direction last changed hides
-// the pill, scrolling up 1rem shows it, and near the top/bottom or on short pages it always shows.
-const DOCK_HIDE_DOWN = 48, DOCK_SHOW_UP = 16, DOCK_BOTTOM_THRESHOLD = 24, DOCK_MIN_SCROLL = 160;
-function nextDockHide(state, rawY, maxScroll = Infinity) {
-  const safeMax = Math.max(0, maxScroll);
-  const y = Number.isFinite(safeMax) ? Math.max(0, Math.min(rawY, safeMax)) : Math.max(0, rawY);
-  const last = state.last ?? y;
-  if (safeMax < DOCK_MIN_SCROLL || y <= DOCK_SHOW_UP || y >= safeMax - DOCK_BOTTOM_THRESHOLD) {
-    return { hidden: false, anchor: y, last: y };
-  }
-  const goingDown = y > last, goingUp = y < last;
-  const wasDown = last >= state.anchor;
-  const anchor = (goingDown && !wasDown) || (goingUp && wasDown) ? last : state.anchor;
-  if (!state.hidden && y - anchor >= DOCK_HIDE_DOWN) return { hidden: true, anchor: y, last: y };
-  if (state.hidden && anchor - y >= DOCK_SHOW_UP) return { hidden: false, anchor: y, last: y };
-  return { hidden: state.hidden, anchor, last: y };
-}
-
+// Use JEL's bar thresholds in the visitor's root text size.
 function useDockHidden() {
   const [hidden, setHidden] = useState(false);
   const pathname = useRouterState({ select: state => state.location.pathname });
-  useEffect(() => { setHidden(false); }, [pathname]);
+  const phone = useMediaQuery('(max-width: 767px)');
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const enabled = phone && !reduced;
   useEffect(() => {
+    if (!enabled) return;
     const scroller = document.querySelector('.site-scroll');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!scroller) return undefined;
-    let maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    let bounds;
     let state = { hidden: false, anchor: scroller.scrollTop, last: scroller.scrollTop };
     const sync = () => {
-      // Reduced motion: the dock never slides away.
-      state = reduced.matches
-        ? { hidden: false, anchor: scroller.scrollTop, last: scroller.scrollTop }
-        : nextDockHide(state, scroller.scrollTop, maxScroll);
+      state = nextScrollHide(state, { ...bounds, y: scroller.scrollTop });
       setHidden(state.hidden);
     };
     const refreshBounds = () => {
-      maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      bounds = {
+        down: DOCK_BAR.hideDownRem * rem, up: DOCK_BAR.showUpRem * rem,
+        bottom: DOCK_BAR.showBottomRem * rem, minScroll: DOCK_BAR.minScrollRem * rem,
+        maxScroll: scroller.scrollHeight - scroller.clientHeight
+      };
       sync();
     };
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(refreshBounds) : null;
-    observer?.observe(scroller);
-    const content = scroller.firstElementChild;
-    if (content) observer?.observe(content);
+    const stop = observeSize(refreshBounds, scroller, scroller.firstElementChild);
     scroller.addEventListener('scroll', sync, { passive: true });
-    reduced.addEventListener?.('change', sync);
     refreshBounds();
     return () => {
-      observer?.disconnect();
+      stop();
       scroller.removeEventListener('scroll', sync);
-      reduced.removeEventListener?.('change', sync);
     };
-  }, [pathname]);
-  return hidden;
+  }, [pathname, enabled]);
+  return enabled && hidden;
 }
 
 function MobileNav() {
-  const itemClass = 'mobile-nav-item';
   const hidden = useDockHidden();
   const [focused, setFocused] = useState(false);
   // Keyboard focus inside keeps it shown, so tabbing never lands on an off-screen link.
   return <nav className="mobile-nav md:hidden" aria-label="Primary navigation" data-hidden={hidden && !focused ? 'true' : undefined}
     onFocus={event => setFocused(event.target.matches(':focus-visible'))} onBlur={() => setFocused(false)}>
-    <Link to="/" className={itemClass} activeOptions={{ exact: true }} activeProps={{ className: `${itemClass} is-active` }}><DockNavIcon name="home" /><span>Home</span></Link>
-    <Link to="/projects" className={itemClass} activeProps={{ className: `${itemClass} is-active` }}><DockNavIcon name="projects" /><span>Projects</span></Link>
-    <Link to="/stories" className={itemClass} activeProps={{ className: `${itemClass} is-active` }}><DockNavIcon name="stories" /><span>Stories</span></Link>
-    <Link to="/contact" className={itemClass} activeProps={{ className: `${itemClass} is-active` }}><DockNavIcon name="contact" /><span>Contact</span></Link>
+    <SectionLinks className="mobile-nav-item" />
   </nav>;
 }
 
@@ -790,26 +751,10 @@ export function ProjectsPage() {
       <div className="projects-intro-main min-w-0">
         <h1 className="projects-intro-title">Projects</h1>
         <div className="project-toolbar" aria-label="Filter projects">
-          <div className="project-filter-pills" role="tablist" aria-label="Project categories">
-            {PROJECT_FILTERS.map(item => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={filter === item.id}
-                className={`project-filter-pill${filter === item.id ? ' is-active' : ''}`}
-                onClick={() => setFilter(item.id)}
-              >
-                <span>{item.label}</span>
-                <small>{counts[item.id]}</small>
-              </button>
-            ))}
-          </div>
-          {/* On mobile the pills collapse into this group: search with the category picker on its right. */}
           <div className="project-search-group">
             <label className="project-search-box">
               <HiOutlineSearch aria-hidden="true" />
-              <input
+              <InputControl
                 type="search"
                 value={query}
                 onChange={event => setQuery(event.target.value)}
@@ -885,15 +830,15 @@ export function ProjectsPage() {
       <div className="story-empty">
         <HiOutlineSearch />
         <h2>No projects match "{query}".</h2>
-        <button type="button" onClick={() => { setQuery(''); setFilter('all'); }}>Show all {allProjects.length} projects</button>
+        <Pressable onClick={() => { setQuery(''); setFilter('all'); }}>Show all {allProjects.length} projects</Pressable>
       </div>
     )}
     {filter === 'featured' && !query && archiveCount > 0 && (
       <div className="project-archive-cta">
-        <button type="button" onClick={() => setFilter('all')}>
+        <Pressable onClick={() => setFilter('all')}>
           <span>Browse all {archiveCount} indexed archive repositories</span>
           <HiArrowRight aria-hidden="true" />
-        </button>
+        </Pressable>
       </div>
     )}
   </main>;
@@ -936,14 +881,14 @@ function ResumeRequestForm() {
       setState({ saving: false, error: '', requestId: result.requestId }); setForm(emptyRequest);
     } catch (error) { setState({ saving: false, error: error.message || 'Your request could not be submitted.', requestId: '' }); }
   };
-  const field = (key, label, props = {}) => <label><span className="mb-1.5 block text-base font-black uppercase tracking-[0.14em] text-slate-500">{label}</span><input {...props} value={form[key]} onChange={event => setForm({ ...form, [key]: event.target.value })} className="h-11 w-full border border-slate-300 bg-white px-3 text-base outline-none focus:border-violet-500" /></label>;
+  const field = (key, label, props = {}) => <label><span className="mb-1.5 block text-base font-black uppercase tracking-[0.14em] text-slate-500">{label}</span><InputControl {...props} value={form[key]} onChange={event => setForm({ ...form, [key]: event.target.value })} className="h-11 w-full border border-slate-300 bg-white px-3 text-base outline-none focus:border-violet-500" /></label>;
   return <form onSubmit={submit} className="grid gap-4 md:grid-cols-2">
     {field('name', 'Your name', { required: true, autoComplete: 'name' })}{field('email', 'Work email', { required: true, type: 'email', autoComplete: 'email' })}{field('company', 'Company', { required: true, autoComplete: 'organization' })}
-    <label><span className="mb-1.5 block text-base font-black uppercase tracking-[0.14em] text-slate-500">Role or opening</span><input required value={form.role} onChange={event => setForm({ ...form, role: event.target.value })} className="h-11 w-full border border-slate-300 bg-white px-3 text-base outline-none focus:border-violet-500" placeholder="Job title or posting link" /><span className="mt-1.5 block text-base leading-5 text-slate-500">I tailor the résumé to the role, so a title or job link helps me send the right version.</span></label>
-    <label className="md:col-span-2"><span className="mb-1.5 block text-base font-black uppercase tracking-[0.14em] text-slate-500">Any note you want to leave me?</span><textarea maxLength="1200" value={form.reason} onChange={event => setForm({ ...form, reason: event.target.value })} className="min-h-28 w-full border border-slate-300 bg-white p-3 text-base leading-6 outline-none focus:border-violet-500" placeholder="Optional" /></label>
+    <label><span className="mb-1.5 block text-base font-black uppercase tracking-[0.14em] text-slate-500">Role or opening</span><InputControl required value={form.role} onChange={event => setForm({ ...form, role: event.target.value })} className="h-11 w-full border border-slate-300 bg-white px-3 text-base outline-none focus:border-violet-500" placeholder="Job title or posting link" /><span className="mt-1.5 block text-base leading-5 text-slate-500">I tailor the résumé to the role, so a title or job link helps me send the right version.</span></label>
+    <label className="md:col-span-2"><span className="mb-1.5 block text-base font-black uppercase tracking-[0.14em] text-slate-500">Any note you want to leave me?</span><TextareaControl maxLength="1200" value={form.reason} onChange={event => setForm({ ...form, reason: event.target.value })} className="min-h-28 w-full border border-slate-300 bg-white p-3 text-base leading-6 outline-none focus:border-violet-500" placeholder="Optional" /></label>
     <input aria-hidden="true" tabIndex="-1" autoComplete="off" value={form.website} onChange={event => setForm({ ...form, website: event.target.value })} className="hidden" />
     {state.error && <p role="alert" className="border border-red-200 bg-red-50 p-3 text-base text-red-800 md:col-span-2">{state.error}</p>}{state.requestId && <p className="border border-emerald-200 bg-emerald-50 p-3 text-base text-emerald-900 md:col-span-2">Request received. I will review it and send a private link with a separate reference number.</p>}
-    <button disabled={state.saving} className="h-12 bg-slate-950 px-5 text-base font-black uppercase tracking-wide text-white hover:bg-violet-700 disabled:opacity-60 md:col-span-2"><span>{state.saving ? 'Sending request…' : 'Request résumé'}</span></button>
+    <Pressable type="submit" disabled={state.saving} className="h-12 bg-slate-950 px-5 text-base font-black uppercase tracking-wide text-white hover:bg-violet-700 disabled:opacity-60 md:col-span-2"><span>{state.saving ? 'Sending request…' : 'Request résumé'}</span></Pressable>
   </form>;
 }
 
@@ -1006,33 +951,8 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
       <div className="projects-intro-main min-w-0">
         <h1 className="projects-intro-title">Stories</h1>
         <div className="project-toolbar" aria-label="Filter stories">
-          <div className="project-filter-pills" role="tablist" aria-label="Story categories">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={search.category === 'all'}
-              className={`project-filter-pill${search.category === 'all' ? ' is-active' : ''}`}
-              onClick={() => updateSearch({ category: 'all' })}
-            >
-              <span>All</span>
-              <small>{categoryCounts.all}</small>
-            </button>
-            {STORY_CATEGORIES.filter(category => categoryCounts[category.id] > 0).map(category => (
-              <button
-                key={category.id}
-                type="button"
-                role="tab"
-                aria-selected={search.category === category.id}
-                className={`project-filter-pill${search.category === category.id ? ' is-active' : ''}`}
-                onClick={() => updateSearch({ category: category.id })}
-              >
-                <span>{category.label}</span>
-                <small>{categoryCounts[category.id]}</small>
-              </button>
-            ))}
-          </div>
           <div className="story-toolbar-right">
-            <button
+            <Pressable
               type="button"
               className="story-sort-pill"
               onClick={toggleSort}
@@ -1040,12 +960,11 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
             >
               <HiOutlineClock aria-hidden="true" />
               <span>{search.sort === 'oldest' ? 'Oldest' : 'Newest'}</span>
-            </button>
-            {/* On mobile the pills collapse into the category picker on the search's right. */}
+            </Pressable>
             <div className="project-search-group">
               <label className="project-search-box">
                 <HiOutlineSearch aria-hidden="true" />
-                <input
+                <InputControl
                   type="search"
                   value={query}
                   onChange={event => setQuery(event.target.value)}
@@ -1102,16 +1021,16 @@ export function StoriesPage({ search: incomingSearch, onSearchChange }) {
       <div className="story-empty">
         <HiOutlineSearch />
         <h2>{query ? `No stories match "${query}".` : 'No stories match those filters.'}</h2>
-        <button type="button" onClick={() => { setQuery(''); onSearchChange({ category: 'all', range: 'all', sort: 'newest' }); }}>Show every story</button>
+        <Pressable onClick={() => { setQuery(''); onSearchChange({ category: 'all', range: 'all', sort: 'newest' }); }}>Show every story</Pressable>
       </div>
     )}
     <div ref={sentinel} className="story-sentinel" aria-hidden="true" />
     {hasMore && (
       <div className="project-archive-cta">
-        <button type="button" onClick={() => setPage(current => current + 1)}>
+        <Pressable onClick={() => setPage(current => current + 1)}>
           <span>Load more stories</span>
           <HiArrowRight aria-hidden="true" />
-        </button>
+        </Pressable>
       </div>
     )}
   </main>;
@@ -1177,15 +1096,15 @@ function ContactForm({ onActivity, onComplete, restart }) {
   const inputClass = 'contact-field w-full bg-transparent pr-3 text-base outline-none';
   return <form onSubmit={submit} onInvalid={()=>setState(current=>current.saving?current:{saving:false,error:"Please complete the required fields.",sent:false})} onInput={noteInput} onBlur={stopTyping} className="contact-form">
     <div className="contact-field-grid">
-      <label><span className="form-label">Your name</span><span className="contact-control"><HiOutlineUser aria-hidden="true" /><input required autoComplete="name" value={form.name} onChange={update('name')} className={inputClass} placeholder="Your name" /></span></label>
-      <label><span className="form-label">Contact info</span><span className="contact-control"><HiOutlineAtSymbol aria-hidden="true" /><input required autoComplete="email" value={form.contactInfo} onChange={update('contactInfo')} className={inputClass} placeholder="Email or phone" /></span></label>
-      <label className="contact-field-company"><span className="form-label">Company <span className="contact-optional">optional</span></span><span className="contact-control"><HiOutlineOfficeBuilding aria-hidden="true" /><input autoComplete="organization" value={form.company} onChange={update('company')} className={inputClass} placeholder="Company name" /></span></label>
+      <label><span className="form-label">Your name</span><span className="contact-control"><HiOutlineUser aria-hidden="true" /><InputControl required autoComplete="name" value={form.name} onChange={update('name')} className={inputClass} placeholder="Your name" /></span></label>
+      <label><span className="form-label">Contact info</span><span className="contact-control"><HiOutlineAtSymbol aria-hidden="true" /><InputControl required autoComplete="email" value={form.contactInfo} onChange={update('contactInfo')} className={inputClass} placeholder="Email or phone" /></span></label>
+      <label className="contact-field-company"><span className="form-label">Company <span className="contact-optional">optional</span></span><span className="contact-control"><HiOutlineOfficeBuilding aria-hidden="true" /><InputControl autoComplete="organization" value={form.company} onChange={update('company')} className={inputClass} placeholder="Company name" /></span></label>
     </div>
-    <label className="contact-message-wrap"><span className="form-label">Message</span><span className="contact-control contact-control-message"><HiOutlinePencilAlt aria-hidden="true" /><textarea required maxLength="3000" value={form.message} onChange={update('message')} className="contact-message w-full bg-transparent pr-3 pt-2 text-base leading-5 outline-none" placeholder="A role, a project, or a quick hello…" /></span></label>
+    <label className="contact-message-wrap"><span className="form-label">Message</span><span className="contact-control contact-control-message"><HiOutlinePencilAlt aria-hidden="true" /><TextareaControl required maxLength="3000" value={form.message} onChange={update('message')} className="contact-message w-full bg-transparent pr-3 pt-2 text-base leading-5 outline-none" placeholder="A role, a project, or a quick hello…" /></span></label>
     <input aria-hidden="true" tabIndex="-1" autoComplete="off" value={form.website} onChange={update('website')} className="hidden" />
     {state.error && <p role="alert" className="contact-alert">{state.error}</p>}
     {restart?.reviewing && <p className="contact-edit-note">Your previous message was sent. Changes will be sent as a new message.</p>}
-    <button disabled={state.saving} className="contact-submit px-5 text-base font-black text-white disabled:opacity-60">{state.saving ? <span>Sending…</span> : <><span>{restart?.reviewing ? 'Send updated message' : 'Send message'}</span><HiOutlinePaperAirplane aria-hidden="true" /></>}</button>
+    <Pressable type="submit" disabled={state.saving} className="contact-submit px-5 text-base font-black text-white disabled:opacity-60">{state.saving ? <span>Sending…</span> : <><span>{restart?.reviewing ? 'Send updated message' : 'Send message'}</span><HiOutlinePaperAirplane aria-hidden="true" /></>}</Pressable>
   </form>;
 }
 
@@ -1202,7 +1121,7 @@ function ContactOtherWays() {
   const close = () => { if (popoverRef.current?.matches?.(':popover-open')) popoverRef.current.hidePopover(); };
   if (!getContactMenuItems().length) return null;
   return <div className="contact-other-ways">
-    <button
+    <Pressable
       type="button"
       className="contact-other-trigger"
       popoverTarget={popoverId}
@@ -1210,7 +1129,7 @@ function ContactOtherWays() {
       aria-expanded={open}
     >
       Other ways to get in touch
-    </button>
+    </Pressable>
     <ContactMenuList
       id={popoverId}
       menuRef={popoverRef}
@@ -1251,7 +1170,7 @@ export function ContactPage() {
   useLayoutEffect(() => {
     const element = page.current?.querySelector('.contact-scene'), before = previous.current;
     previous.current = null;
-    if (element && before && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (element && before && !reducedMotion()) {
       const after = element.getBoundingClientRect();
       movement.current = element.animate([
         { transformOrigin: '0 0', transform: `translate(${before.x-after.x}px,${before.y-after.y}px) scale(${before.width/after.width},${before.height/after.height})` },
@@ -1290,8 +1209,8 @@ export function ContactPage() {
       <div ref={bubble} className="contact-speech" hidden={!complete} tabIndex={-1} role="status">Thanks, I'll review and reach out.</div>
       <ContactScene activity={activity} />
       <div className="contact-completion-actions" hidden={!complete}>
-        <button type="button" onClick={() => compose(false)}><span>Send another one</span></button>
-        <button type="button" onClick={() => compose(true)}><span>Review and edit sent one</span></button>
+        <Pressable onClick={() => compose(false)}><span>Send another one</span></Pressable>
+        <Pressable onClick={() => compose(true)}><span>Review and edit sent one</span></Pressable>
       </div>
     </section>
     <section className="contact-desk" aria-label="Send a message" inert={complete} aria-hidden={complete || undefined}>

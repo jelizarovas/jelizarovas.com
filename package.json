@@ -14,7 +14,7 @@
     "preview": "npm --prefix apps/portfolio run preview",
     "sync:portfolio": "node core/ukis/sync-portfolio.js",
     "test:ukis": "node --test core/ukis/*.test.js",
-    "test:pages": "node --test core/deploy/*.test.js core/domain/story-catalog.test.js",
+    "test:pages": "node --test core/deploy/*.test.js core/domain/story-catalog.test.js apps/portfolio/src/*/*.test.js",
     "test": "npm run test:ukis && npm run test:pages",
     "build:pages": "npm --prefix apps/portfolio run build && node core/deploy/build-pages.js",
     "build": "npm run sync:portfolio && npm run build:pages"
