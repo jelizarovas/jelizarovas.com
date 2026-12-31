@@ -1,8 +1,8 @@
 {
   "wwwzard-home.poster.svg": {
     "scene": "wwwzard.scene.json",
-    "sha256": "3621cae40e07fa87ec29b58854953cf8341407a661e2988bdfedac1b87fd3341",
-    "gzipBytes": 9061
+    "sha256": "7e4df23c6f79325665ac4e4ada28203070a351b17ee7dede6a90f9750c5fa014",
+    "gzipBytes": 8983
   },
   "wwwzard-projects.poster.svg": {
     "scene": "wwwzard-projects.scene.json",
@@ -16,7 +16,7 @@
   },
   "wwwzard-contact.poster.svg": {
     "scene": "wwwzard-contact.scene.json",
-    "sha256": "bf78b8a54f424d781d896c4a46bee0560a43287f5dbd69e5e2c63f8ae01cf60e",
-    "gzipBytes": 9607
+    "sha256": "2cb1c7f120d6987001a3cc137f381a9c44950540995cec392f33b2e01e9d0b82",
+    "gzipBytes": 9525
   }
 }
