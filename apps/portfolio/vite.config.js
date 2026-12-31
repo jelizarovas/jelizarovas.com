@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
+import { shareImage } from '../../core/domain/page-info.js';
 
 const placementFile = fileURLToPath(new URL('./src/characters/wwwzard-placement.json', import.meta.url));
 
@@ -95,7 +96,7 @@ function publishedAssets() {
       fs.cpSync(folder, dir, { recursive: true, filter(file) {
         const url = '/' + path.relative(folder, file).split(path.sep).join('/');
         if (!url.startsWith('/images/') || fs.statSync(file).isDirectory()) return true;
-        return url === '/images/share-v1.webp' || url.startsWith('/images/dock/') || assets.has(url);
+        return url === shareImage || url.startsWith('/images/dock/') || assets.has(url);
       } });
     }
   };

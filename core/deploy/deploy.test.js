@@ -34,6 +34,11 @@ test('buildPages generates route shells, 404.html, and per-request marker', asyn
   assert.equal(marker.runAttempt, 2);
   assert.match(marker.snapshotSha256, /^[a-f0-9]{64}$/);
 
+  const homeHtml = await fs.readFile(path.join(dir, 'index.html'), 'utf8');
+  assert.match(homeHtml, /<title>Fixture Engineer<\/title>/);
+  assert.match(homeHtml, /property="og:title" content="Fixture Engineer"/);
+  assert.match(homeHtml, /property="og:image:alt" content="Fixture Engineer — Building reliable web software"/);
+
   const projectHtml = await fs.readFile(path.join(dir, 'projects/public-app.html'), 'utf8');
   assert.match(projectHtml, /<title>Public App \| Fixture Engineer<\/title>/);
 

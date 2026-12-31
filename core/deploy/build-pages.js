@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pageInfo } from '../domain/page-info.js';
+import { pageInfo, shareImage } from '../domain/page-info.js';
 import { splitRichContent, decodeBase64Utf8 } from '../../apps/portfolio/src/content/rich-segments.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -46,7 +46,7 @@ function contentPolicy(portfolio) {
   ].join('; ');
 }
 
-function withMeta(shell, info, policy) {
+function withMeta(shell, info, policy, profile) {
   const title = escapeHtml(info.title);
   const description = escapeHtml(info.description);
   const url = escapeHtml(origin + info.canonical);
@@ -58,8 +58,8 @@ function withMeta(shell, info, policy) {
     '<meta property="og:url" content="' + url + '" />',
     '<meta property="og:title" content="' + title + '" />',
     '<meta property="og:description" content="' + description + '" />',
-    '<meta property="og:image" content="' + origin + '/images/share-v1.webp" />',
-    '<meta property="og:image:alt" content="Arnas Jelizarovas, full-stack engineer" />',
+    '<meta property="og:image" content="' + origin + shareImage + '" />',
+    '<meta property="og:image:alt" content="' + escapeHtml(profile.displayName + ' — ' + profile.homeHeadline) + '" />',
     '<meta name="twitter:card" content="summary_large_image" />',
     '<meta name="robots" content="' + (info.noindex ? 'noindex' : 'index') + '" />'
   ];
@@ -104,7 +104,7 @@ export async function buildPages({
   for (const route of routes) {
     const info = pageInfo(route, portfolio);
     const file = route === '/' ? 'index.html' : route.slice(1) + '.html';
-    await writeRouteHtml(distDir, file, withMeta(shellHtml, info, policy));
+    await writeRouteHtml(distDir, file, withMeta(shellHtml, info, policy, portfolio.profile));
     if (!info.noindex) urls.push('  <url><loc>' + escapeHtml(origin + route) + '</loc></url>');
   }
   await writeRouteHtml(distDir, 'sitemap.xml', [

@@ -1,10 +1,11 @@
+export const shareImage = '/images/share-v2.webp';
+
 // The static HTML and client-side navigation use identical page titles.
 export function pageInfo(pathname, { profile, projects, stories }) {
   const path = pathname.replace(/\/+$/, '') || '/';
   const name = profile.displayName;
-  const homeTitle = name + ' | Full-Stack Engineer';
   const pages = {
-    '/': { title: homeTitle },
+    '/': { title: name },
     '/projects': { label: 'Projects', empty: !projects.length },
     '/stories': { label: 'Stories', empty: !stories.length },
     '/blog': { label: 'Stories', canonical: '/stories', noindex: true },
